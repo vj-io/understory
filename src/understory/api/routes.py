@@ -66,6 +66,11 @@ def _writable_plot(c, request: Request, plot_id: str) -> None:
     guards.require_writer(c, request, store.cohort(c, p["cohort_id"]))
 
 
+def _not_recorded(cohort: dict) -> None:
+    if cohort["recorded_at"]:
+        raise guards.read_only()
+
+
 def _refused(exc: inbox.Refused) -> Problem:
     status = {"PLOT_NOT_FOUND": 404, "JUSTIFICATION_REQUIRED": 422, "UNKNOWN_DECISION": 422}.get(exc.code, 409)
     return Problem(status, exc.code, "The request was refused", exc.detail)
@@ -182,8 +187,10 @@ def create_cohort(request: Request, name: Annotated[str, Form(min_length=1, max_
 @router.post("/demo/live-run", status_code=202)
 def live_run(request: Request) -> dict:
     with store.tx() as c:
-        demos = [x for x in store.cohorts(c) if x["is_demo"]]
-        source = next((x for x in demos if x["recorded_at"]), demos[0] if demos else None)
+        # The recording is the demo cohort, however it was loaded; before there is one, a cohort marked as demo.
+        demos = sorted((x for x in store.cohorts(c) if x["recorded_at"] or x["is_demo"]),
+                       key=lambda x: x["recorded_at"] is None)
+        source = demos[0] if demos else None
         plots = store.cohort_plots(c, source["id"]) if source else []
         if not plots:
             raise Problem(409, "NO_DEMO_COHORT", "There is no demo cohort to sample from")
@@ -321,10 +328,11 @@ def review(request: Request, plot_id: str, body: ReviewRequest) -> dict:
 
 
 @router.post("/plots/{plot_id}/messages", status_code=202)
-def message(request: Request, plot_id: str, body: Annotated[str | None, Form(max_length=4000)] = None,
+def message(plot_id: str, body: Annotated[str | None, Form(max_length=4000)] = None,
             attachments: Annotated[list[UploadFile] | None, File()] = None) -> dict:
+    # No token: the contract puts none on this channel, which stands in for the grower's phone.
     with store.tx() as c:
-        _writable_plot(c, request, plot_id)
+        _not_recorded(store.cohort(c, _plot(c, plot_id)["cohort_id"]))
     images = _images(attachments or [])
     text = (body or "").strip()
     if not text and not images:

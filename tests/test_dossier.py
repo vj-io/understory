@@ -49,6 +49,21 @@ def imagery_bench():
     return bench
 
 
+def test_the_flags_section_from_a_contract_screening(db):
+    bench = imagery_bench()
+    tools = bench.tools()
+    tools["screen"] = Tool("screen", "1", lambda ctx, args: ToolResult("screening", {
+        "flags": ["FOREST_2020_OVERLAP"], "profile": "tree_cover", "forest_layer": "esa_worldcover_2020_tree",
+        "shape": "polygon", "area_ha": 3.88,
+        "forest_frac": {"jrc_gfc2020_v3": 0.42, "esa_worldcover_2020_tree": 0.97},
+        "flagged_under": {"tree_cover": ["FOREST_2020_OVERLAP"]}, "loss_after_cutoff_ha": 0.0,
+        "loss_ha_by_year": {"2023": 0.0}, "loss_layer": "umd_gfc_v1_13_lossyear"}))
+    page = render_html(build(assessed(db, bench)))
+    assert "This is a tree-cover map, not a forest map." in page
+    assert "<td><code>jrc_gfc2020_v3</code></td><td>42%</td>" in page and "<td>97%</td>" in page
+    assert "loss dated after the cutoff: 0.00 ha" in page and "umd_gfc_v1_13_lossyear" in page
+
+
 def assessed(db, bench=None, fields=ROW, **extra):
     _, [plot_id] = submit(db, fields, **extra)
     drain(db, bench or imagery_bench())

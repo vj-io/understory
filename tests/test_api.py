@@ -306,6 +306,12 @@ def test_grower_reply(client, db):
     assert "content-disposition" not in blob.headers and "sandbox" in blob.headers["content-security-policy"]
 
 
+def test_grower_replies_need_no_token_outside_demo_mode(client, db, monkeypatch):
+    plot_id = upload(client).json()["rows"][0]["plot_id"]
+    monkeypatch.setattr(settings(), "demo_mode", False)
+    problem(client.post(f"/api/plots/{plot_id}/messages", data={"body": "hello"}), 409, "PLOT_NOT_WAITING")
+
+
 def test_other_blob_types_are_downloads(client, db):
     with db.tx() as c:
         blob_id = db.put_blob(c, b"<script>alert(1)</script>", "text/html")
@@ -330,6 +336,23 @@ def test_live_run(client, db):
     with db.tx() as c:
         subs = [p["submission"] for p in db.cohort_plots(c, body["id"])]
     assert all("reply" not in s and s["via"] == "visitor" for s in subs)
+
+
+def test_live_run_samples_the_recording_however_it_was_loaded(client, db):
+    demo_cohort(db)
+    with db.tx() as c:
+        c.execute(text("UPDATE cohorts SET is_demo = false, recorded_at = now()"))
+    assert client.post("/api/demo/live-run").status_code == 202
+
+
+def test_the_default_caps(client, db, monkeypatch):
+    """Six plots a visitor a day: one live run of five, and no upload of seven."""
+    for key in ("live_run_per_ip_cap", "live_run_daily_cap"):
+        monkeypatch.setattr(settings(), key, type(settings()).model_fields[key].default)
+    problem(upload(client, [csv_row(ref=f"M-{n}") for n in range(7)]), 429, "LIVE_RUN_LIMIT")
+    demo_cohort(db)
+    assert client.post("/api/demo/live-run").status_code == 202
+    problem(client.post("/api/demo/live-run"), 429, "LIVE_RUN_LIMIT")
 
 
 @pytest.mark.parametrize(("per_ip", "daily", "allowed"), [(10, 1000, 2), (1000, 15, 3)])

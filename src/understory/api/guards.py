@@ -55,11 +55,15 @@ def spend_live_run(c: Connection, visitor: str, plots: int) -> None:
     queries.add_live_run(c, visitor, plots)
 
 
+def read_only() -> Problem:
+    return Problem(409, "COHORT_READ_ONLY", "This cohort is the recorded run and cannot be changed")
+
+
 def require_writer(c: Connection, request: Request, cohort: dict) -> None:
-    """Reviews, retries and grower replies. The recording is read-only; demo and visitor cohorts are open in
+    """Reviews and retries. The recording is read-only; demo and visitor cohorts are open in
     demo mode; everything else needs the reviewer token, and without a configured token nothing passes."""
     if cohort["recorded_at"]:
-        raise Problem(409, "COHORT_READ_ONLY", "This cohort is the recorded run and cannot be changed")
+        raise read_only()
     s = settings()
     if s.demo_mode and (cohort["is_demo"] or queries.visitor_cohort(c, cohort["id"])):
         return
