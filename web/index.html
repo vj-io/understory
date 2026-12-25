@@ -3,23 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ec">
+  <meta name="description" content="Evidence for the farms satellites mistake for forest.">
   <title>Understory</title>
-  <style>
-    body { font: 16px/1.5 system-ui, sans-serif; margin: 12vh auto; max-width: 40rem; padding: 0 1.25rem; color: #1c241d; background: #f6f3ec; }
-    code { font-family: ui-monospace, monospace; }
-    #health { margin-top: 1.5rem; padding: .75rem 1rem; border: 1px solid #1c241d; }
-  </style>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
 </head>
 <body>
-  <h1>Understory</h1>
-  <p>Evidence for the farms satellites mistake for forest.</p>
-  <p>This is the day-one placeholder page. The client is built in task T28.</p>
-  <div id="health" role="status">Checking service health…</div>
-  <script>
-    fetch("/api/healthz").then(r => r.json()).then(h => {
-      document.getElementById("health").textContent =
-        "Service: " + h.status + " · database reachable: " + h.db + " · region: " + h.region;
-    }).catch(() => { document.getElementById("health").textContent = "Service did not answer."; });
-  </script>
+  <div id="root"></div>
+  <noscript>Understory needs JavaScript. The evidence dossiers themselves are plain pages.</noscript>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
