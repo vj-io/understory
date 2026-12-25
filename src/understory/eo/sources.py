@@ -28,6 +28,7 @@ import logging
 import os
 import warnings
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
@@ -192,6 +193,7 @@ def scene_classes(item, grid: Grid) -> np.ndarray:
                  out_shape=grid.shape)
 
 
+@retry(stop=stop_after_attempt(2), wait=wait_exponential_jitter(initial=1, max=3), reraise=True)
 def read_visual(item, transform: Affine, size: tuple[int, int]) -> np.ndarray:
     """True colour on an EPSG:4326 grid, [H, W, 3]. Smooth when enlarging: blocks of 10 m would read as detail."""
     with rasterio.Env(**GDAL_ENV), rasterio.open(item.assets["visual"].href) as src, \
@@ -222,8 +224,9 @@ def scenes_between(geom, start: str, end: str, region: dict, tile: str, max_clou
     return sorted((i for i in found if _tile_of(i) == tile), key=lambda i: i.properties["datetime"])
 
 
-def read_all(items: list, grid: Grid) -> list[np.ndarray | None]:
-    return list(_POOL.map(lambda i: scene_ndvi(i, grid), items))
+def parallel(fn: Callable, items: list) -> list:
+    """Run `fn` over the items inside the shared request limit. `fn` must not call this itself."""
+    return list(_POOL.map(fn, items))
 
 
 def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_months: int = 0) -> SeasonStack:
@@ -239,7 +242,7 @@ def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_mo
     used: dict[int, list[str]] = {y: [] for y in seasons}
     failed: list[str] = []
     while batch := [(y, i) for y in seasons for i in islice(waiting[y], per_season - len(read[y]))]:
-        for (y, item), ndvi in zip(batch, read_all([i for _, i in batch], grid), strict=True):
+        for (y, item), ndvi in zip(batch, parallel(lambda b: scene_ndvi(b[1], grid), batch), strict=True):
             if ndvi is None:
                 failed.append(item.id)
             else:
