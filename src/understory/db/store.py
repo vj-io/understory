@@ -213,7 +213,8 @@ def revisions(c: Connection, plot_id: str) -> list[dict]:
 
 def put_blob(c: Connection, data: bytes, media_type: str) -> str:
     bid = sha256(data)
-    c.execute(text("INSERT INTO blobs (id, media_type, bytes) VALUES (:i, :m, :b) ON CONFLICT (id) DO NOTHING"),
+    c.execute(text("""INSERT INTO blobs (id, media_type, bytes) VALUES (:i, :m, :b)
+                      ON CONFLICT (id) DO UPDATE SET created_at = now()"""),   # still wanted: see purge_visitors
               {"i": bid, "m": media_type, "b": data})
     return bid
 
@@ -333,6 +334,23 @@ def sweep(c: Connection, visibility_timeout_s: int) -> int:
                      {"s": visibility_timeout_s}).rowcount
 
 
+def purge_visitors(c: Connection, keep_h: float) -> int:
+    """Delete what visitors sent more than `keep_h` hours ago: their cohorts, and files nothing else refers to."""
+    old = [r["id"] for r in _rows(c, """
+        SELECT id FROM cohorts k WHERE NOT is_demo AND recorded_at IS NULL
+        AND created_at < now() - make_interval(secs => :s)
+        AND EXISTS (SELECT 1 FROM plots p WHERE p.cohort_id = k.id AND p.submission->>'via' = 'visitor')""",
+        s=keep_h * 3600)]
+    if old:
+        c.execute(text("DELETE FROM cohorts WHERE id = ANY(:i)"), {"i": old})
+    c.execute(text("""
+        DELETE FROM blobs b WHERE created_at < now() - make_interval(secs => :s)
+        AND NOT EXISTS (SELECT 1 FROM evidence e WHERE b.id = ANY(e.blob_ids))
+        AND NOT EXISTS (SELECT 1 FROM messages m WHERE b.id = ANY(m.blob_ids))
+        AND NOT EXISTS (SELECT 1 FROM plots p WHERE p.submission->'documents' ? b.id)"""), {"s": keep_h * 3600})
+    return len(old)
+
+
 def queue_stats(c: Connection) -> dict:
     return _row(c, """SELECT count(*) FILTER (WHERE status = 'queued' AND run_after <= now()) AS queue_depth,
                       count(*) FILTER (WHERE status = 'running') AS running,
@@ -374,14 +392,17 @@ def reviews(c: Connection, plot_id: str) -> list[dict]:
     return _rows(c, "SELECT * FROM reviews WHERE plot_id = :p ORDER BY id", p=plot_id)
 
 
-def add_precedent(c: Connection, region: str, features: dict, verdict: str, decision: str, justification: str) -> None:
-    c.execute(text("""INSERT INTO precedents (region, features, verdict, decision, justification)
-                      VALUES (:r, CAST(:f AS jsonb), :v, :d, :j)"""),
-              {"r": region, "f": canonical(features), "v": verdict, "d": decision, "j": justification})
+def add_precedent(c: Connection, region: str, features: dict, verdict: str, decision: str, justification: str,
+                  only_cohort: str | None = None) -> None:
+    c.execute(text("""INSERT INTO precedents (region, features, verdict, decision, justification, cohort_id)
+                      VALUES (:r, CAST(:f AS jsonb), :v, :d, :j, :c)"""),
+              {"r": region, "f": canonical(features), "v": verdict, "d": decision, "j": justification,
+               "c": only_cohort})
 
 
-def precedents(c: Connection, region: str) -> list[dict]:
-    return _rows(c, "SELECT * FROM precedents WHERE region = :r ORDER BY id DESC LIMIT 200", r=region)
+def precedents(c: Connection, region: str, cohort_id: str) -> list[dict]:
+    return _rows(c, """SELECT * FROM precedents WHERE region = :r AND (cohort_id IS NULL OR cohort_id = :c)
+                       ORDER BY id DESC LIMIT 200""", r=region, c=cohort_id)
 
 
 # ---------------------------------------------------------------- telemetry ----

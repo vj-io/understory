@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     demo_mode: bool = True
     live_run_daily_cap: int = 40
     live_run_per_ip_cap: int = 6
+    visitor_data_hours: float = 24
     max_upload_mb: int = 10
     max_plots_per_upload: int = 50
     reviewer_token: SecretStr | None = None

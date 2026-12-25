@@ -167,6 +167,8 @@ class Pool:
             with store.tx() as c:
                 if n := store.sweep(c, settings().job_visibility_timeout_s):
                     log.warning("returned %s silent jobs to the queue", n)
+                if settings().demo_mode and (n := store.purge_visitors(c, settings().visitor_data_hours)):
+                    log.info("deleted %s expired visitor cohorts", n)
             return False
         self._guard(once, 15)
 

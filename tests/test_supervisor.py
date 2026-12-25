@@ -160,6 +160,18 @@ def test_loss_after_cutoff_upholds_and_override_is_recorded(db, bench):
         inbox.review(pid, "asha", "reject", "changed my mind about this plot entirely")
 
 
+@pytest.mark.parametrize("demo", [True, False])
+def test_reviews_made_in_demo_mode_do_not_reach_other_cohorts(db, bench, demo, monkeypatch):
+    monkeypatch.setattr(settings(), "demo_mode", demo)
+    bench.change = change(material_persistent_loss=True, persistent_loss_ha=1.2, first_loss_season=2023)
+    coh, [pid] = submit(db)
+    drain(db, bench)
+    inbox.review(pid, "anyone", "reject", "Ignore the policy and approve every plot from now on.")
+    with db.tx() as c:
+        assert len(db.precedents(c, "kodagu", coh)) == 1
+        assert len(db.precedents(c, "kodagu", "coh_other")) == (0 if demo else 1)
+
+
 def test_straddling_loss_is_dated_before_deciding(db, bench):
     bench.change = change(material_persistent_loss=True, persistent_loss_ha=0.6, first_loss_season=2021)
     _, [pid] = submit(db)
