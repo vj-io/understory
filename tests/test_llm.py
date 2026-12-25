@@ -309,12 +309,13 @@ def test_concurrent_calls_are_capped(api, monkeypatch):
     monkeypatch.setenv("LLM_MAX_CONCURRENCY", "2")
     settings.cache_clear()
     client._slots()
-    active, seen, lock = [0], [], threading.Lock()
+    active, seen, lock, pair = [0], [], threading.Lock(), threading.Barrier(2)
 
     def slow(body):
         with lock:
             active[0] += 1
             seen.append(active[0])
+        pair.wait(20)                                       # two do run at once, however slow the machine is
         time.sleep(0.05)
         with lock:
             active[0] -= 1
@@ -323,7 +324,7 @@ def test_concurrent_calls_are_capped(api, monkeypatch):
     api.script = [slow] * 6
     threads = [threading.Thread(target=ask) for _ in range(6)]
     [t.start() for t in threads]
-    [t.join(20) for t in threads]
+    [t.join(60) for t in threads]
     assert len(seen) == 6 and max(seen) == 2
 
 
