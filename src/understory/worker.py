@@ -1,31 +1,30 @@
-"""Worker entry point.
-
-Placeholder so `docker compose up` runs from day one. The Supervisor loop (claim a
-job, run the step, commit state + events + next job in one transaction) replaces
-the body of `main` in tasks T10 and T11; see docs/system-design.md section 1.
-"""
+"""Worker entry point: `python -m understory.worker`. Threads claim jobs until SIGTERM."""
 from __future__ import annotations
 
 import logging
 import signal
-import time
+import threading
+
+from .workflow.supervisor import Pool
 
 log = logging.getLogger("understory.worker")
-_running = True
+STOP_WITHIN_S = 25          # inside the 30 s a container runtime allows; an unfinished job is swept and retried
 
 
-def _stop(*_: object) -> None:
-    global _running
-    _running = False
+def start_pool() -> Pool:
+    from .tools import TOOLS  # written at integration: every tool of every component
+    return Pool(TOOLS if isinstance(TOOLS, dict) else {t.name: t for t in TOOLS}).start()
 
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    signal.signal(signal.SIGTERM, _stop)
-    signal.signal(signal.SIGINT, _stop)
-    log.info("worker started; no steps registered yet (tasks T10, T11)")
-    while _running:
-        time.sleep(1)
+    stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    pool = start_pool()
+    log.info("worker %s started with %s threads", pool.name, pool.size)
+    stop.wait()
+    pool.join(STOP_WITHIN_S)
     log.info("worker stopped")
 
 
