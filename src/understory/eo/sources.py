@@ -36,6 +36,7 @@ import zlib
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, timedelta
 from itertools import islice
@@ -91,7 +92,9 @@ class Budget:
             raise ToolUnavailable("imagery did not arrive in time")
 
     def failure(self, scene_id: str, exc: Exception) -> None:
-        log.warning("scene %s could not be read: %s", scene_id, exc.__cause__ or exc)
+        while exc.__cause__:                      # the first cause says how far the transfer got
+            exc = exc.__cause__
+        log.warning("scene %s could not be read: %s", scene_id, exc)
         self.failed.append(scene_id)
         self.check()
 
@@ -200,10 +203,27 @@ def _cached(key: tuple, read: Callable[[], np.ndarray], least: int = 0) -> np.nd
     return data
 
 
+_FAILED: Counter[str] = Counter()                 # failed reads in this process, by address
+
+
+@contextmanager
+def _open(href: str):
+    """Open a source file. Once a transfer was cut, GDAL refuses that address from memory for as long as the process
+    lives, so the next try uses a new name for it. What follows the # is not sent to the server."""
+    n = _FAILED[href]
+    try:
+        with rasterio.Env(**GDAL_ENV), rasterio.open(f"/vsicurl/{href}#{n}.tif" if n else href) as src:
+            yield src
+    except (RasterioError, OSError):
+        if href.startswith("http"):
+            _FAILED[href] += 1
+        raise
+
+
 @retry(stop=stop_after_attempt(2), wait=wait_exponential_jitter(initial=1, max=3), reraise=True)
 def _read(href: str, window: Window, out_shape: tuple[int, int] | None = None) -> np.ndarray:
     def read() -> np.ndarray:
-        with rasterio.Env(**GDAL_ENV), rasterio.open(href) as src:
+        with _open(href) as src:
             kwargs = {"window": window, "boundless": True, "fill_value": 0}
             if out_shape is not None:
                 kwargs.update(out_shape=out_shape, resampling=Resampling.nearest)
@@ -281,7 +301,7 @@ def read_visual(item, transform: Affine, size: tuple[int, int]) -> np.ndarray:
     href = item.assets["visual"].href
 
     def read() -> np.ndarray:
-        with rasterio.Env(**GDAL_ENV), rasterio.open(href) as src, \
+        with _open(href) as src, \
                 WarpedVRT(src, crs="EPSG:4326", transform=transform, width=size[0], height=size[1],
                           resampling=Resampling.cubic) as vrt:
             return vrt.read().transpose(1, 2, 0)
