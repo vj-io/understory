@@ -2,7 +2,9 @@
 
 Task: describe what a field photo shows, as supporting evidence only.
 
-- `shows_commodity_plants`: are plants of the plot's commodity visible?
+Input: one image inside <document>, and <commodity>.
+
+- `shows_commodity_plants`: are plants of that commodity visible?
 - `shade_canopy_visible`: are taller trees above the crop visible?
 - `apparent_maturity`: seedling, young or mature, judged from stem thickness,
   height and canopy spread. Answer "unclear" unless it is evident.
