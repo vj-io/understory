@@ -65,6 +65,8 @@ make install
 make demo                   # 51 synthetic growers with land records, in data/demo; needs Chrome to draw them
 ```
 
+`DEMO_MODE` is on by default: no sign-in, capped uploads that are deleted after a day, and generated records that count as evidence. **For real growers set `DEMO_MODE=false` and a `REVIEWER_TOKEN`**; then every page needs that token and a generated record is refused.
+
 The public demo caps uploads. For your own run put `MAX_PLOTS_PER_UPLOAD=60`, `LIVE_RUN_PER_IP_CAP=60` and `LIVE_RUN_DAILY_CAP=60` in `.env` and start again. Upload `data/demo/growers.csv` in the interface, then let the growers answer:
 
 ```

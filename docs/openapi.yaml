@@ -372,7 +372,15 @@ components:
       type: object
       required: [code, title]
       properties:
-        code: {type: string, example: PLOT_NOT_IN_REVIEW}
+        code:
+          type: string
+          example: PLOT_NOT_IN_REVIEW
+          description: >-
+            Stable. 403 CROSS_SITE; 409 the plot or cohort is not in a state that allows this, for example
+            PLOT_NOT_WAITING, PLOT_NOT_IN_REVIEW, BOUNDARY_NOT_SCREENED (the boundary changed after the last screening);
+            413 FILE_TOO_LARGE; 422 the upload or form cannot be used, for example IMAGE_TOO_LARGE, TOO_MANY_PLOTS,
+            TOO_MANY_FILES; 429 LIVE_RUN_LIMIT, TOO_MANY_MESSAGES, TOO_MANY_STREAMS; 503 BUSY (another file is being
+            read, try again) and STORAGE_FULL (demo mode only).
         title: {type: string}
         detail: {type: string}
     Health:
