@@ -63,6 +63,13 @@ say nothing about flag rates. Those kept are in `data/candidates/loss_controls_k
   "transient dip" and would let a rebuttal through. Replanting after clearing looks the same, so the
   satellite tool raises a contradiction for it and the plot goes to a person (rule R-CONTRA).
 
-## Not yet run
+## Hosting: which address is the visitor's? (25 December 2026)
 
-S4 (reading Indic land records) needs a model key. S5 (deployment) needs a hosting decision.
+On Render the last entry of `X-Forwarded-For` was an internal proxy, not the visitor, so strangers would have shared
+one allowance. `CF-Connecting-IP` held the public address of the machine that asked. A request that brings its own
+`CF-Connecting-IP` is refused by Cloudflare before it reaches the service (HTTP 403, `error code: 1000`), and a typed
+`X-Forwarded-For` did not change which allowance was used.
+
+## S4 and S5
+
+S4, reading Indic land records, became suite E3 (`evaluation/RESULTS.md`). S5, deployment, is in `docs/deployment.md`.
