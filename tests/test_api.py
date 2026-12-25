@@ -130,7 +130,7 @@ def in_review(client, db):
     return body["id"], plot_id
 
 
-def test_upload_to_export_follows_the_contract(client, db):
+def test_upload_to_export_follows_the_contract(client, db, monkeypatch):
     body = check(upload(client, [csv_row(), csv_row("B", "M-2").replace("12.42", "12.52")],
                         documents=[("M-104 rtc.png", png()), ("stray.png", png("red"))]),
                  "/cohorts", "post", 202)
@@ -141,7 +141,10 @@ def test_upload_to_export_follows_the_contract(client, db):
     bench.flags = []
     run_pipeline(db, bench)
 
+    assert check(client.get("/api/cohorts"), "/cohorts") == []      # a visitor's upload is not listed for others
+    monkeypatch.setattr(settings(), "demo_mode", False)
     assert check(client.get("/api/cohorts"), "/cohorts")[0]["by_state"] == {"PACKAGED": 2}
+    monkeypatch.setattr(settings(), "demo_mode", True)
     check(client.get(f"/api/cohorts/{cohort}"), "/cohorts/{cohortId}")
     collection = client.get(f"/api/cohorts/{cohort}/plots")
     assert collection.headers["content-type"] == "application/geo+json"

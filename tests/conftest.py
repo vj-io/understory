@@ -9,6 +9,10 @@ NAME = f"understory_test_{os.getpid()}"
 os.environ["DATABASE_URL"] = ADMIN.rsplit("/", 1)[0].replace("postgresql://", "postgresql+psycopg://") + "/" + NAME
 os.environ["ANTHROPIC_API_KEY"] = ""          # tests never reach a model, whatever .env holds
 
+from understory.config import settings  # noqa: E402
+
+settings()                                    # cached now, so that no test can fix another database for the rest
+
 
 @pytest.fixture(scope="session")
 def database():
@@ -31,6 +35,8 @@ def db(database):
     from sqlalchemy import text
 
     from understory.db import store
+    # An engine made while DATABASE_URL was unset points at the developer's own database: never empty that one.
+    assert store.engine().url.database == NAME, f"refusing to empty {store.engine().url.database}"
     with store.tx() as c:
         c.execute(text("TRUNCATE cohorts, blobs, precedents, llm_calls, tool_calls, live_runs, jobs CASCADE"))
     return store

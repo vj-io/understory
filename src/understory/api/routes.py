@@ -137,8 +137,9 @@ def get_policy() -> dict:
 
 @router.get("/cohorts")
 def list_cohorts() -> list[dict]:
+    # In demo mode a visitor's upload is reachable only by the id its sender was given.
     with store.tx() as c:
-        return [views.cohort(c, row) for row in store.cohorts(c)]
+        return [views.cohort(c, row) for row in store.cohorts(c) if row["is_demo"] or not settings().demo_mode]
 
 
 @router.post("/cohorts", status_code=202)

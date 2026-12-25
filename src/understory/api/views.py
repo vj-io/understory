@@ -38,7 +38,8 @@ def plot_detail(c: Connection, plot_id: str) -> dict | None:
         return None
     p, row = d["plot"], d["cohort"]
     rule = (p["decision"] or {}).get("rule")
-    similar = [x for x in store.precedents(c, row["region"]) if x["features"].get("rule") == rule][:3] if rule else []
+    known = store.precedents(c, row["region"], row["id"]) if rule else []
+    similar = [x for x in known if x["features"].get("rule") == rule][:3]
     return {
         "card": card(p), "cohort_id": row["id"], "region": region_pack(row["region"])["id"],
         "producer_ref": p["producer_ref"], "subdistrict": p["subdistrict"], "district": p["district"],
