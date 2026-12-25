@@ -3,6 +3,7 @@
 The items carry the property and asset fields of a live Earth Search answer (checked 25 December 2026).
 """
 import io
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from PIL import Image
 from pystac import Asset, Item
 from pystac_client import Client
 from pystac_client.exceptions import APIError
+from rasterio.errors import RasterioIOError
 from rasterio.transform import Affine, from_origin
 from shapely.geometry import box, mapping
 from tenacity import wait_none
@@ -35,6 +37,7 @@ PLOT = mapping(sources.project(box(*(GRID * (40, 70)), *(GRID * (70, 40))), CRS,
 
 @pytest.fixture(autouse=True)
 def no_waiting(monkeypatch):
+    monkeypatch.delenv("IMAGERY_CACHE_DIR", raising=False)
     for fn in (sources._ask_catalogue, sources._read, sources.read_visual):
         monkeypatch.setattr(fn.retry, "wait", wait_none())
     monkeypatch.setattr(evidence, "date", type("Today", (date,), {"today": classmethod(lambda c: date(2026, 12, 25))}))
@@ -159,20 +162,113 @@ def test_a_scene_is_read_once_more_before_it_is_given_up(archive, monkeypatch):
     def flaky(path, *a, **kw):
         calls.append(Path(str(path)).name)
         if calls == ["B04.tif"]:
-            raise rasterio.errors.RasterioIOError("HTTP response code: 503")
+            raise RasterioIOError("HTTP response code: 503")
         return real(path, *a, **kw)
     monkeypatch.setattr(sources.rasterio, "open", flaky)
     s = sources.season_stack(PLOT, [2019], REGION)
     assert s.scenes_failed == [] and calls.count("B04.tif") == 2
 
 
-def test_nothing_readable_means_unavailable(archive):
-    for y in SEASONS:
+@pytest.mark.parametrize("last_season, outcome", [("unread", "unavailable"), ("clouded", 5), ("no scenes", 5)])
+def test_a_season_that_could_not_be_read_is_not_a_clouded_season(archive, last_season, outcome):
+    """The loss may be in the season nobody could read. Cloud is an observation of the sky; a failed download is not."""
+    for y in SEASONS[:-1]:
+        archive.add(f"{y}-02-05")
+    if last_season != "no scenes":
         for d in ("05", "15", "25"):
+            archive.add(f"2026-02-{d}", readable=last_season != "unread", scl=9 if last_season == "clouded" else 4)
+    if outcome == "unavailable":
+        with pytest.raises(ToolUnavailable, match="season 2026"):
+            evidence.s2_timeseries(ctx(), {})
+    else:
+        assert evidence.s2_timeseries(ctx(), {}).payload["change"]["post_seasons_valid"] == outcome
+
+
+def test_a_clouded_scene_does_not_stand_in_for_the_unread_ones_of_its_season(archive):
+    yearly(archive, {})
+    archive.items.pop()
+    archive.add("2026-02-15", readable=False)
+    archive.add("2026-02-25", scl=9, cloud=20)
+    with pytest.raises(ToolUnavailable, match="season 2026"):
+        evidence.s2_timeseries(ctx(), {})
+
+
+def test_one_call_stops_after_ten_failed_scenes(archive, monkeypatch):
+    for y in SEASONS:
+        for d in range(10, 28):
             archive.add(f"{y}-02-{d}", readable=False)
+    opened, real = set(), rasterio.open
+
+    def counting(path, *a, **kw):
+        opened.add(Path(str(path)).parent.name)
+        return real(path, *a, **kw)
+    monkeypatch.setattr(sources.rasterio, "open", counting)
     for tool in (evidence.s2_timeseries, evidence.s2_chips):
-        with pytest.raises(ToolUnavailable, match="could be read"):
+        opened.clear()
+        with pytest.raises(ToolUnavailable, match="Sentinel-2 scenes could not be read"):
             tool(ctx(), {})
+        assert 10 <= len(opened) <= 10 + sources._POOL._max_workers       # those already under way may finish
+
+
+def test_a_call_that_runs_out_of_time_is_unavailable():
+    with pytest.raises(ToolUnavailable, match="in time"):
+        sources.parallel(time.sleep, [0.5], sources.Budget(seconds=0.05))
+    with pytest.raises(ToolUnavailable, match="in time"):
+        sources.Budget(seconds=-1).check()
+
+
+def test_the_log_names_the_cause_of_a_failed_read(caplog):
+    budget = sources.Budget()
+    try:
+        raise RasterioIOError("Read failed. See previous exception for details.") from OSError("HTTP 503")
+    except RasterioIOError as exc:
+        budget.failure("S2A_X", exc)
+    assert "HTTP 503" in caplog.text and "previous exception" not in caplog.text and budget.failed == ["S2A_X"]
+
+
+# ---------------------------------------------------------------- disk cache ----
+
+def opens_during(monkeypatch, call) -> int:
+    count, real = [], rasterio.open
+    with monkeypatch.context() as m:
+        m.setattr(sources.rasterio, "open", lambda *a, **kw: count.append(1) or real(*a, **kw))
+        call()
+    return len(count)
+
+
+def test_windows_are_read_once_when_a_cache_folder_is_set(archive, monkeypatch, tmp_path):
+    yearly(archive, {2023: 0.36})
+    results = []
+
+    def both():
+        results.append((evidence.s2_timeseries(ctx(), {}), evidence.s2_chips(ctx(), {})))
+    assert opens_during(monkeypatch, both) == opens_during(monkeypatch, both) > 0      # unset: every read is a read
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("IMAGERY_CACHE_DIR", str(cache))
+    assert opens_during(monkeypatch, both) > 0 and opens_during(monkeypatch, both) == 0
+    assert all(r == results[0] for r in results[1:])                                   # same answer either way
+    files = sorted(cache.iterdir())
+    assert {f.suffix for f in files} == {".npz"}                                       # no temporary file left behind
+    with np.load(files[0]) as f:
+        assert f["a"].dtype in ("uint16", "uint8")
+
+    files[0].write_bytes(files[0].read_bytes()[:40])                                   # cut short by a full disk
+    assert opens_during(monkeypatch, both) == 1 and results[-1] == results[0]
+    assert opens_during(monkeypatch, both) == 0                                        # and repaired
+
+
+def test_a_failed_read_is_not_cached(archive, monkeypatch, tmp_path):
+    sid = archive.add("2024-02-05", readable=False)
+    monkeypatch.setenv("IMAGERY_CACHE_DIR", str(tmp_path / "cache"))
+    with pytest.raises(ToolUnavailable):
+        evidence.s2_timeseries(ctx(), {})
+    assert not list((tmp_path / "cache").glob("*"))
+    archive.items.clear()
+    for f in (tmp_path / sid).iterdir():
+        f.unlink()
+    (tmp_path / sid).rmdir()
+    archive.add("2024-02-05")                                  # the same address, readable now
+    assert evidence.s2_timeseries(ctx(), {}).payload["mean_ndvi"][2024] == pytest.approx(0.8, abs=1e-3)
 
 
 def test_no_scene_over_the_plot_means_unavailable(archive):
@@ -336,7 +432,16 @@ def test_chip_is_the_first_scene_clear_over_the_plot(archive):
     archive.add("2024-01-15", readable=False, cloud=0.2)
     archive.add("2024-01-25", cloud=5)
     archive.add("2025-01-05", scl=9)                          # a season with cloud only: no picture
-    assert [c["scene_id"] for c in evidence.s2_chips(ctx(), {}).payload["chips"]] == ["S2A_43PEP_20240125_1_L2A"]
+    archive.add("2026-01-05", readable=False)                 # a season that could not be downloaded: no picture either
+    p = evidence.s2_chips(ctx(), {}).payload
+    assert [c["scene_id"] for c in p["chips"]] == ["S2A_43PEP_20240125_1_L2A"] and p["seasons_unread"] == [2026]
+
+
+def test_no_picture_at_all_because_of_failed_reads_is_unavailable(archive):
+    archive.add("2024-01-05", readable=False)
+    archive.add("2025-01-05", scl=9)
+    with pytest.raises(ToolUnavailable, match="no picture"):
+        evidence.s2_chips(ctx(), {})
 
 
 # ---------------------------------------------------------------- dating ----
@@ -385,7 +490,7 @@ def test_change_date_reads_the_scenes_across_the_cutoff(archive):
     archive.add("2020-10-10", with_block(0.79), cloud=60)
     archive.add("2020-11-10", with_block(0.2), scl=9, cloud=80)         # cloud over the patch: not a clear view
     archive.add("2021-01-16", with_block(0.78))
-    archive.add("2020-12-06", readable=False)
+    archive.add("2020-12-06", readable=False)                 # before the last scene with canopy: changes nothing
     r = evidence.s2_change_date(ctx(), {})
     assert r.payload["change_date_class"] == "post_cutoff"
     assert r.payload["last_before"] == {"scene_id": "S2A_43PEP_20210116_1_L2A", "date": "2021-01-16"}
@@ -403,6 +508,20 @@ def test_a_change_before_the_cutoff_does_not_excuse_a_later_one_beside_it(archiv
         archive.add(day, with_block(v))
     p = evidence.s2_change_date(ctx(), {}).payload
     assert p["change_date_class"] == expected and ("note" in p) is (later is not None)
+
+
+@pytest.mark.parametrize("unread_day, class_", [("2020-04-20", "pre_cutoff"), ("2021-01-20", None)])
+def test_a_change_is_not_dated_before_the_cutoff_past_a_scene_nobody_read(archive, unread_day, class_):
+    """Canopy in the unread January scene would make it a change after the cutoff. The April one cannot matter."""
+    change_2021(archive)
+    for day, v in (("2020-05-10", 0.8), ("2020-11-10", 0.3), ("2020-12-10", 0.3)):
+        archive.add(day, with_block(v))
+    archive.add(unread_day, cloud=60, readable=False)         # too cloudy for the series: only dating asks for it
+    if class_:
+        assert evidence.s2_change_date(ctx(), {}).payload["change_date_class"] == class_
+    else:
+        with pytest.raises(ToolUnavailable, match="2021-01-20"):
+            evidence.s2_change_date(ctx(), {})
 
 
 def test_no_loss_to_date_is_unresolved(archive):
