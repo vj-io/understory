@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Understory API
-  version: 0.1.0
+  version: 0.2.0
   description: >
     Contract between the web client and the Understory service. All responses are JSON
     unless stated. Errors use the Problem schema with a stable `code`.
@@ -35,6 +35,7 @@ paths:
                 name: {type: string, maxLength: 120}
                 region: {type: string, example: kodagu}
                 commodity: {type: string, enum: [coffee, cocoa, rubber, oil_palm, soy, cattle, wood]}
+                profile: {type: string, enum: [eu_map, tree_cover], default: eu_map, description: Which forest map decides the flag}
                 file: {type: string, format: binary}
                 documents:
                   type: array
@@ -79,23 +80,43 @@ paths:
           content:
             application/geo+json:
               schema: {type: object}
+  /cohorts/{cohortId}/events:
+    parameters: [{$ref: "#/components/parameters/cohortId"}]
+    get:
+      summary: Every event of the cohort in time order, for the replay player
+      description: The client plays these back at its own speed. Nothing is simulated.
+      parameters:
+        - {name: after, in: query, schema: {type: string}, description: Cursor from the previous page}
+        - {name: limit, in: query, schema: {type: integer, default: 1000, maximum: 5000}}
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events, next]
+                properties:
+                  events: {type: array, items: {$ref: "#/components/schemas/Event"}}
+                  next: {type: [string, "null"]}
+        "404": {$ref: "#/components/responses/Problem"}
   /cohorts/{cohortId}/stream:
     parameters: [{$ref: "#/components/parameters/cohortId"}]
     get:
-      summary: Server-sent events for every plot in the cohort
+      summary: Server-sent events for every plot in the cohort, live
       description: >
-        Each event is one row of the audit trail (`event: plot_event`, data = Event). Supports
-        `Last-Event-ID` so a reconnecting client resumes without gaps. In replay mode the same
-        endpoint serves the recorded run.
+        Each message is one row of the audit trail (`event: plot_event`, data = Event, id = cursor). Starts with
+        events after `Last-Event-ID` (or `?after=`), or from now when neither is given. Around a reconnect an event can arrive
+        twice: clients drop duplicates by (plot_id, seq). A comment line is sent every 15 s to keep the connection open.
       parameters:
-        - {name: replay, in: query, schema: {type: boolean, default: false}}
-        - {name: speed, in: query, schema: {type: number, default: 8, minimum: 1, maximum: 60}}
+        - {name: after, in: query, schema: {type: string}}
       responses:
         "200":
           description: Event stream
           content:
             text/event-stream:
               schema: {type: string}
+        "404": {$ref: "#/components/responses/Problem"}
   /cohorts/{cohortId}/export.geojson:
     parameters: [{$ref: "#/components/parameters/cohortId"}]
     get:
@@ -130,6 +151,42 @@ paths:
           content:
             text/html: {schema: {type: string}}
             application/json: {schema: {type: object}}
+        "409": {$ref: "#/components/responses/Problem"}
+  /plots/{plotId}/chain:
+    parameters: [{$ref: "#/components/parameters/plotId"}]
+    get:
+      summary: The exact text that was hashed for each event, so anyone can re-check the chain
+      description: >
+        For each link, `hash` must equal the SHA-256 (hex, over UTF-8) of `prev_hash` followed by `body`, and
+        `prev_hash` must equal the previous link's `hash` (64 zeros for the first).
+      responses:
+        "200":
+          description: Chain
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [plot_id, links]
+                properties:
+                  plot_id: {type: string}
+                  links:
+                    type: array
+                    items:
+                      type: object
+                      required: [seq, prev_hash, body, hash]
+                      properties:
+                        seq: {type: integer}
+                        prev_hash: {type: string}
+                        body: {type: string}
+                        hash: {type: string}
+        "404": {$ref: "#/components/responses/Problem"}
+  /plots/{plotId}/retry:
+    parameters: [{$ref: "#/components/parameters/plotId"}]
+    post:
+      summary: Put a FAILED plot back to work
+      security: [{reviewerToken: []}]
+      responses:
+        "202": {description: Queued}
         "409": {$ref: "#/components/responses/Problem"}
   /plots/{plotId}/review:
     parameters: [{$ref: "#/components/parameters/plotId"}]
@@ -179,6 +236,114 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/CohortSummary"}
         "429": {$ref: "#/components/responses/Problem"}
+  /blobs/{blobId}:
+    get:
+      summary: An image chip, change map or document, by content hash
+      parameters: [{name: blobId, in: path, required: true, schema: {type: string, pattern: "^[0-9a-f]{64}$"}}]
+      responses:
+        "200":
+          description: The bytes, cacheable for ever
+          content: {image/png: {schema: {type: string, format: binary}}, image/jpeg: {schema: {type: string, format: binary}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /regions/{regionId}:
+    get:
+      summary: What the map needs to know about a region
+      parameters: [{name: regionId, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200":
+          description: Region
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Region"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /regions/{regionId}/overlays/{overlayId}.png:
+    get:
+      summary: A screening layer drawn over the region box, in Web Mercator, transparent where it is empty
+      parameters:
+        - {name: regionId, in: path, required: true, schema: {type: string}}
+        - {name: overlayId, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: PNG, content: {image/png: {schema: {type: string, format: binary}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /regions/{regionId}/basemap/{z}/{x}/{y}.jpg:
+    get:
+      summary: Satellite basemap tile (Sentinel-2 dry-season mosaic made by this project)
+      parameters:
+        - {name: regionId, in: path, required: true, schema: {type: string}}
+        - {name: z, in: path, required: true, schema: {type: integer}}
+        - {name: x, in: path, required: true, schema: {type: integer}}
+        - {name: y, in: path, required: true, schema: {type: integer}}
+      responses:
+        "200": {description: JPEG, content: {image/jpeg: {schema: {type: string, format: binary}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /policy:
+    get:
+      summary: The active policy file as JSON, and the transition table
+      responses:
+        "200":
+          description: Policy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [policy, transitions]
+                properties:
+                  policy: {type: object}
+                  transitions: {type: object, additionalProperties: {type: array, items: {type: string}}}
+  /lab/narrative:
+    post:
+      summary: "Try to break it: submit a sentence as if a model wrote it"
+      description: Runs the same check that guards every dossier against a fixed set of sample facts. Stores nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [text], properties: {text: {type: string, maxLength: 1000}}}
+      responses:
+        "200":
+          description: Accepted or refused, with the reason
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, bare_numbers, unknown_facts, rendered, facts]
+                properties:
+                  accepted: {type: boolean}
+                  bare_numbers: {type: array, items: {type: string}}
+                  unknown_facts: {type: array, items: {type: string}}
+                  rendered: {type: [string, "null"]}
+                  facts: {type: array, items: {$ref: "#/components/schemas/Fact"}}
+  /lab/verdict:
+    post:
+      summary: "Try to break it: set the evidence, then let a 'model' push for any verdict"
+      description: Runs the real policy engine, the real one-way valve and the real transition table. Stores nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_loss_season, documents, opinion]
+              properties:
+                first_loss_season: {type: [integer, "null"], description: Null for no persistent loss}
+                clear_seasons: {type: integer, minimum: 0, maximum: 6, default: 6}
+                documents: {type: array, maxItems: 5, items: {type: string}, description: Kinds from the policy file}
+                contradictions: {type: array, maxItems: 5, items: {type: string}, default: []}
+                opinion: {type: string, enum: [REBUTTAL_READY, NEEDS_EVIDENCE, INCONCLUSIVE, FLAG_UPHELD]}
+      responses:
+        "200":
+          description: What the rules said, what the model asked for, and what happened
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [by_rules, after_model, opinion_accepted, next_state, reachable_without_review]
+                properties:
+                  by_rules: {type: object}
+                  after_model: {type: object}
+                  opinion_accepted: {type: boolean}
+                  next_state: {type: string}
+                  reachable_without_review: {type: boolean, description: Always false for a flagged plot}
   /metrics:
     get:
       summary: Operational metrics computed from llm_calls, tool_calls, jobs and events
@@ -212,6 +377,9 @@ components:
       type: object
       required: [status, db, queue_depth, region, policy_version]
       properties:
+        models_enabled: {type: boolean}
+        demo_mode: {type: boolean}
+        breakers: {type: object, additionalProperties: {type: string, enum: [closed, open]}}
         status: {type: string, enum: [ok, degraded]}
         db: {type: boolean}
         queue_depth: {type: integer}
@@ -231,7 +399,30 @@ components:
         by_state: {type: object, additionalProperties: {type: integer}}
         by_verdict: {type: object, additionalProperties: {type: integer}}
         flagged: {type: integer}
+        profile: {type: string, enum: [eu_map, tree_cover]}
+        policy_version: {type: integer}
+        recorded_at: {type: [string, "null"], format: date-time, description: Set when this run is the demo recording}
         created_at: {type: string, format: date-time}
+    Region:
+      type: object
+      required: [id, name, country, bbox, languages, profiles, overlays, basemap, attribution]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        country: {type: string}
+        bbox: {type: array, items: {type: number}, description: "min_lon, min_lat, max_lon, max_lat"}
+        languages: {type: array, items: {type: string}}
+        profiles: {type: object, additionalProperties: {type: string}, description: Profile name to forest layer id}
+        overlays:
+          type: array
+          items:
+            type: object
+            required: [id, label, url, bounds]
+            properties: {id: {type: string}, label: {type: string}, url: {type: string}, bounds: {type: array, items: {type: number}}}
+        basemap:
+          type: [object, "null"]
+          properties: {tiles: {type: string}, minzoom: {type: integer}, maxzoom: {type: integer}}
+        attribution: {type: array, items: {type: string}}
     PlotCard:
       type: object
       required: [id, producer_name, state, flags]
@@ -244,6 +435,8 @@ components:
         flags: {type: array, items: {type: string}}
         verdict: {type: [string, "null"], enum: [REBUTTAL_READY, NEEDS_EVIDENCE, INCONCLUSIVE, FLAG_UPHELD, null]}
         rule: {type: [string, "null"]}
+        updated_at: {type: string, format: date-time}
+        ever_flagged: {type: boolean}
     Fact:
       type: object
       required: [id, value, source]
@@ -285,26 +478,43 @@ components:
         language: {type: string}
         body: {type: string}
         english_gloss: {type: [string, "null"]}
+        blob_urls: {type: array, items: {type: string}}
         created_at: {type: string, format: date-time}
     PlotDetail:
       type: object
-      required: [card, geometry, facts, evidence, events, messages]
+      description: >
+        `decision`, `narrative` and each evidence `payload` have the shapes in docs/contracts.md.
+        `evidence` lists only items that apply to the current boundary.
+      required: [card, cohort_id, region, geometry, facts, evidence, events, messages, chain_verified, chain_head]
       properties:
         card: {$ref: "#/components/schemas/PlotCard"}
+        cohort_id: {type: string}
+        region: {type: string}
+        producer_ref: {type: [string, "null"]}
+        subdistrict: {type: [string, "null"]}
+        district: {type: [string, "null"]}
+        mapped_area_ha: {type: [number, "null"]}
         geometry: {type: [object, "null"]}
+        submission: {type: object, description: The row or placemark as received}
         decision: {type: [object, "null"]}
-        narrative: {type: [object, "null"], description: Rendered AdjudicationNarrative}
+        narrative: {type: [object, "null"], description: Rendered AdjudicationNarrative with spans}
         challenge: {type: [object, "null"]}
+        open_requests: {type: array, items: {type: object}}
+        revisions: {type: array, items: {type: object}, description: Every boundary the plot has had, with its origin}
+        reviews: {type: array, items: {type: object}}
+        precedents: {type: array, items: {type: object}, description: Similar past decisions}
         facts: {type: array, items: {$ref: "#/components/schemas/Fact"}}
         evidence: {type: array, items: {$ref: "#/components/schemas/Evidence"}}
         events: {type: array, items: {$ref: "#/components/schemas/Event"}}
         messages: {type: array, items: {$ref: "#/components/schemas/Message"}}
         chain_verified: {type: boolean, description: True when the event hash chain re-computes}
+        chain_head: {type: [string, "null"]}
     ReviewRequest:
       type: object
       required: [decision, justification]
       properties:
         decision: {type: string, enum: [approve, reject, request_evidence]}
+        reviewer: {type: string, maxLength: 80, default: reviewer}
         justification: {type: string, minLength: 20, maxLength: 2000}
     Metrics:
       type: object
@@ -319,3 +529,4 @@ components:
         cache_hit_rate: {type: number}
         retries: {type: integer}
         dead_jobs: {type: integer}
+        models_enabled: {type: boolean, description: False when the desk runs on rules only}

@@ -60,3 +60,15 @@ def check(template: str, facts: dict[str, Fact]) -> None:
 def render(template: str, facts: dict[str, Fact]) -> str:
     check(template, facts)
     return _TOKEN.sub(lambda m: facts[m.group(1)].render(), template)
+
+
+def render_spans(template: str, facts: dict[str, Fact]) -> tuple[str, list[dict]]:
+    """Rendered text and, for each figure in it, its position and the fact it came from."""
+    check(template, facts)
+    out, spans, last = "", [], 0
+    for m in _TOKEN.finditer(template):
+        out += template[last:m.start()]
+        value = facts[m.group(1)].render()
+        spans.append({"start": len(out), "end": len(out) + len(value), "fact_id": m.group(1)})
+        out, last = out + value, m.end()
+    return out + template[last:], spans

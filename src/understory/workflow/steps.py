@@ -291,9 +291,9 @@ def _precedents(ctx: StepContext, decision: Decision) -> list[dict]:
 
 def ground(narrative, facts: dict[str, claims.Fact]) -> dict:
     """The narrative with every figure rendered from the evidence store. Raises on a bare or unknown number."""
-    out = narrative.model_dump(mode="json")
+    out = narrative.model_dump(mode="json") | {"spans": {}}
     for k in NARRATIVE_FIELDS:
-        out[k] = claims.render(out[k], facts)
+        out[k], out["spans"][k] = claims.render_spans(out[k], facts)
     out["limitations"] = [claims.render(t, facts) for t in out["limitations"]]
     return out
 

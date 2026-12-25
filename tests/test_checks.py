@@ -41,3 +41,12 @@ def test_missing_names_are_unclear_not_matching():
                                               ("2019-2020", 2019, 2020), ("illegible", 2018, 2018)])
 def test_crop_year(text, read, want):
     assert crop_year_end(text, read) == want
+
+
+def test_every_figure_in_a_narrative_points_at_its_fact():
+    from understory.dossier.claims import Fact, render, render_spans
+    facts = {"a.x": Fact("a.x", 1.234, "ha"), "a.y": Fact("a.y", 2023)}
+    t = "Loss of [[f:a.x]] since [[f:a.y]]."
+    text, spans = render_spans(t, facts)
+    assert text == render(t, facts) == "Loss of 1.23 ha since 2023."
+    assert [(text[s["start"]:s["end"]], s["fact_id"]) for s in spans] == [("1.23 ha", "a.x"), ("2023", "a.y")]
