@@ -57,11 +57,15 @@ log = logging.getLogger(__name__)
 SCL_MASKED = (0, 1, 3, 8, 9, 10, 11)  # no data, saturated, shadow, cloud medium/high, cirrus, snow
 PAD_M = 30.0
 GDAL_ENV = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "3", "GDAL_HTTP_RETRY_DELAY": "1",
-            "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif", "GDAL_HTTP_TIMEOUT": "20",
+            "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
+            # Give up on a stalled transfer, not on a slow one: a poor line needs a minute for a 1 to 2 MB block.
+            "GDAL_HTTP_CONNECTTIMEOUT": "10", "GDAL_HTTP_LOW_SPEED_LIMIT": "1000", "GDAL_HTTP_LOW_SPEED_TIME": "20",
+            "GDAL_HTTP_TIMEOUT": "120",
             # Neighbouring plots share 1024 px source blocks: keep them in memory between reads.
             "CPL_VSIL_CURL_CACHE_SIZE": str(256 * 1024 * 1024)}
 # One pool for the whole process, so the limit on imagery requests holds across worker threads.
 _POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("STAC_MAX_CONCURRENCY", "16")), thread_name_prefix="stac")
+DEADLINE_S = 270          # for one batch of reads. A step must finish inside the queue's visibility timeout (600 s)
 
 
 @dataclass
@@ -207,8 +211,8 @@ def season_items(geom, seasons: list[int], region: dict, widen_months: int = 0) 
     dry = region["dry_season"]
     # The window only widens at its end: earlier would cross into the previous calendar year.
     end_month = min(12, dry["end_month"] + widen_months)
-    found = _POOL.map(lambda y: _search(region, mapping(geom.centroid), f"{y}-{dry['start_month']:02d}-01",
-                                        f"{y}-{end_month:02d}-28", region["sentinel2"]["max_cloud_cover"]), seasons)
+    found = parallel(lambda y: _search(region, mapping(geom.centroid), f"{y}-{dry['start_month']:02d}-01",
+                                       f"{y}-{end_month:02d}-28", region["sentinel2"]["max_cloud_cover"]), seasons)
     by_season = dict(zip(seasons, found, strict=True))
     tiles = Counter(_tile_of(i) for items in by_season.values() for i in items)
     if not tiles:
@@ -220,13 +224,16 @@ def season_items(geom, seasons: list[int], region: dict, widen_months: int = 0) 
 
 def scenes_between(geom, start: str, end: str, region: dict, tile: str, max_cloud: float) -> list:
     """Every scene of one tile in a period, in order of date."""
-    found = _POOL.submit(_search, region, mapping(geom.centroid), start, end, max_cloud).result()
+    [found] = parallel(lambda g: _search(region, g, start, end, max_cloud), [mapping(geom.centroid)])
     return sorted((i for i in found if _tile_of(i) == tile), key=lambda i: i.properties["datetime"])
 
 
 def parallel(fn: Callable, items: list) -> list:
     """Run `fn` over the items inside the shared request limit. `fn` must not call this itself."""
-    return list(_POOL.map(fn, items))
+    try:
+        return list(_POOL.map(fn, items, timeout=DEADLINE_S))
+    except TimeoutError as exc:
+        raise ToolUnavailable(f"imagery did not arrive within {DEADLINE_S} s") from exc
 
 
 def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_months: int = 0) -> SeasonStack:

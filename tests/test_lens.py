@@ -1,13 +1,18 @@
 """Screening on small made-up rasters: area shares, which layer decides, and what happens when one is missing."""
+import importlib.util
+import io
 from pathlib import Path
 
+import httpx
 import numpy as np
 import pytest
 import yaml
+from PIL import Image
 from pyproj import Transformer
 from rasterio import open as rio_open
 from rasterio.transform import from_origin
 from shapely.geometry import box, mapping
+from tenacity import wait_none
 
 from understory.eo import lens
 from understory.geo.validate import geodesic_area_ha
@@ -16,6 +21,7 @@ from understory.workflow.context import StepContext, ToolUnavailable
 
 LON, LAT = 75.90, 12.40                 # north-west corner of the made-up rasters
 DEG10, DEG30 = 0.0001, 0.00025          # cell sizes of WorldCover and the loss layer, near enough
+HTTPX_CLIENT = httpx.Client
 JRC, ESA = "jrc_gfc2020_v3", "esa_worldcover_2020_tree"
 
 
@@ -230,3 +236,65 @@ def test_neighbours_within_500_m_are_listed_nearest_first(db, region):
     assert r.payload["neighbours"][1] | {"distance_m": 0} == {"plot_id": near, "distance_m": 0, "flagged": True,
                                                              "verdict": "REBUTTAL_READY"}
     assert r.facts == [("ctx.neighbours_flagged", 2), ("ctx.neighbours_rebutted", 1)]
+
+
+# ---------------------------------------------------------------- building the pack ----
+
+@pytest.fixture
+def build(monkeypatch):
+    spec = importlib.util.spec_from_file_location("build_region_pack", "scripts/build_region_pack.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module.fetch_tile.retry, "wait", wait_none())
+    return module
+
+
+def tile_server(module, monkeypatch, status_of=lambda x, y: 200, forest_from=100) -> None:
+    """Answers like the live service on 25 December 2026: RGBA tiles, and status 200 with alpha 0 where empty."""
+    rgba = np.zeros((256, 256, 4), "uint8")
+    rgba[:, forest_from:] = (114, 102, 249, 255)
+    png = io.BytesIO()
+    Image.fromarray(rgba).save(png, "PNG")
+
+    def answer(request):
+        x, y = (int(v) for v in request.url.path.removesuffix(".png").split("/")[-2:])
+        return httpx.Response(status_of(x, y), content=png.getvalue())
+    monkeypatch.setattr(module.httpx, "Client", lambda **kw: HTTPX_CLIENT(transport=httpx.MockTransport(answer)))
+
+
+SMALL = (75.90, 12.40, 75.93, 12.43)
+URL = "https://tiles.example/{z}/{x}/{y}.png"
+
+
+def test_tiles_become_one_mask_on_their_own_grid(build, monkeypatch, tmp_path):
+    tile_server(build, monkeypatch)
+    assert build.fetch_tiles(URL, SMALL, tmp_path / "f.tif") == {"tiles": 6, "zoom": 14}
+    shares, covered = lens.cell_shares(tmp_path / "f.tif", box(*SMALL))
+    assert covered == pytest.approx(1) and 0 < shares[1] < 1
+    with rio_open(tmp_path / "f.tif") as src:
+        assert (src.width, src.height, src.crs.to_epsg()) == (512, 768, 3857)
+        assert src.read(1).mean() == pytest.approx(156 / 256)
+
+
+@pytest.mark.parametrize("status", [404, 500])
+def test_a_missing_tile_stops_the_build_and_is_never_read_as_no_forest(build, monkeypatch, tmp_path, status):
+    first = build.tile_range(SMALL, 14)[0][0]
+    tile_server(build, monkeypatch, lambda x, y: status if x == first else 200)
+    with pytest.raises(SystemExit, match="3 of 6 tiles could not be read, nothing written"):
+        build.fetch_tiles(URL, SMALL, tmp_path / "f.tif")
+    assert not (tmp_path / "f.tif").exists()
+
+
+def test_changed_source_data_is_refused_until_refresh(build, monkeypatch, tmp_path):
+    region = {"bbox": SMALL, "sources": {"jrc_gfc2020": URL}}
+    spec = {"id": JRC, "file": "rasters/f.tif", "forest_values": [1]}
+    tile_server(build, monkeypatch)
+    entry = build.build_raster(spec, region, tmp_path, None, refresh=False)
+    (tmp_path / "rasters/f.tif").unlink()
+    assert build.build_raster(spec, region, tmp_path, entry, refresh=False) == entry      # rebuilt, same pixels
+    (tmp_path / "rasters/f.tif").unlink()
+    tile_server(build, monkeypatch, forest_from=101)
+    with pytest.raises(SystemExit, match="no longer matches MANIFEST.json"):
+        build.build_raster(spec, region, tmp_path, entry, refresh=False)
+    assert list((tmp_path / "rasters").glob("*.tif")) == []
+    assert build.build_raster(spec, region, tmp_path, entry, refresh=True)["pixels_sha256"] != entry["pixels_sha256"]

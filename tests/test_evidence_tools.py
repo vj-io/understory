@@ -216,6 +216,7 @@ def test_persistent_loss_is_not_called_greened(archive):
 CASES = {
     "cleared, then green again": ({2023: 0.36, 2024: 0.55, 2025: 0.76, 2026: 0.73}, BLOCK, 1.0),
     "green again only in part": ({2023: 0.30, 2024: 0.50, 2025: 0.68, 2026: 0.68}, BLOCK, 1.0),
+    "bare in the first season after the cutoff": ({2021: 0.30}, BLOCK, 1.0),
     "bare in the last season": ({2026: 0.30}, BLOCK, 1.0),
     "thinned, not bare": ({2023: 0.50, 2024: 0.78}, BLOCK, 0),
     "nine cells": ({2023: 0.36}, (slice(50, 53), slice(50, 53)), 0),
@@ -308,7 +309,7 @@ def test_chips_share_one_ground_area_and_line_up_with_the_outline(archive):
     assert [img.shape[1], img.shape[0]] == p["size_px"]
     px_per_cell = p["size_px"][0] / 90                        # 300 m of plot and 300 m on each side, in 10 m cells
     xs, ys = np.array(p["outline_px"][0]).T
-    rows, cols = np.nonzero(img > 120)                        # halfway between the two grey levels
+    rows, cols = np.nonzero(img > 150)                        # halfway between the two greys, after brightening
     edges = (cols.min(), cols.max() + 1, rows.min(), rows.max() + 1)
     for painted, drawn in zip(edges, (xs.min(), xs.max(), ys.min(), ys.max()), strict=True):
         assert abs(painted - drawn) < 0.5 * px_per_cell

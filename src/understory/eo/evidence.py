@@ -45,6 +45,7 @@ LOW_PIXEL_HA = 0.2            # about twenty pixels: below this a series rests o
 CHIP_MARGIN_M = 300
 CHIP_MIN_PX = 480
 CHIP_MAX_CLOUD = 0.10         # share of the plot itself that may be masked in a picture
+CHIP_GAMMA = 0.7              # canopy is nearly black in the product; one fixed curve for all pictures, so they compare
 CHIP_TRIES = 8                # scenes looked at per season before it goes without a picture
 DATING_MAX_CLOUD = 90         # monsoon months have few clear scenes: look at nearly all, then check the patch itself
 # Change map colours (RGBA): stayed lost, bare then green again, any other fall.
@@ -202,7 +203,8 @@ def s2_chips(ctx: StepContext, args: dict) -> ToolResult:
     chips, blobs = [], []
     for season, item, cloud, rgb in found:
         out = io.BytesIO()
-        Image.fromarray(rgb).save(out, "JPEG", quality=88)
+        bright = (255 * (rgb / 255.0) ** CHIP_GAMMA).round().astype("uint8")
+        Image.fromarray(bright).save(out, "JPEG", quality=88)
         blobs.append((out.getvalue(), "image/jpeg"))
         chips.append({"season": season, "scene_id": item.id, "date": item.properties["datetime"][:10],
                       "cloud_pct": round(cloud * 100, 1)})
