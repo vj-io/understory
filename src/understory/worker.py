@@ -12,8 +12,8 @@ STOP_WITHIN_S = 25          # inside the 30 s a container runtime allows; an unf
 
 
 def start_pool() -> Pool:
-    from .tools import TOOLS  # written at integration: every tool of every component
-    return Pool(TOOLS if isinstance(TOOLS, dict) else {t.name: t for t in TOOLS}).start()
+    from .tools import TOOLS                      # here, not above: it loads the raster libraries
+    return Pool(TOOLS).start()
 
 
 def main() -> None:

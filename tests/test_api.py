@@ -489,7 +489,7 @@ def test_stream_refusals(client, monkeypatch, db):
 # ---------------------------------------------------------------- the worker ----
 
 def test_worker_stops_on_sigterm(database):
-    code = ("import sys, types; m = types.ModuleType('understory.tools'); m.TOOLS = []; "
+    code = ("import sys, types; m = types.ModuleType('understory.tools'); m.TOOLS = {}; "
             "sys.modules['understory.tools'] = m; from understory import worker; worker.main()")
     process = subprocess.Popen([sys.executable, "-c", code], env=os.environ | {"PYTHONPATH": "src"},
                                stderr=subprocess.PIPE, text=True)
@@ -504,7 +504,7 @@ def test_worker_stops_on_sigterm(database):
 
 def test_the_embedded_worker_runs_in_the_web_process(client, db, monkeypatch):
     module = types.ModuleType("understory.tools")
-    module.TOOLS = list(Bench().tools().values())
+    module.TOOLS = Bench().tools()
     monkeypatch.setitem(sys.modules, "understory.tools", module)
     monkeypatch.setenv("EMBEDDED_WORKER", "true")
     with TestClient(app) as running:                     # the lifespan starts and stops the pool
