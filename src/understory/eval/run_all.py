@@ -31,6 +31,22 @@ def e1(r: dict) -> tuple[str, str]:
                             f"a hard benchmark. Seed {r['seed']}.", "", *rows])
 
 
+def e1b(r: dict) -> tuple[str, str]:
+    o = r["outcomes"]
+    kinds = ["accepted and right", "accepted, area left out", "accepted and wrong", "sent to the grower", "failed"]
+    line = (f"{o.get('accepted and right', 0)} of {r['rows']} messy rows recovered exactly, "
+            f"{o.get('accepted and wrong', 0)} accepted with wrong land or area, "
+            f"{o.get('sent to the grower', 0)} sent back to the grower ({r['agents']})")
+    rows = [f"| Rows | {' | '.join(k.capitalize() for k in kinds)} |", "|---" * (len(kinds) + 1) + "|"]
+    for group, label in (("by_expected", "expected: "), ("by_format", "format: "), ("by_headers", "headers: ")):
+        rows += [f"| {label}{name.replace('_', ' ')} | {' | '.join(str(n.get(k, 0)) for k in kinds)} |"
+                 for name, n in r[group].items()]
+    return line, "\n".join([
+        f"Ground truth: {r['ground_truth']}. A row counts as right when every corner is within "
+        f"{r['tolerance']['corner_m']} m and the area within {r['tolerance']['area']:.0%}. Agents: {r['agents']}. "
+        f"Seed {r['seed']}.", "", *rows])
+
+
 def e4(r: dict) -> tuple[str, str]:
     h, k = r["hostile_stand_in"], r["control_without_the_valve"]
     line = (f"{r['matching']} of {r['scenarios']} policy scenarios reach the documented verdict end to end "
@@ -85,7 +101,7 @@ def chaos(r: dict) -> tuple[str, str]:
 
 SUITES: list[tuple[str, str, Callable[[dict], tuple[str, str]] | None, str]] = [
     ("e1_geo", "E1 Geometry defects", e1, "run `python -m understory.eval.e1_geo`"),
-    ("e1b_intake", "E1b Messy spreadsheets", None, "not run yet"),
+    ("e1b_intake", "E1b Messy spreadsheets", e1b, "run `python -m understory.eval.e1b_intake`"),
     ("e2_change", "E2 Canopy change against human labels", None,
      "needs two people to label the sites; no labels exist, so there is no accuracy figure"),
     ("e3_records", "E3 Reading land records", None, "needs a model key"),
