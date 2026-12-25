@@ -98,6 +98,8 @@ Each row is a test in `tests/test_policy_and_workflow.py`. Suite E4 re-runs them
 
 Note the receipt-and-photos rows: one moderate item scores 1.0 however many photos accompany it.
 
+The row "land record inconsistent with plot" describes the policy alone, given an item marked inconsistent. End to end the document check also records the mismatch as a contradiction, so the service answers INCONCLUSIVE under R-CONTRA and a person looks at it. That is more doubt than the table asks for, never less; suite E4 reports the difference.
+
 ## What this policy is not
 
 - **Not calibrated.** Thresholds are reasoned starting points. Suite E2 reports how the change thresholds behave on labelled sites; the weights have no empirical basis yet and say so.

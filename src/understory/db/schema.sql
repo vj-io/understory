@@ -164,6 +164,8 @@ CREATE TABLE IF NOT EXISTS precedents (
   verdict     text NOT NULL,
   decision    text NOT NULL,
   justification text NOT NULL,
+  -- Set in demo mode, where anyone may review: the text then reaches no other cohort, and is deleted with this one.
+  cohort_id   text REFERENCES cohorts(id) ON DELETE CASCADE,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 

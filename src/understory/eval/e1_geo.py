@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 
+from .bench import stamp
 from .mutations import run
 
 
@@ -22,8 +22,7 @@ def main() -> None:
     ap.add_argument("--out", default="evaluation/results/e1_geo.json")
     args = ap.parse_args()
 
-    result = run(args.plots, args.seed)
-    result["generated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    result = stamp("E1-geo-mutation") | run(args.plots, args.seed)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2), encoding="utf-8")

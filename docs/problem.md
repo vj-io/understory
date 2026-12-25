@@ -61,7 +61,7 @@ Today this work is done by hand, plot by plot, by exporters' staff or paid consu
 | Fines | "maximum fines of at least 4% of EU turnover" | E6 |
 | Kodagu | "roughly 40% of India's coffee, about a third of the district under the crop" | I5, I6 |
 
-Do not say the map "is wrong about Indian coffee" as a measured fact. No source read here quantifies the error rate of GFC2020 Version 4 in Kodagu. Spike S3 measures it for the demo plots, and the submission reports what that measurement shows.
+Do not say the map "is wrong about Indian coffee" as a measured fact. No source read here quantifies the error rate of GFC2020 in Kodagu. Spike S3 counts how many mapped orchards Version 3 flags, and the submission reports that count and names the version.
 
 ## Things to check again before recording the video
 

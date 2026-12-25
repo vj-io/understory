@@ -54,7 +54,8 @@ def review(plot_id: str, reviewer: str, decision: str, justification: str) -> No
             store.add_precedent(c, store.cohort(c, p["cohort_id"])["region"], {
                 "flags": p["flags"], "rule": p["decision"]["rule"], "contradictions": p["decision"]["contradictions"],
                 "persistent_loss_ha": facts.get("s2.persistent_loss_ha"),
-                "documents": [d["kind"] for d in p["decision"]["documents"]]}, p["verdict"], decision, justification)
+                "documents": [d["kind"] for d in p["decision"]["documents"]]}, p["verdict"], decision, justification,
+                only_cohort=p["cohort_id"] if settings().demo_mode else None)
 
 
 def grower_reply(plot_id: str, body: str, files: list[tuple[bytes, str]]) -> int:

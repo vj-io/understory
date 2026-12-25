@@ -355,7 +355,9 @@ paths:
               schema: {$ref: "#/components/schemas/Metrics"}
 components:
   securitySchemes:
+    # Outside demo mode every path except /healthz needs the token, in either form: 401 SIGN_IN_REQUIRED without it.
     reviewerToken: {type: apiKey, in: header, name: X-Reviewer-Token}
+    basic: {type: http, scheme: basic, description: Any user name; the reviewer token is the password}
   parameters:
     cohortId: {name: cohortId, in: path, required: true, schema: {type: string}}
     plotId: {name: plotId, in: path, required: true, schema: {type: string}}

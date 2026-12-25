@@ -49,29 +49,50 @@ def latin(text: str) -> str:
     return "".join(out)
 
 
-def _skeleton(text: str) -> str:
-    """Consonants only, with the letters that spellings of South Indian names swap folded together."""
-    t = re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", latin(text)).lower())
+_INITIAL = re.compile(r"(?<![a-z])([a-z]{1,3}\.|[a-z](?![a-z]))")
+_TITLES = {"smt", "sri", "shri", "dr", "mr", "mrs", "ms"}
+
+
+def _skeleton(text: str, tamil: bool = False) -> str:
+    """Consonants only, with the letters that spellings of South Indian names swap folded together. `tamil`: one of the
+    two spellings is in Tamil, where one letter writes both the s of Somaiah and the ch of Chengappa."""
+    t = _INITIAL.sub(" ", unicodedata.normalize("NFKD", latin(text)).lower())    # compared apart, see _initials
+    t = re.sub(r"[^a-z ]", "", t)
     t = re.sub(r"c(?=[aour])", "k", t)                       # Cariappa and Kariappa
-    for a, b in (("x", "ks"), ("sh", "s"), ("zh", "l"), ("ch", "c"), ("w", "v"), ("j", "c"), ("d", "t"), ("b", "p"),
-                 ("g", "k"), ("np", "mp"), ("mt", "nt"), ("mc", "nc"), ("mk", "nk")):
+    t = re.sub(r"a*i+a+h\b|a+i+y*a+|a+yya+", "aYa", t)       # -aiah and -ayya are one ending; Appaiah is not Aiyappa
+    for a, b in (("x", "ks"), ("sh", "s"), ("zh", "l"), ("ngng", "ng"), ("ch", "c"), ("w", "v"), ("j", "c"),
+                 ("d", "t"), ("b", "p"), ("g", "k"), ("np", "mp"), ("mt", "nt"), ("mc", "nc"), ("mk", "nk")):
         t = t.replace(a, b)
-    words = [w for w in t.split() if len(w) > 1]             # initials carry no evidence either way
+    if tamil:
+        t = t.replace("c", "s")
+    words = t.split()
     return " ".join(re.sub(r"(.)\1+", r"\1", w[0] + re.sub(r"[aeiouhy]", "", w[1:])) for w in words)
+
+
+def _initials(text: str) -> set[str]:
+    """Initials of a name, folded: Kannada spells K as "ke" and M as "em"."""
+    words = _INITIAL.findall(latin(text).lower())
+    letters = (re.sub(r"[aeiou]+", "", w.strip(".")) or "a" for w in words if w.strip(".") not in _TITLES)
+    return {w[0].translate(str.maketrans("cgw", "sjv")) for w in letters}
 
 
 def similar(a: str | None, b: str | None) -> str:
     """match | mismatch | unclear, for two spellings of one name, in any of the supported scripts.
 
-    Unclear is treated as doubt by the caller. A wrong "match" would let a stranger's record count."""
-    x, y = _skeleton(a or ""), _skeleton(b or "")
+    Unclear is treated as doubt by the caller. A wrong "match" would let a stranger's record count, so K. Bopanna and
+    M. Bopanna are unclear: they may be two people."""
+    tamil = any(unicodedata.name(ch, "").startswith("TAMIL") for ch in (a or "") + (b or ""))
+    x, y = _skeleton(a or "", tamil), _skeleton(b or "", tamil)
     if not x or not y:
         return "unclear"
     best = SequenceMatcher(None, x.replace(" ", ""), y.replace(" ", ""), autojunk=False).ratio()
     for w in x.split():                                      # one shared given name out of several is a match
         best = max(best, *(SequenceMatcher(None, w, v, autojunk=False).ratio() for v in y.split()
                            if min(len(w), len(v)) >= 3), 0.0)
-    return "match" if best >= NAME_MATCH else "mismatch" if best < NAME_MISMATCH else "unclear"
+    if best < NAME_MISMATCH:
+        return "mismatch"
+    first, second = _initials(a or ""), _initials(b or "")
+    return "match" if best >= NAME_MATCH and not (first and second and not first & second) else "unclear"
 
 
 def extent_ha(rec: LandRecordExtraction) -> float | None:

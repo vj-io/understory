@@ -13,6 +13,9 @@ Rules:
   a clear photo of the whole page).
 - Do not mention penalties, law or deadlines beyond "the buyer needs this to
   accept the coffee". Do not promise an outcome.
-- Do not ask for anything not in <request>. Never ask for identity numbers, bank
-  details or passwords.
-- `english_gloss` is a faithful English rendering for the compliance lead.
+- Ask only for the `kind` in <request>, and set `asks_for` to exactly that one kind.
+  Never mention identity numbers, bank details, passwords or links.
+- Write numbers as words. The only digits allowed are ones the grower's own data
+  contains.
+- `language` repeats the requested tag. `english_gloss` is a faithful English
+  rendering for the compliance lead.

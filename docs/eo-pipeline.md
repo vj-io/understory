@@ -17,7 +17,7 @@ Screening reproduces the flag. Evidence examines it with an independent source a
 
 | Role | Primary | Fallback | Notes |
 |---|---|---|---|
-| Forest at the cutoff | JRC Global Forest Cover 2020, Version 4 (10 m) | ESA WorldCover 2020, tree-cover class (10 m) | The JRC map is the Commission's reference and is explicitly not legally binding. WorldCover maps tree cover, not forest land use, so it flags more; the layer that raised a flag is always recorded |
+| Forest at the cutoff | JRC Global Forest Cover 2020, Version 3 (10 m; Version 4 needs an account key to download, see `spikes.md`) | ESA WorldCover 2020, tree-cover class (10 m) | The JRC map is the Commission's reference and is explicitly not legally binding. WorldCover maps tree cover, not forest land use, so it flags more; the layer that raised a flag is always recorded |
 | Tree-cover loss | UMD Global Forest Change v1.13, `lossyear` (30 m, loss through 2025) | — | Year codes 21 and above are after the cutoff |
 
 **Rules** (thresholds in `policy/adjudication.v1.yaml`):
@@ -26,7 +26,7 @@ Screening reproduces the flag. Evidence examines it with an independent source a
 - LOSS_AFTER_CUTOFF: at least 0.05 ha of loss pixels dated 2021 or later inside the plot.
 - A point plot is screened as a circle with the declared area, centred on the point.
 
-**Screening profiles.** Buyers do not all use the same layers. Lens can run more than one profile (for example "JRC V4 + UMD loss" and "WorldCover tree + UMD loss") and report flags per profile. The default profile for verdicts is the first; the others are shown as "would also be flagged under…".
+**Screening profiles.** Buyers do not all use the same layers. Lens can run more than one profile (for example "JRC V3 + UMD loss" and "WorldCover tree + UMD loss") and report flags per profile. The default profile for verdicts is the first; the others are shown as "would also be flagged under…".
 
 **Building the pack.** `scripts/build_region_pack.py` downloads each source tile once, clips it to the region's bounding box, writes a compressed GeoTIFF, and records source URL, version, date and checksum in `regions/<id>/rasters/MANIFEST.json`. Rasters are not committed to git; the manifest is.
 
@@ -102,7 +102,7 @@ Printed in every dossier and required in every Adjudicator narrative.
 |---|---|---|---|
 | Sentinel-2 search | Earth Search STAC, `sentinel-2-l2a` | Copernicus Data Space STAC | Documentation read; endpoint not called |
 | Sentinel-2 pixels | Public COGs on AWS | — | Documentation read; not called |
-| Forest 2020 | JRC GFC2020 V4 tiles | ESA WorldCover 2020 | Release note and access page read; tile not downloaded |
+| Forest 2020 | JRC GFC2020 V3 tiles (Global Forest Watch) | ESA WorldCover 2020 | Tiles read and checked against known sites, see `spikes.md` |
 | Tree-cover loss | UMD GFC v1.13 tiles | Global Forest Watch tiles or API | Catalogue page read; tile path follows the pattern of earlier versions and must be confirmed |
 | Basemap | An open satellite basemap with attribution | Plain vector basemap | Not checked |
 

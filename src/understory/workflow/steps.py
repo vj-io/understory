@@ -278,7 +278,7 @@ def evidence(ctx: StepContext) -> Outcome:
 def _precedents(ctx: StepContext, decision: Decision) -> list[dict]:
     """Reviewers' decisions on the most similar plots: same flags and rule first, then nearest loss area."""
     with store.tx() as c:
-        rows = store.precedents(c, ctx.region["id"])
+        rows = store.precedents(c, ctx.region["id"], ctx.cohort["id"])
         loss = next((f["value"] for f in store.facts(c, ctx.id) if f["id"] == "s2.persistent_loss_ha"), 0)
 
     def distance(p: dict) -> tuple:
