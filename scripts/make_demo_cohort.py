@@ -447,20 +447,22 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--benchmark", action="store_true", help="write the E1b test rows instead")
     args = ap.parse_args(argv)
-    args.out.mkdir(parents=True, exist_ok=True)
     if args.benchmark:
+        args.out.mkdir(parents=True, exist_ok=True)
         rows = benchmark(seed=args.seed, region=args.region)
         (args.out / "benchmark.json").write_text(_json({"seed": args.seed, "rows": rows}), encoding="utf-8")
         print(f"wrote {len(rows)} benchmark rows to {args.out / 'benchmark.json'}")
         return
     files, documents = build_cohort(args.region, args.seed, plots=args.plots)
+    specs, seeds = zip(*documents.values(), strict=True)
+    records = docs.render_all(list(specs), list(seeds), list(documents))
+    # Written only now: a failed render leaves no half-built cohort.
+    args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="utf-8-sig" if name.endswith(".csv") else "utf-8")
-    specs, seeds = zip(*documents.values(), strict=True)
-    with docs.ThreadPoolExecutor(6) as pool:
-        for path, (png, _) in zip(documents, pool.map(docs.render_record, specs, seeds), strict=True):
-            (args.out / path).parent.mkdir(parents=True, exist_ok=True)
-            (args.out / path).write_bytes(png)
+    for path, (png, _) in zip(documents, records, strict=True):
+        (args.out / path).parent.mkdir(parents=True, exist_ok=True)
+        (args.out / path).write_bytes(png)
     print(f"wrote {len(files)} files and {len(documents)} documents to {args.out}")
 
 
