@@ -23,6 +23,7 @@ from ..workflow.context import StepContext, Tool, ToolResult, ToolUnavailable
 from .change import ChangeParams, _largest_component, classify_change
 from .lens import footprint
 from .sources import (
+    CHIP_MARGIN_M,
     SCL_MASKED,
     SeasonStack,
     latest_season,
@@ -42,7 +43,6 @@ from .sources import (
 # file because it can only add doubt: it sends a plot to a person and never clears or upholds a flag.
 BARE_GROUND_NDVI = 0.45
 LOW_PIXEL_HA = 0.2            # about twenty pixels: below this a series rests on very little
-CHIP_MARGIN_M = 300
 CHIP_MIN_PX = 480
 CHIP_MAX_CLOUD = 0.10         # share of the plot itself that may be masked in a picture
 CHIP_GAMMA = 0.7              # canopy is nearly black in the product; one fixed curve for all pictures, so they compare

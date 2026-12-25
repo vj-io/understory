@@ -47,26 +47,27 @@ class Archive:
         self.folder, self.items = folder, []
 
     def add(self, day: str, ndvi=0.8, scl=4, cloud=1.0, baseline="05.00", sequence=1, readable=True, offset=0,
-            tci=None) -> str:
-        sid = f"S2A_43PEP_{day.replace('-', '')}_{sequence}_L2A"
+            tci=None, square="EP", grid=GRID) -> str:
+        sid = f"S2A_43P{square}_{day.replace('-', '')}_{sequence}_L2A"
         folder = self.folder / sid
         folder.mkdir()
         ndvi = np.broadcast_to(np.asarray(ndvi, "float64"), (N, N))
         red = np.full((N, N), 1000.0)
-        self._tif(folder / "B04.tif", red + offset, "uint16", GRID)
-        self._tif(folder / "B08.tif", red * (1 + ndvi) / (1 - ndvi) + offset, "uint16", GRID)
-        self._tif(folder / "SCL.tif", np.broadcast_to(scl, (N // 2, N // 2)), "uint8", GRID * Affine.scale(2))
-        self._tif(folder / "TCI.tif", np.full((3, N, N), 60) if tci is None else tci, "uint8", GRID)
+        self._tif(folder / "B04.tif", red + offset, "uint16", grid)
+        self._tif(folder / "B08.tif", red * (1 + ndvi) / (1 - ndvi) + offset, "uint16", grid)
+        self._tif(folder / "SCL.tif", np.broadcast_to(scl, (N // 2, N // 2)), "uint8", grid * Affine.scale(2))
+        self._tif(folder / "TCI.tif", np.full((3, N, N), 60) if tci is None else tci, "uint8", grid)
         if not readable:
             for f in folder.iterdir():
                 f.unlink()
         item = Item(sid, mapping(box(75, 12, 77, 13)), [75, 12, 77, 13], datetime.fromisoformat(day), {
             "eo:cloud_cover": cloud, "s2:processing_baseline": baseline,
             "earthsearch:boa_offset_applied": offset == 0, "proj:code": CRS, "mgrs:utm_zone": 43,
-            "mgrs:latitude_band": "P", "mgrs:grid_square": "EP", "s2:nodata_pixel_percentage": 0})
+            "mgrs:latitude_band": "P", "mgrs:grid_square": square, "s2:nodata_pixel_percentage": 0})
         item.properties["datetime"] = f"{day}T05:35:34Z"
         for name, f in (("red", "B04"), ("nir", "B08"), ("scl", "SCL"), ("visual", "TCI")):
-            item.add_asset(name, Asset(str(folder / f"{f}.tif"), extra_fields={"proj:transform": list(GRID)[:6]}))
+            item.add_asset(name, Asset(str(folder / f"{f}.tif"), extra_fields={
+                "proj:transform": list(grid)[:6], "proj:shape": [N, N]}))
         self.items.append(item)
         return sid
 
@@ -126,6 +127,19 @@ def test_reprocessed_copies_count_once_even_when_their_clock_differs(archive):
     archive.add("2020-02-15", sequence=0)
     kept = sources._one_per_acquisition(archive.items)
     assert [i.id for i in kept] == ["S2A_43PEP_20200205_1_L2A", "S2A_43PEP_20200215_0_L2A"]
+
+
+def test_a_plot_at_the_edge_of_one_tile_is_read_from_the_tile_it_lies_inside(archive):
+    over_the_edge = GRID * Affine.translation(-60, 0)         # this tile ends in the middle of the plot
+    for y in SEASONS:
+        for d in ("05", "15"):
+            archive.add(f"{y}-02-{d}", grid=over_the_edge)
+        archive.add(f"{y}-02-10", square="FP")
+    assert evidence.s2_timeseries(ctx(), {}).payload["tile"] == "43PFP"
+    assert len(evidence.s2_chips(ctx(), {}).payload["chips"]) == len(SEASONS)
+    archive.items = [i for i in archive.items if "43PEP" in i.id]
+    p = evidence.s2_timeseries(ctx(), {}).payload             # no better tile: the part that was seen is what counts
+    assert p["tile"] == "43PEP" and p["change"]["valid_frac_by_season"][2024] == pytest.approx(2 / 3, abs=0.02)
 
 
 def test_a_failed_scene_is_replaced_by_the_next_clearest(archive):
