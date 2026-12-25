@@ -79,6 +79,7 @@ const SENTENCES: Record<string, string> = {
   VILLAGE_MISMATCH: "The record names another village",
   AREA_EXCEEDS_RECORD: "The mapped plot is larger than the area on the record",
   EVIDENCE_FROM_OTHER_PLOT: "The same file was sent for another plot",
+  RECORD_IS_A_SAMPLE: "The record says it is a generated sample",
   DOCUMENT_NOT_READ: "The document could not be read",
   DOCUMENT_DATE_AFTER_CUTOFF: "The document is dated after the cutoff",
   PHOTO_OUTSIDE_PLOT: "The photo was taken outside the plot",

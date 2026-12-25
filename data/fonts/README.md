@@ -1,8 +1,8 @@
 # Fonts for the synthetic records
 
-`scripts/make_synthetic_docs.py` uses the files below when they are here, and installed system families
-(macOS) when they are not. They come from the `google/fonts` repository under the SIL Open Font License;
-keep each licence file beside its font. **They have not been downloaded yet.** To fetch them, from the repository root:
+`scripts/make_synthetic_docs.py` renders the sample records with these four variable fonts, so every machine
+draws the same picture. They come from the [`google/fonts`](https://github.com/google/fonts) repository under the
+SIL Open Font License 1.1; each licence file is beside its font. Fetched on 2026-12-25, unmodified, with:
 
 ```bash
 base=https://raw.githubusercontent.com/google/fonts/main/ofl
@@ -13,6 +13,4 @@ for f in NotoSans NotoSansKannada NotoSansMalayalam NotoSansTamil; do
 done
 ```
 
-All eight URLs answered a HEAD request with 200 on 2026-12-25 (fonts 2.0 MB, 0.6 MB, 0.5 MB and 0.3 MB;
-licences 4 KB each). After fetching, look at one rendered record per script before using them.
-Without these files the script depends on macOS system families; other systems were not tested.
+One record per script was looked at after fetching. Without the files the script falls back to macOS families.

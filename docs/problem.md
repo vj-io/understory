@@ -47,7 +47,7 @@ To answer a flag, someone has to establish two things about a plot:
 
 Neither is sufficient alone. Satellite continuity cannot show what grows beneath the canopy or when it was planted: coffee planted under intact forest after 2020 looks identical from above. A land record names a survey number, not a boundary: an estate that has expanded past its record will show a mapped area larger than the recorded extent.
 
-Today this work is done by hand, plot by plot, by exporters' staff or paid consultants, in the weeks around a shipment. The existing software falls into two groups (details in `prior-art-and-novelty.md`): platforms that collect coordinates and raise flags, and methodology projects that aim to map agroforestry better. No tool found assembles the rebuttal: the per-plot file that pairs the observation with the documents, states what it does and does not show, and refuses when the evidence points the other way.
+Today this work is done by hand, plot by plot, by exporters' staff or paid consultants, in the weeks around a shipment. The existing software falls into two groups (details in [prior-art.md](prior-art.md)): platforms that collect coordinates and raise flags, and methodology projects that aim to map agroforestry better. No tool found assembles the rebuttal: the per-plot file that pairs the observation with the documents, states what it does and does not show, and refuses when the evidence points the other way.
 
 ## Numbers to use, and how to phrase them
 

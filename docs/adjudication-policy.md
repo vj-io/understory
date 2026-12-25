@@ -56,6 +56,7 @@ Raised by code checks or by the Challenger. Any one sends the plot to INCONCLUSI
 | DOCUMENT_DATE_AFTER_CUTOFF | The only qualifying dates fall after the cutoff |
 | PHOTO_OUTSIDE_PLOT | Photo coordinates lie outside the plot |
 | EVIDENCE_FROM_OTHER_PLOT | The same document or photo is used for another plot in the cohort |
+| RECORD_IS_A_SAMPLE | The record carries the mark of a generated sample, and this is not a demonstration (`DEMO_MODE=false`) |
 | IMAGERY_GAP_AT_CUTOFF | Clear observations are missing around the cutoff |
 | NARRATIVE_OVERSTATES | The draft narrative claims more than the evidence shows |
 | GEOMETRY_CHANGED_AFTER_FLAG | The plot was flagged and its geometry later changed |

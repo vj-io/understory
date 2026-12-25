@@ -68,7 +68,7 @@ def commit(job: dict, plot: dict, out: Outcome) -> bool:
             store.append_event(c, plot["id"], "MESSAGE", "liaison",
                                {"direction": "out", "message_id": mid, "language": language, "body": body,
                                 "english_gloss": gloss})
-        store.mark_processed(c, out.processed_messages)
+        store.mark_processed(c, out.processed_messages, out.glosses)
         if now["state"] == st.AWAITING_FARMER and state != st.AWAITING_FARMER:
             store.cancel(c, plot["id"], "timeout")
             store.cancel(c, plot["id"], "outreach")

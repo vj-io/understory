@@ -171,7 +171,7 @@ def test_records_and_replies_do_what_their_case_says(built):
         doc, found, detail = checks.check_record(LandRecordExtraction(**entry["record"]), plot, date(2020, 12, 31))
         case = entry["case"]
         seen[case] += 1
-        if case == "match":
+        if case in ("match", "other_survey"):
             assert not found and doc.on_or_before_cutoff and doc.kind == "land_record_crop_entry", (path, found)
         elif case == "larger_area":
             assert found == ["AREA_EXCEEDS_RECORD"]
@@ -182,7 +182,16 @@ def test_records_and_replies_do_what_their_case_says(built):
         else:
             assert case == "receipt_only" and not found and doc.kind == "dated_sales_record"
             assert doc.on_or_before_cutoff
-    assert set(seen) == {"match", "larger_area", "other_holder", "post_2020_only", "receipt_only"}
+    assert set(seen) == {"match", "larger_area", "other_holder", "post_2020_only", "receipt_only", "other_survey"}
+    assert seen["other_survey"] == 1
+    parcels: dict[str, set] = {}
+    for path, entry in truth["documents"].items():
+        member = Path(path).name.split("_")[0]
+        parcels.setdefault(member, set()).add((entry["record"]["survey_number"], entry["record"]["extent_text"]))
+    held_twice = {m for m, v in truth["members"].items() if v["document_on_hand"] and v["replies"] != []}
+    assert len(held_twice) == 5
+    assert {m for m in held_twice if len(parcels[m]) > 1} == \
+        {m for m, v in truth["members"].items() if "other_survey" in v["replies"]}
     assert set(truth["documents"]) == set(documents)
     assert {p for r in replies.values() for m in r for p in m.get("attachments", [])} <= set(documents)
 
@@ -193,7 +202,7 @@ def test_text_replies_read_as_intended(built):
     assert [] in kinds.values()
     for member, messages in replies.items():
         for kind, message in zip(kinds[member], messages, strict=True):
-            assert member in message["body"]
+            assert member in message["body"] and member in message.get("body_kn", member)
             parsed = rules.read_reply(None, {"body": message["body"], "blob_ids": message.get("attachments", [])}, [])
             if kind == "coordinates":
                 corners = [parse_coordinate_pair(t) for t in parsed.coordinate_texts]
@@ -279,7 +288,9 @@ def api_over(db, bench, coh):
             if request.method == "GET":
                 events = [{k: e[k] for k in ("seq", "type", "to_state", "payload")}
                           for e in db.plot_events(c, parts[3])]
-                return httpx.Response(200, json={"producer_ref": plot["producer_ref"], "events": events})
+                messages = [{k: m[k] for k in ("direction", "language", "body")} for m in db.messages(c, parts[3])]
+                return httpx.Response(200, json={"producer_ref": plot["producer_ref"], "events": events,
+                                                 "messages": messages})
         assert request.headers["content-type"].startswith("multipart/form-data")
         body = request.read().decode(errors="replace")
         text_part = body.split('name="body"\r\n\r\n')[1].split("\r\n--")[0]
@@ -436,3 +447,11 @@ def test_labelling_page_is_blind_saves_each_press_and_resumes(tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_a_grower_answers_in_the_language_of_the_question():
+    reply = {"body": "Here it is.", "body_kn": "ಇಲ್ಲಿದೆ."}
+    asked = [{"direction": "out", "language": "en"}, {"direction": "out", "language": "kn"},
+             {"direction": "in", "language": "en"}]
+    assert play_growers.in_words(reply, asked) == "ಇಲ್ಲಿದೆ."
+    assert play_growers.in_words(reply, asked[:1]) == play_growers.in_words({"body": "Here it is."}, asked)

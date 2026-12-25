@@ -20,9 +20,14 @@ Rules:
   loss, a dip that recovered, and a drop seen only in the latest season.
 - `documentary_assessment`: which records exist, what they state, and their dates
   relative to the cutoff.
+- A record with `synthetic` true is a generated sample, and this is a demonstration
+  run: outside one, code refuses such records. State it once under `limitations`.
+  It is not a reason for doubt.
 - `limitations`: always include what this evidence cannot establish. Satellite
   canopy continuity cannot show what grows beneath the canopy or when it was
   planted. A land record identifies a survey number, not a mapped boundary.
+- Each text field is one short paragraph of plain sentences: no lists, headings or
+  line breaks.
 - Write for a compliance officer: plain, specific, no advocacy. Write what the
   evidence is consistent with.
 - No digits in any text field or limitation. Every figure, year and date is a

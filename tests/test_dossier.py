@@ -59,8 +59,8 @@ def test_the_flags_section_from_a_contract_screening(db):
         "flagged_under": {"tree_cover": ["FOREST_2020_OVERLAP"]}, "loss_after_cutoff_ha": 0.0,
         "loss_ha_by_year": {"2023": 0.0}, "loss_layer": "umd_gfc_v1_13_lossyear"}))
     page = render_html(build(assessed(db, bench)))
-    assert "This is a tree-cover map, not a forest map." in page
-    assert "<td><code>jrc_gfc2020_v3</code></td><td>42%</td>" in page and "<td>97%</td>" in page
+    assert "It shows tree cover, not forest." in page
+    assert "<td>EU forest map 2020 (JRC GFC2020, version 3)</td><td>42%</td>" in page and "<td>97%</td>" in page
     assert "loss dated after the cutoff: 0.00 ha" in page and "umd_gfc_v1_13_lossyear" in page
 
 

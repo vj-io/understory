@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from understory.config import policy
+from understory.config import policy, settings
 from understory.domain.models import LandRecordExtraction
 from understory.workflow.checks import check_record, crop_year_end, extent_ha, similar, summarise
 
@@ -193,6 +193,15 @@ def test_only_a_located_photo_of_mature_plants_supports(evidence, kept):
     s, [row], [fact] = summed(series(), evidence)
     assert len(s.docs) == kept and row["counted"] is False and fact.id == "photo.1.inside_plot"
     assert all(d.kind == "field_photo_mature_crop" and not d.on_or_before_cutoff for d in s.docs)
+
+
+@pytest.mark.parametrize("demo, counted, why", [("true", True, []), ("false", False, ["RECORD_IS_A_SAMPLE"])])
+def test_a_generated_sample_counts_only_in_a_demonstration(monkeypatch, demo, counted, why):
+    monkeypatch.setenv("DEMO_MODE", demo)
+    settings.cache_clear()
+    s, [row], _ = summed(series(), land(is_marked_synthetic=True))
+    settings.cache_clear()
+    assert (row["counted"], row["contradictions"], list(s.contradictions)) == (counted, why, why)
 
 
 def test_a_reused_photo_supports_nothing():

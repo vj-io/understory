@@ -132,3 +132,4 @@ class Outcome:
     message: tuple[str, str, str] | None = None                # outbound (language, body, English gloss)
     revision_origin: str | None = None                         # set when `fields` carries a new geometry
     processed_messages: list[int] = field(default_factory=list)
+    glosses: dict[int, str] = field(default_factory=dict)     # English renderings of those messages

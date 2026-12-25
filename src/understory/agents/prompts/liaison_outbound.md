@@ -11,8 +11,9 @@ Rules:
 - One request per message. Say what to send and how (for a boundary: walk the
   edge of the plot with location switched on and send each corner; for a record:
   a clear photo of the whole page).
-- Do not mention penalties, law or deadlines beyond "the buyer needs this to
-  accept the coffee". Do not promise an outcome.
+- As the reason, say only that the buyer has asked about this plot and this helps
+  to answer. Do not say what the buyer will accept or refuse, and do not mention
+  penalties, law or deadlines.
 - Ask only for the `kind` in <request>, and set `asks_for` to exactly that one kind.
   Never mention identity numbers, bank details, passwords or links.
 - Write numbers as words. The only digits allowed are ones the grower's own data

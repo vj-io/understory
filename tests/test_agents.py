@@ -335,6 +335,14 @@ def test_reply_numbers_must_stand_in_the_message(ctx, api):  # noqa: F811
         assert reason in sent(api.bodies[-1])
 
 
+def test_an_english_rendering_may_not_bring_new_numbers(ctx, api):  # noqa: F811
+    msg, honest = reply_to("ಮೂಲೆ 12.421000, 75.731000", english_gloss="The corner is 12.421000, 75.731000.")
+    _, invented = reply_to("", english_gloss="The corner is 12.5, and I have 3 acres.")
+    api.script = [honest, invented]
+    assert model.read_reply(ctx, msg, []).english_gloss == "The corner is 12.421000, 75.731000."
+    assert model.read_reply(ctx, msg, []).english_gloss is None
+
+
 def test_a_long_message_is_read_by_code(ctx, api):  # noqa: F811
     msg, _ = reply_to(" ".join(f"12.{i:06d}, 75.731000" for i in range(1200)))
     assert len(model.read_reply(ctx, msg, []).coordinate_texts) == 1200 and api.bodies == []
@@ -430,6 +438,21 @@ def test_an_area_in_a_reply_is_used_with_its_corners(db, api, written, value, ha
     p, _ = get(db, pid)
     assert p["declared_area_ha"] == pytest.approx(ha, abs=0.001)
     assert p["geometry"]["coordinates"][0][0] == [75.731, 12.431]
+
+
+def test_the_reviewer_sees_an_english_rendering_of_a_reply(db, api):  # noqa: F811
+    api.otherwise = by_agent(answers(**{"Liaison agent, inbound": [
+        {"intent": "question", "question_for_staff": "Is there any charge?",
+         "english_gloss": "Is there any charge?"}]}))
+    bench = model_bench()
+    _, [pid] = submit(db)
+    drain(db, bench)
+    inbox.grower_reply(pid, "ಇದಕ್ಕೆ ಹಣ ಕೊಡಬೇಕೇ?", [])
+    drain(db, bench)
+    with db.tx() as c:
+        said = c.execute(text("SELECT body, english_gloss, processed FROM messages WHERE plot_id = :p "
+                              "AND direction = 'in'"), {"p": pid}).all()
+    assert said == [("ಇದಕ್ಕೆ ಹಣ ಕೊಡಬೇಕೇ?", "Is there any charge?", True)]
 
 
 def queued(db, pid):

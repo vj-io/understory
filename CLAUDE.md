@@ -29,9 +29,9 @@ Do not rewrite these; extend them. Run `pytest -q` before and after every change
 | `workflow/states.py` | Tested |
 | `dossier/claims.py` | Tested |
 | `eval/mutations.py`, `eval/e1_geo.py` | Runs |
-| `api/main.py` (health + static), `worker.py` (placeholder loop), `web/` (placeholder page) | Run; replace the placeholders, keep the health endpoint's response shape |
+| `workflow/`, `agents/`, `llm/`, `dossier/`, `api/`, `worker.py`, `web/` | Tested; keep the health endpoint's response shape |
 | `domain/models.py`, `db/schema.sql`, `docs/openapi.yaml`, `agents/prompts/*.md` | Contracts: change them deliberately and update dependants |
-| `eo/sources.py` | **Reference only, never run against live endpoints.** Fix it in spike S2 before depending on it |
+| `eo/sources.py` | Tested, and run against the live endpoints (`docs/spikes.md`) |
 
 ## How to work
 
@@ -67,6 +67,8 @@ make eval           # run evaluation suites and regenerate evaluation/RESULTS.md
 
 ## Secrets and money
 
+- Without a key, `scripts/claude_cli_gateway.py` answers model calls through a signed-in Claude Code. Say so wherever a result depends on it.
+- A generated sample record counts as evidence only with `DEMO_MODE=true`.
 - The model API key lives in `.env`, loaded by the application. Do not print it, log it, or put it in a prompt.
 - Do not `export ANTHROPIC_API_KEY` in the shell: the coding agent would then bill that key.
 - Before any step that calls a model or downloads data in bulk (cohort runs, evaluation suites), say what it will cost in calls and wait for a yes.

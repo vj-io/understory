@@ -401,6 +401,8 @@ def reply(ctx: StepContext) -> Outcome:
         out.events.append(("AGENT_STEP", "liaison", {"step": "reply", "message_id": m["id"], "intent": parse.intent,
                                                      "model": model_name(), "question": parse.question_for_staff,
                                                      "ignored_numbers": invented}))
+        if parse.english_gloss:
+            out.glosses[m["id"]] = parse.english_gloss
         if not invented:
             texts += parse.coordinate_texts
             if parse.declared_area_value:
