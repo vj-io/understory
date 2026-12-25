@@ -1,0 +1,9 @@
+{
+  "name": "understory-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Placeholder client so the image builds on day one. Replaced by the React client in task T28.",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

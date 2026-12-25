@@ -1,0 +1,52 @@
+erDiagram
+  COHORT ||--o{ PLOT : contains
+  PLOT ||--o{ PLOT_REVISION : "has geometry history"
+  PLOT ||--o{ EVENT : "audit trail"
+  PLOT ||--o{ EVIDENCE : "gathered for"
+  EVIDENCE ||--o{ FACT : yields
+  EVIDENCE }o--o{ BLOB : references
+  PLOT ||--o{ JOB : "work queued"
+  PLOT ||--o{ MESSAGE : "thread with grower"
+  PLOT ||--o{ REVIEW : "human decisions"
+  REVIEW ||--o| PRECEDENT : "kept as"
+  PLOT ||--o{ LLM_CALL : "model usage"
+  PLOT ||--o{ TOOL_CALL : "tool usage"
+  PLOT {
+    text id PK
+    text state
+    text_array flags
+    bool ever_flagged
+    text verdict
+    jsonb decision
+    jsonb geometry
+    int revision
+  }
+  EVENT {
+    int seq PK
+    text type
+    text actor
+    text from_state
+    text to_state
+    text prev_hash
+    text hash
+  }
+  EVIDENCE {
+    text id PK
+    text kind
+    text tool
+    text inputs_sha256
+    jsonb payload
+  }
+  FACT {
+    text id PK
+    jsonb value
+    text unit
+    text evidence_id FK
+  }
+  JOB {
+    bigint id PK
+    text step
+    text status
+    int attempts
+    timestamptz run_after
+  }

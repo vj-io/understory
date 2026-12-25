@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+web/dist/
+regions/*/rasters/*.tif
+data/uploads/
+data/demo/
+*.egg-info/
+.DS_Store

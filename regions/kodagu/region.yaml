@@ -1,0 +1,39 @@
+# Region pack: everything that is specific to one production landscape.
+# A new region is a new folder with this file plus its clipped rasters; no code changes.
+id: kodagu
+name: Kodagu (Coorg), Karnataka, India
+country: IN
+commodity: coffee
+# min_lon, min_lat, max_lon, max_lat (WGS 84). The southern edge is held at 12.00 so the box sits
+# inside single source tiles (ESA WorldCover N12E075; JRC and UMD 10-degree tiles N20/E070).
+# It leaves out a sliver of the district south of 12 N; widen it and mosaic two tiles if that matters.
+bbox: [75.35, 12.00, 76.20, 12.85]
+languages: [kn, en]                        # outreach languages, first is default
+area_units: [acre, gunta, cent, hectare]
+extent_system: acre_gunta                  # how land records write extent here
+record_types: [rtc_pahani, registration_certificate, dated_sales_record]
+
+# Season label Y means the clear, dry months of calendar year Y. Seasons 2019 and
+# 2020 both end before the 31 December 2020 cutoff; a change first seen in season
+# 2021 happened between April 2020 and March 2021 and therefore straddles it.
+dry_season: {start_month: 1, end_month: 3}
+
+sentinel2:
+  stac_url: https://earth-search.aws.element84.com/v1
+  collection: sentinel-2-l2a
+  max_cloud_cover: 30
+  scenes_per_season: 3
+
+# Screening layers are clipped to the bbox once by scripts/build_region_pack.py and
+# read locally at run time, so a judge's click never waits on a third-party server.
+screening_layers:
+  forest_2020:
+    primary:  {id: jrc_gfc2020_v4, file: rasters/jrc_gfc2020_v4.tif, forest_values: [1]}
+    fallback: {id: esa_worldcover_2020_tree, file: rasters/esa_worldcover_2020.tif, forest_values: [10]}
+  tree_cover_loss:
+    primary:  {id: umd_gfc_v1_13_lossyear, file: rasters/umd_gfc_lossyear.tif, first_year_code: 21}
+
+sources:                                   # where build_region_pack.py fetches from; verify in spike S1
+  jrc_gfc2020: https://forobs.jrc.ec.europa.eu/GFC
+  esa_worldcover_2020: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v100/2020/map/ESA_WorldCover_10m_2020_v100_N12E075_Map.tif
+  umd_gfc: https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_lossyear_20N_070E.tif

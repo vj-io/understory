@@ -1,0 +1,30 @@
+stateDiagram-v2
+  [*] --> RECEIVED
+  RECEIVED --> NORMALIZED: Intake
+  RECEIVED --> AWAITING_FARMER: unreadable
+  NORMALIZED --> GEO_VALID: validators pass
+  NORMALIZED --> GEO_INVALID: validators fail
+  GEO_INVALID --> GEO_VALID: verified repair
+  GEO_INVALID --> AWAITING_FARMER: no safe repair
+  GEO_VALID --> SCREENED_CLEAR: no flag, never flagged
+  GEO_VALID --> SCREENED_FLAGGED: flag now or ever
+  SCREENED_CLEAR --> PACKAGED
+  SCREENED_FLAGGED --> EVIDENCE_READY: Scout and tools
+  EVIDENCE_READY --> ADJUDICATED: policy engine
+  ADJUDICATED --> AWAITING_FARMER: NEEDS_EVIDENCE
+  ADJUDICATED --> EVIDENCE_READY: more evidence planned
+  ADJUDICATED --> IN_REVIEW: any other verdict
+  AWAITING_FARMER --> RECEIVED: new coordinates
+  AWAITING_FARMER --> EVIDENCE_READY: documents received
+  AWAITING_FARMER --> IN_REVIEW: no reply in time
+  IN_REVIEW --> APPROVED: reviewer
+  IN_REVIEW --> REJECTED: reviewer
+  IN_REVIEW --> EVIDENCE_READY: reviewer asks for more
+  APPROVED --> PACKAGED
+  PACKAGED --> [*]
+  REJECTED --> [*]
+  note right of IN_REVIEW
+    Only a person can approve.
+    A flagged plot cannot reach
+    PACKAGED any other way.
+  end note

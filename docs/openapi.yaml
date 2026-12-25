@@ -1,0 +1,321 @@
+openapi: 3.1.0
+info:
+  title: Understory API
+  version: 0.1.0
+  description: >
+    Contract between the web client and the Understory service. All responses are JSON
+    unless stated. Errors use the Problem schema with a stable `code`.
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      summary: Liveness and dependency check
+      responses:
+        "200":
+          description: Service status
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+  /cohorts:
+    post:
+      summary: Upload a cohort of plot submissions
+      description: >
+        Accepts CSV, XLSX, GeoJSON, KML or GPX plus optional document images. Creates one plot
+        per submission in state RECEIVED and enqueues intake. In demo mode the upload is limited
+        by MAX_PLOTS_PER_UPLOAD and the live-run caps.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, region, commodity, file]
+              properties:
+                name: {type: string, maxLength: 120}
+                region: {type: string, example: kodagu}
+                commodity: {type: string, enum: [coffee, cocoa, rubber, oil_palm, soy, cattle, wood]}
+                file: {type: string, format: binary}
+                documents:
+                  type: array
+                  items: {type: string, format: binary}
+      responses:
+        "202":
+          description: Cohort accepted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CohortSummary"}
+        "413": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
+    get:
+      summary: List cohorts
+      responses:
+        "200":
+          description: Cohorts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/CohortSummary"}
+  /cohorts/{cohortId}:
+    parameters: [{$ref: "#/components/parameters/cohortId"}]
+    get:
+      summary: Cohort summary with counts by state and verdict
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CohortSummary"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /cohorts/{cohortId}/plots:
+    parameters: [{$ref: "#/components/parameters/cohortId"}]
+    get:
+      summary: Plots as a GeoJSON FeatureCollection for the map and board
+      responses:
+        "200":
+          description: FeatureCollection whose feature properties are PlotCard objects
+          content:
+            application/geo+json:
+              schema: {type: object}
+  /cohorts/{cohortId}/stream:
+    parameters: [{$ref: "#/components/parameters/cohortId"}]
+    get:
+      summary: Server-sent events for every plot in the cohort
+      description: >
+        Each event is one row of the audit trail (`event: plot_event`, data = Event). Supports
+        `Last-Event-ID` so a reconnecting client resumes without gaps. In replay mode the same
+        endpoint serves the recorded run.
+      parameters:
+        - {name: replay, in: query, schema: {type: boolean, default: false}}
+        - {name: speed, in: query, schema: {type: number, default: 8, minimum: 1, maximum: 60}}
+      responses:
+        "200":
+          description: Event stream
+          content:
+            text/event-stream:
+              schema: {type: string}
+  /cohorts/{cohortId}/export.geojson:
+    parameters: [{$ref: "#/components/parameters/cohortId"}]
+    get:
+      summary: EUDR Information System GeoJSON for every PACKAGED plot
+      responses:
+        "200":
+          description: FeatureCollection in the EUDR GeoJSON format
+          content:
+            application/geo+json:
+              schema: {type: object}
+        "409": {$ref: "#/components/responses/Problem"}
+  /plots/{plotId}:
+    parameters: [{$ref: "#/components/parameters/plotId"}]
+    get:
+      summary: Full plot record with evidence, facts, messages and events
+      responses:
+        "200":
+          description: Plot detail
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlotDetail"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /plots/{plotId}/dossier:
+    parameters: [{$ref: "#/components/parameters/plotId"}]
+    get:
+      summary: The evidence dossier for one plot
+      parameters:
+        - {name: format, in: query, schema: {type: string, enum: [html, json], default: html}}
+      responses:
+        "200":
+          description: Dossier
+          content:
+            text/html: {schema: {type: string}}
+            application/json: {schema: {type: object}}
+        "409": {$ref: "#/components/responses/Problem"}
+  /plots/{plotId}/review:
+    parameters: [{$ref: "#/components/parameters/plotId"}]
+    post:
+      summary: Record a human decision on a plot in IN_REVIEW
+      security: [{reviewerToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReviewRequest"}
+      responses:
+        "200":
+          description: Updated plot
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlotDetail"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /plots/{plotId}/messages:
+    parameters: [{$ref: "#/components/parameters/plotId"}]
+    post:
+      summary: Deliver an inbound grower reply (simulated channel or webhook)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                body: {type: string, maxLength: 4000}
+                attachments:
+                  type: array
+                  items: {type: string, format: binary}
+      responses:
+        "202":
+          description: Reply queued for the Liaison agent
+        "409": {$ref: "#/components/responses/Problem"}
+  /demo/live-run:
+    post:
+      summary: Run a small sample of the demo cohort live (rate limited)
+      responses:
+        "202":
+          description: Cohort created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CohortSummary"}
+        "429": {$ref: "#/components/responses/Problem"}
+  /metrics:
+    get:
+      summary: Operational metrics computed from llm_calls, tool_calls, jobs and events
+      responses:
+        "200":
+          description: Metrics
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Metrics"}
+components:
+  securitySchemes:
+    reviewerToken: {type: apiKey, in: header, name: X-Reviewer-Token}
+  parameters:
+    cohortId: {name: cohortId, in: path, required: true, schema: {type: string}}
+    plotId: {name: plotId, in: path, required: true, schema: {type: string}}
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
+  schemas:
+    Problem:
+      type: object
+      required: [code, title]
+      properties:
+        code: {type: string, example: PLOT_NOT_IN_REVIEW}
+        title: {type: string}
+        detail: {type: string}
+    Health:
+      type: object
+      required: [status, db, queue_depth, region, policy_version]
+      properties:
+        status: {type: string, enum: [ok, degraded]}
+        db: {type: boolean}
+        queue_depth: {type: integer}
+        oldest_job_age_s: {type: number}
+        region: {type: string}
+        policy_version: {type: integer}
+    CohortSummary:
+      type: object
+      required: [id, name, region, commodity, plots, by_state, by_verdict]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        region: {type: string}
+        commodity: {type: string}
+        is_demo: {type: boolean}
+        plots: {type: integer}
+        by_state: {type: object, additionalProperties: {type: integer}}
+        by_verdict: {type: object, additionalProperties: {type: integer}}
+        flagged: {type: integer}
+        created_at: {type: string, format: date-time}
+    PlotCard:
+      type: object
+      required: [id, producer_name, state, flags]
+      properties:
+        id: {type: string}
+        producer_name: {type: string}
+        village: {type: [string, "null"]}
+        declared_area_ha: {type: [number, "null"]}
+        state: {type: string}
+        flags: {type: array, items: {type: string}}
+        verdict: {type: [string, "null"], enum: [REBUTTAL_READY, NEEDS_EVIDENCE, INCONCLUSIVE, FLAG_UPHELD, null]}
+        rule: {type: [string, "null"]}
+    Fact:
+      type: object
+      required: [id, value, source]
+      properties:
+        id: {type: string}
+        value: {}
+        unit: {type: string}
+        rendered: {type: string}
+        source: {type: string}
+    Evidence:
+      type: object
+      required: [id, kind, tool, payload, created_at]
+      properties:
+        id: {type: string}
+        kind: {type: string}
+        tool: {type: string}
+        payload: {type: object}
+        blob_urls: {type: array, items: {type: string}}
+        created_at: {type: string, format: date-time}
+    Event:
+      type: object
+      required: [plot_id, seq, type, actor, hash, created_at]
+      properties:
+        plot_id: {type: string}
+        seq: {type: integer}
+        type: {type: string}
+        actor: {type: string}
+        from_state: {type: [string, "null"]}
+        to_state: {type: [string, "null"]}
+        payload: {type: object}
+        prev_hash: {type: string}
+        hash: {type: string}
+        created_at: {type: string, format: date-time}
+    Message:
+      type: object
+      required: [direction, language, body, created_at]
+      properties:
+        direction: {type: string, enum: [out, in]}
+        language: {type: string}
+        body: {type: string}
+        english_gloss: {type: [string, "null"]}
+        created_at: {type: string, format: date-time}
+    PlotDetail:
+      type: object
+      required: [card, geometry, facts, evidence, events, messages]
+      properties:
+        card: {$ref: "#/components/schemas/PlotCard"}
+        geometry: {type: [object, "null"]}
+        decision: {type: [object, "null"]}
+        narrative: {type: [object, "null"], description: Rendered AdjudicationNarrative}
+        challenge: {type: [object, "null"]}
+        facts: {type: array, items: {$ref: "#/components/schemas/Fact"}}
+        evidence: {type: array, items: {$ref: "#/components/schemas/Evidence"}}
+        events: {type: array, items: {$ref: "#/components/schemas/Event"}}
+        messages: {type: array, items: {$ref: "#/components/schemas/Message"}}
+        chain_verified: {type: boolean, description: True when the event hash chain re-computes}
+    ReviewRequest:
+      type: object
+      required: [decision, justification]
+      properties:
+        decision: {type: string, enum: [approve, reject, request_evidence]}
+        justification: {type: string, minLength: 20, maxLength: 2000}
+    Metrics:
+      type: object
+      properties:
+        plots_total: {type: integer}
+        plots_per_hour: {type: number}
+        stage_latency_ms: {type: object, additionalProperties: {type: object}}
+        tokens_per_plot: {type: object}
+        cost_per_plot_usd: {type: [number, "null"], description: Null unless model prices are configured}
+        llm_outcomes: {type: object, additionalProperties: {type: integer}}
+        tool_outcomes: {type: object, additionalProperties: {type: integer}}
+        cache_hit_rate: {type: number}
+        retries: {type: integer}
+        dead_jobs: {type: integer}

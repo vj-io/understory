@@ -1,0 +1,21 @@
+gantt
+  title Build plan to 31 December 2026 (IST)
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  section Risk first
+  Spikes S1 to S5, go or no-go      :crit, s, 2026-12-25, 1d
+  Scaffold, CI, first deploy        :a1, 2026-12-25, 1d
+  section Core
+  Region pack, Lens, Sentinel-2 evidence :b1, 2026-12-26, 1d
+  Database, state machine, worker   :b2, 2026-12-26, 1d
+  Agents, policy wiring, claim check :c1, 2026-12-27, 1d
+  API and event stream              :c2, 2026-12-27, 1d
+  section Product
+  Web client with map, board, detail, review :d1, 2026-12-28, 1d
+  Archivist, Liaison, dossier, export :d2, 2026-12-28, 1d
+  section Proof
+  Evaluation suites, labelling, chaos tests :crit, e1, 2026-12-29, 1d
+  Record replay, harden demo        :e2, 2026-12-29, 1d
+  section Ship
+  Docs, video, Devpost draft        :crit, f1, 2026-12-30, 1d
+  Buffer, final checks, submit by noon :crit, g1, 2026-12-31, 1d

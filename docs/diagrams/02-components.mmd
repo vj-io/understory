@@ -1,0 +1,48 @@
+flowchart LR
+  subgraph CLIENT["Web client"]
+    direction TB
+    MAP["Map"]
+    BOARD["Pipeline board"]
+    DETAIL["Plot detail<br/>and review"]
+    METRICS["Metrics"]
+  end
+  subgraph WEBP["web process"]
+    direction TB
+    REST["REST endpoints"]
+    SSE["Event stream<br/>live or replay"]
+  end
+  subgraph STORE["Postgres"]
+    direction TB
+    JOBS[("jobs")]
+    PLOTS[("plots, revisions")]
+    EVENTS[("events<br/>hash chained")]
+    EVID[("evidence, facts,<br/>blobs")]
+    CALLS[("llm_calls,<br/>tool_calls")]
+  end
+  subgraph WORKP["worker process"]
+    direction TB
+    SUP["Supervisor<br/>state machine, budgets,<br/>retries, routing"]
+    subgraph AGENTS["Agents: model calls, schema-validated"]
+      direction LR
+      INT["Intake"]
+      SUR["Surveyor"]
+      SCO["Scout"]
+      ARC["Archivist"]
+      ADJ["Adjudicator"]
+      CHA["Challenger"]
+      LIA["Liaison"]
+    end
+    subgraph DET["Deterministic code"]
+      direction LR
+      GEO["Geometry<br/>validate, repair"]
+      LENS["Lens<br/>screening"]
+      EO["Satellite<br/>change analysis"]
+      POL["Policy<br/>engine"]
+      CLERK["Clerk<br/>claim check,<br/>dossier, export"]
+    end
+    SUP -- "context in,<br/>plans and text out" --> AGENTS
+    SUP -- "runs tools,<br/>decides" --> DET
+  end
+  CLIENT <-- "HTTPS, SSE" --> WEBP
+  WEBP <-- "reads state,<br/>enqueues jobs" --> STORE
+  STORE <-- "claims jobs, writes state,<br/>events, evidence" --> WORKP

@@ -1,0 +1,50 @@
+# Understory adjudication policy, version 1.
+# Deterministic. The policy engine reads this file; no model can change a verdict
+# except to add doubt (see `model_may_move`). Every number here is a starting
+# heuristic to be calibrated on the labelled set in evaluation suite E2 and
+# reviewed with practitioners. Changing any value requires a new version file.
+version: 1
+cutoff_date: "2020-12-31"
+
+screening:
+  # A plot is flagged the way a buyer-side screening tool would flag it.
+  forest_overlap_min_frac: 0.10      # share of plot area inside the forest-2020 mask
+  loss_min_ha: 0.05                  # tree-cover-loss area dated after the cutoff
+  loss_first_year: 2021
+
+seasons:
+  baseline: [2019, 2020]             # dry-season composites on or before the cutoff year
+  first_unambiguous_post: 2022       # a change first seen in the 2021 season may predate the cutoff
+
+change:                              # Sentinel-2 dry-season NDVI, 10 m pixels
+  canopy_ndvi_min: 0.60
+  drop: 0.20                         # NDVI fall from baseline that opens a loss event
+  persist_margin: 0.15               # still this far below baseline in every later valid season
+  recover_margin: 0.10               # back within this of baseline = transient dip
+  min_valid_frac: 0.60               # share of plot pixels with a clear observation for a season to count
+  min_post_seasons: 2
+  min_patch_ha: 0.10                 # largest connected persistent patch that counts as material
+
+evidence:
+  # A rebuttal needs documentary items, consistent with the plot and dated on or
+  # before the cutoff, whose weights sum to the threshold: one strong item or two
+  # moderate ones. Supporting items are shown to the reviewer and never count.
+  weights: {strong: 2.0, moderate: 1.0}
+  rebuttal_min_score: 2.0
+  kinds:
+    land_record_crop_entry: strong        # government land record listing the crop for a year <= cutoff
+    commodity_board_registration: strong  # registration certificate dated <= cutoff
+    certification_audit: moderate
+    dated_sales_record: moderate
+    field_photo_mature_crop: supporting
+    neighbour_consistency: supporting
+    landuse_map_agreement: supporting
+
+# Order = increasing doubt. A model opinion may move a verdict only to the right
+# of where the rules put it, and never into FLAG_UPHELD or REBUTTAL_READY.
+doubt_order: [REBUTTAL_READY, NEEDS_EVIDENCE, INCONCLUSIVE]
+model_may_move:
+  REBUTTAL_READY: [NEEDS_EVIDENCE, INCONCLUSIVE]
+  NEEDS_EVIDENCE: [INCONCLUSIVE]
+  INCONCLUSIVE: []
+  FLAG_UPHELD: []

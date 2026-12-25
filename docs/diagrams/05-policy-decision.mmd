@@ -1,0 +1,17 @@
+flowchart TD
+  START(["Flagged plot with evidence"]) --> DATA{"Baseline valid and<br/>at least 2 clear<br/>post-cutoff seasons?"}
+  DATA -- no --> INC1["INCONCLUSIVE<br/>R-DATA<br/>widen imagery window"]
+  DATA -- yes --> LOSS{"Material persistent<br/>canopy loss?"}
+  LOSS -- yes --> WHEN{"First seen in season<br/>2022 or later, or dated<br/>after the cutoff?"}
+  WHEN -- yes --> UP["FLAG_UPHELD<br/>R-UPHOLD<br/>documents cannot outweigh"]
+  WHEN -- "dated before cutoff" --> CONTRA
+  WHEN -- "date unresolved" --> INC2["INCONCLUSIVE<br/>R-DATE<br/>localize change date"]
+  LOSS -- no --> CONTRA{"Contradictions<br/>raised?"}
+  CONTRA -- yes --> INC3["INCONCLUSIVE<br/>R-CONTRA"]
+  CONTRA -- no --> DOCS{"Documentary evidence<br/>on or before cutoff<br/>scores 2.0 or more?"}
+  DOCS -- yes --> REB["REBUTTAL_READY<br/>R-REBUT<br/>to Challenger, then reviewer"]
+  DOCS -- no --> NEED["NEEDS_EVIDENCE<br/>R-NEED<br/>ask grower"]
+  DOUBT["INCONCLUSIVE<br/>moved by a model's doubt,<br/>rule id kept"]
+  REB -. "model may add doubt" .-> NEED
+  REB -. "model may add doubt" .-> DOUBT
+  NEED -. "model may add doubt" .-> DOUBT

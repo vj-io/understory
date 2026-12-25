@@ -1,0 +1,16 @@
+flowchart LR
+  USER["Judge's browser"] -- HTTPS --> HOST
+  subgraph HOST["Container host (one image)"]
+    WEBP["web process<br/>API + static client"]
+    WORKP["worker process<br/>N concurrent plots"]
+    VOL["Region pack rasters<br/>in image or volume"]
+  end
+  PG[("Managed Postgres")]
+  LLM["Model API"]
+  STAC["Earth Search +<br/>Sentinel-2 COGs"]
+  WEBP <--> PG
+  WORKP <--> PG
+  WORKP --> LLM
+  WORKP --> STAC
+  VOL --- WORKP
+  WEBP -. "replay needs only Postgres" .-> PG

@@ -1,0 +1,43 @@
+sequenceDiagram
+  autonumber
+  participant SUP as Supervisor
+  participant LENS as Lens
+  participant SCO as Scout
+  participant TOOLS as Evidence tools
+  participant ARC as Archivist
+  participant POL as Policy engine
+  participant ADJ as Adjudicator
+  participant CHA as Challenger
+  participant LIA as Liaison
+  participant REV as Reviewer
+  SUP->>LENS: screen plot against region pack
+  LENS-->>SUP: FOREST_2020_OVERLAP
+  loop at most 3 rounds
+    SUP->>SCO: plan evidence
+    SCO-->>SUP: EvidencePlan
+    SUP->>TOOLS: s2_timeseries, s2_chips
+    TOOLS-->>SUP: facts and image chips, cached by input hash
+    SUP->>POL: decide
+    POL-->>SUP: NEEDS_EVIDENCE
+    SUP->>LIA: ask grower for land record
+    LIA-->>SUP: message in Kannada with English gloss
+    Note over SUP,LIA: plot parks in AWAITING_FARMER
+    LIA->>SUP: reply with photo of record
+    SUP->>ARC: extract fields
+    ARC-->>SUP: LandRecordExtraction
+    SUP->>POL: decide
+    POL-->>SUP: REBUTTAL_READY
+  end
+  SUP->>ADJ: explain, cite facts by id
+  ADJ-->>SUP: narrative and opinion
+  SUP->>SUP: claim check, apply opinion only if it adds doubt
+  SUP->>CHA: try to break the rebuttal
+  CHA-->>SUP: ChallengeReport
+  alt challenge stands
+    SUP->>REV: IN_REVIEW with dossier
+    REV-->>SUP: approve with justification
+  else finding stops it
+    SUP->>POL: decide with contradiction
+    POL-->>SUP: INCONCLUSIVE
+    SUP->>REV: IN_REVIEW with findings
+  end

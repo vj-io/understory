@@ -1,0 +1,48 @@
+id,area,task,priority,day,est_hours,depends_on,acceptance
+T01,Setup,Confirm eligibility; create repo from build kit; run tests,P0,25 Dec,1,,69 tests pass; repo public; licence and credits files present
+T02,Setup,Model API key with spend limit; .env from .env.example,P0,25 Dec,0.5,T01,A one-line structured call succeeds; key not in git
+T03,Spike,S1: download and clip screening rasters; write MANIFEST.json,P0,25 Dec,2,T01,Three clipped rasters open with plausible values
+T04,Spike,S2: run and fix eo/sources.season_stack on one plot; offset check,P0,25 Dec,3,T01,Eight seasons returned; evergreen target stable across 2022; timings noted
+T05,Spike,S3: candidate plots; flag rates under two profiles; go/no-go,P0,25 Dec,3,T03,Decision and table recorded in docs/spikes.md
+T06,Spike,S4: Archivist prompt on three synthetic records,P1,25 Dec,1,T02,Fields exact on clean images; nulls on blurred
+T07,Spike,S5: deploy hello build with database; CI on push,P0,25 Dec,2,T01,Public HTTPS URL; /api/healthz ok; CI green
+T08,Data,"db layer: connection, repositories, schema apply",P0,26 Dec,2,T07,"CRUD for plots, evidence, facts in tests against Postgres"
+T09,Workflow,Event append with hash chain; chain verification,P0,26 Dec,1.5,T08,Tampering with a stored event makes chain_verified false (test)
+T10,Workflow,"Job queue: claim with SKIP LOCKED, reschedule, sweeper, dead-letter",P0,26 Dec,3,T08,Two workers never run the same job (test); stuck job reclaimed
+T11,Workflow,Supervisor loop and step registry; transactional commit of state+events+next job,P0,26 Dec,3,"T09,T10",Clear-path plot reaches PACKAGED; illegal transition raises
+T12,EO,scripts/build_region_pack.py from region.yaml,P0,26 Dec,2,T03,make region reproduces the pack and manifest
+T13,EO,"eo/lens.py: overlay, thresholds, profiles, point buffer",P0,26 Dec,2.5,T12,Flags equal the S3 table; layer id recorded per flag
+T14,EO,"Tool wrapper: cache by input hash, telemetry, timeouts, fallback",P0,26 Dec,2,T08,Second identical call is a cache hit (test)
+T15,EO,s2_timeseries tool: stack -> classify_change -> evidence + facts,P0,26 Dec,2.5,"T04,T14",Facts written; scene ids stored
+T16,EO,s2_chips tool: RGB chips with outline and change overlay,P0,26 Dec,2,"T04,T14",Two PNG chips per flagged plot
+T17,API,"Upload endpoint (CSV, GeoJSON); row -> plot; size and row caps",P0,26 Dec,2,T11,60-row file creates 60 plots; oversize rejected with Problem
+T18,LLM,"llm/client.py: forced submit tool, validation, one repair, backoff, llm_calls",P0,27 Dec,3,"T02,T08",Malformed reply repaired or fails cleanly (test with stubbed provider)
+T19,Agents,Intake agent + parsers -> geometry and source_decimals,P0,27 Dec,2.5,"T18,T11",Messy rows become plots or questions
+T20,Agents,"geo step: validators, auto_repair, Surveyor plan, cohort overlaps",P0,27 Dec,2,T19,Planted defects repaired or routed to AWAITING_FARMER
+T21,Agents,Scout agent and plan executor with round and token budgets,P1,27 Dec,2.5,"T18,T15",Bounded loop; done flag honoured
+T22,Policy,adjudicate step: build EvidenceSummary from facts; decide; route,P0,27 Dec,2,T15,Scenario table reproduced from stored facts
+T23,Agents,"Adjudicator with claims.check, one repair, valve, fallback fact table",P0,27 Dec,2.5,"T22,T18",Bare number rejected; opinion can only add doubt (E4)
+T24,Agents,Challenger; findings -> contradictions -> policy re-run,P1,27 Dec,1.5,T23,A planted area mismatch stops a rebuttal
+T25,API,"Plot detail, cohort summary, review endpoint with justification rule",P0,27 Dec,2.5,T11,Review moves plot; missing justification is 422
+T26,API,SSE stream with Last-Event-ID; replay from stored events,P0,27 Dec,2,T09,curl shows events; reconnect resumes
+T27,Eval,E4 policy end-to-end and E5 grounding suites,P0,27 Dec,2,T23,Both write results JSON
+T28,Web,"Client scaffold; cohort view with map, layers toggle, board",P0,28 Dec,4,"T25,T26",Board and map update from the stream
+T29,Web,"Plot view: evidence, documents, assessment, thread, log tabs",P0,28 Dec,4,T28,Fact hover shows id and source; chain status shown
+T30,Web,Review panel and queue; override flow for upheld flags,P0,28 Dec,2,T29,Override requires justification text
+T31,Data,scripts/make_synthetic_docs.py with watermark; four layouts,P1,28 Dec,2.5,T06,Images carry the watermark; ground-truth JSON beside each
+T32,Agents,Archivist land-record extraction + code consistency checks -> facts,P1,28 Dec,2.5,"T31,T18",Extent parsed; cutoff comparison; mismatch raises contradiction
+T33,Agents,Liaison outbound/inbound; simulated channel; reply routing; timeout job,P1,28 Dec,3,"T18,T11",Kannada request with gloss; reply re-enters workflow
+T34,Dossier,Clerk: dossier HTML; export with check_feature_collection,P0,28 Dec,3,T23,Dossier prints; export validates; only PACKAGED plots
+T35,Workflow,Sticky flags and GEOMETRY_CHANGED_AFTER_FLAG via plot_revisions,P1,28 Dec,1.5,"T13,T20",Shifted resubmission stays on flagged route (test)
+T36,Data,"scripts/make_demo_cohort.py: plots from S3, synthetic growers, planted mess, controls",P0,29 Dec,2.5,"T05,T31",Cohort file plus ground-truth file; README states what is synthetic
+T37,Eval,Run cohort on deployed service; record replay; set landing view,P0,29 Dec,2,"T36,T34",Private-window visit shows replay with date banner
+T38,Eval,E2: label sites with two people; run suite,P0,29 Dec,3.5,T15,"Labels, protocol and results committed"
+T39,Eval,E3 records suite; E1b intake suite,P1,29 Dec,2.5,"T32,T19",Results JSON per language and format
+T40,Eval,E6 system metrics; chaos tests a-d; run_all -> RESULTS.md,P0,29 Dec,3,T37,RESULTS.md generated; chaos outcomes recorded
+T41,Ops,"Demo guardrails: live-run caps, upload caps, reviewer token, uptime check",P0,29 Dec,1.5,T37,Caps enforced (test); alert on downtime
+T42,Web,Metrics view; synthetic-data strip; copy and accessibility pass,P1,29 Dec,2,T29,No forbidden claims in UI text; keyboard path works
+T43,Docs,README from template with generated results; architecture summary; credits; limitations,P0,30 Dec,3,T40,Fresh reader can run it; every number traces to RESULTS.md
+T44,Demo,Record and edit the video; captions; upload unlisted,P0,30 Dec,5,T37,2:45-3:30; plays signed out
+T45,Submit,"Devpost draft: text, images, links, credits, team",P0,30 Dec,2,"T43,T44",Saved draft passes submission-checklist.md
+T46,Sponsor,P2-1 Adaption dataset script and publication,P2,30 Dec,3,T39,Dataset public and credited; or skipped and noted
+T47,Submit,Clean-clone run-through; private-window site check; submit by noon,P0,31 Dec,3,T45,Submission confirmed by Devpost email

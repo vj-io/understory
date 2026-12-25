@@ -1,0 +1,62 @@
+"""Numbers by reference.
+
+Agents never write a figure into a dossier. They write a token, `[[f:fact_id]]`,
+and the Clerk renders it from the evidence store. A narrative containing a bare
+digit, or a token for a fact that does not exist, is rejected and sent back to
+the agent. This makes a hallucinated number structurally impossible to ship.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+_TOKEN = re.compile(r"\[\[f:([a-z0-9_.]+)\]\]")
+_DIGIT_RUN = re.compile(r"\d[\d.,/:-]*")
+# Proper names that contain digits and are not claims.
+ALLOWED_LITERALS = ("Sentinel-2", "GFC2020", "WGS84", "WGS 84", "RFC 7946", "ISO 3166-1", "(EU) 2023/1115")
+
+
+@dataclass(frozen=True)
+class Fact:
+    id: str
+    value: float | int | str
+    unit: str = ""
+    decimals: int = 2
+    source: str = ""  # evidence item that produced the fact
+
+    def render(self) -> str:
+        if isinstance(self.value, float):
+            text = f"{self.value:.{self.decimals}f}"
+        else:
+            text = str(self.value)
+        return f"{text} {self.unit}".strip()
+
+
+class UngroundedNarrative(ValueError):
+    def __init__(self, unknown: list[str], bare: list[str]):
+        self.unknown_facts, self.bare_numbers = unknown, bare
+        super().__init__(f"unknown facts {unknown}; bare numbers {bare}")
+
+
+def referenced_facts(template: str) -> list[str]:
+    return _TOKEN.findall(template)
+
+
+def bare_numbers(template: str) -> list[str]:
+    """Digit sequences written directly instead of through a fact token."""
+    text = _TOKEN.sub(" ", template)
+    for literal in ALLOWED_LITERALS:
+        text = text.replace(literal, " ")
+    return _DIGIT_RUN.findall(text)
+
+
+def check(template: str, facts: dict[str, Fact]) -> None:
+    unknown = sorted({f for f in referenced_facts(template) if f not in facts})
+    bare = bare_numbers(template)
+    if unknown or bare:
+        raise UngroundedNarrative(unknown, bare)
+
+
+def render(template: str, facts: dict[str, Fact]) -> str:
+    check(template, facts)
+    return _TOKEN.sub(lambda m: facts[m.group(1)].render(), template)

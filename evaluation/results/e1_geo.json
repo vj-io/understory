@@ -1,0 +1,110 @@
+{
+  "suite": "E1-geo-mutation",
+  "seed": 20261225,
+  "clean_plots": 200,
+  "clean_false_alarms": 0,
+  "clean_false_alarm_rate": 0.0,
+  "operators": {
+    "swap_axes": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 200,
+      "repaired_exactly": 200,
+      "repair_rate": 1.0,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    },
+    "unclose_ring": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 200,
+      "repaired_exactly": 200,
+      "repair_rate": 1.0,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    },
+    "duplicate_vertex": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 200,
+      "repaired_exactly": 200,
+      "repair_rate": 1.0,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    },
+    "reverse_winding": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 200,
+      "repaired_exactly": 200,
+      "repair_rate": 1.0,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    },
+    "bowtie": {
+      "mutants": 199,
+      "detected": 199,
+      "detection_rate": 1.0,
+      "repair_expected": 106,
+      "repaired_exactly": 106,
+      "repair_rate": 1.0,
+      "flagged_lossy_for_confirmation": 93,
+      "silent_wrong_repairs": 0
+    },
+    "reduce_precision": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 0,
+      "repaired_exactly": 0,
+      "repair_rate": null,
+      "flagged_lossy_for_confirmation": 10,
+      "silent_wrong_repairs": 0
+    },
+    "point_for_large_plot": {
+      "mutants": 40,
+      "detected": 40,
+      "detection_rate": 1.0,
+      "repair_expected": 0,
+      "repaired_exactly": 0,
+      "repair_rate": null,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    },
+    "inflate_declared_area": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 0,
+      "repaired_exactly": 0,
+      "repair_rate": null,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    },
+    "shift_outside_region": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 0,
+      "repaired_exactly": 0,
+      "repair_rate": null,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    },
+    "hemisphere_flip": {
+      "mutants": 200,
+      "detected": 200,
+      "detection_rate": 1.0,
+      "repair_expected": 0,
+      "repaired_exactly": 0,
+      "repair_rate": null,
+      "flagged_lossy_for_confirmation": 0,
+      "silent_wrong_repairs": 0
+    }
+  },
+  "generated_at": "2026-12-25T05:26:06+00:00"
+}

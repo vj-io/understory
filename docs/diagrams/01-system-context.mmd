@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph PEOPLE["People"]
+    CL["Compliance lead<br/>and reviewer"]
+    GR["Grower"]
+    AN["EU operator's analyst"]
+  end
+  subgraph U["Understory"]
+    WEB["Web client<br/>map, board, review"]
+    API["API"]
+    CORE["Supervisor, agents,<br/>tools, policy engine"]
+    DB[("Postgres<br/>plots, events,<br/>evidence, facts")]
+  end
+  subgraph EXT["Outside"]
+    LLM["Model API"]
+    S2["Sentinel-2 imagery<br/>Earth Search STAC"]
+    PACK["Region pack rasters<br/>forest 2020, tree-cover loss"]
+    CH["Message channel<br/>simulated or WhatsApp"]
+  end
+  CL -- "uploads cohort,<br/>reviews plots" --> WEB
+  WEB <--> API
+  API <--> CORE
+  CORE <--> DB
+  CORE -- "structured calls" --> LLM
+  CORE -- "range requests" --> S2
+  PACK -- "clipped once,<br/>read locally" --> CORE
+  CORE <--> CH
+  CH <--> GR
+  WEB -- "dossier and<br/>EUDR GeoJSON" --> AN
