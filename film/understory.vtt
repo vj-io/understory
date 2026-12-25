@@ -1,0 +1,197 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:08.350
+From 30 December, coffee can enter Europe only if every plot it grew on is mapped, and was not cleared of forest after 2020.
+
+2
+00:00:08.370 --> 00:00:11.170
+Buyers check each plot against a satellite map.
+
+3
+00:00:11.190 --> 00:00:14.170
+But Indian coffee grows in the shade of tall trees.
+
+4
+00:00:14.190 --> 00:00:16.410
+From orbit, shade looks like forest.
+
+5
+00:00:16.430 --> 00:00:20.350
+So the farm is flagged, and the grower is left to prove a negative.
+
+6
+00:00:20.370 --> 00:00:22.440
+Other tools raise that flag.
+
+7
+00:00:22.460 --> 00:00:24.370
+Understory answers it.
+
+8
+00:00:26.520 --> 00:00:28.770
+A cooperative uploads its spreadsheet.
+
+9
+00:00:28.790 --> 00:00:30.750
+An agent reads each row.
+
+10
+00:00:30.770 --> 00:00:36.290
+Code checks every boundary, repairs only what it can prove, and sends the rest back to the grower.
+
+11
+00:00:38.340 --> 00:00:40.970
+Then every plot is screened the way a buyer would.
+
+12
+00:00:40.990 --> 00:00:45.270
+Which map they pick decides who is flagged, so the desk shows more than one.
+
+13
+00:00:45.320 --> 00:00:48.440
+For each flagged plot, an agent plans what to look for.
+
+14
+00:00:48.460 --> 00:00:52.640
+Eight dry seasons of Sentinel imagery, measured pixel by pixel.
+
+15
+00:00:52.660 --> 00:00:55.170
+Was canopy lost, and did it stay lost?
+
+16
+00:00:55.370 --> 00:00:56.690
+Here, it held.
+
+17
+00:00:57.740 --> 00:01:00.760
+But a satellite cannot see what grows under the trees.
+
+18
+00:01:01.210 --> 00:01:05.650
+So Understory writes to the grower, in Kannada, and asks for the land record.
+
+19
+00:01:05.670 --> 00:01:09.790
+It reads the record, and checks the crop years and the area against the map.
+
+20
+00:01:09.810 --> 00:01:12.730
+The verdict comes from a written rule, not from a model.
+
+21
+00:01:12.750 --> 00:01:15.250
+A second agent then tries to break it.
+
+22
+00:01:15.270 --> 00:01:17.360
+Only then does a person sign.
+
+23
+00:01:17.710 --> 00:01:19.010
+Now this plot.
+
+24
+00:01:19.030 --> 00:01:21.090
+Canopy, season after season.
+
+25
+00:01:21.110 --> 00:01:23.480
+Then, in 2024, bare soil.
+
+26
+00:01:23.500 --> 00:01:26.110
+Some is green again, but more than half is not.
+
+27
+00:01:26.130 --> 00:01:28.290
+No document outweighs that.
+
+28
+00:01:28.540 --> 00:01:30.010
+The flag stands.
+
+29
+00:01:31.160 --> 00:01:33.220
+Behind this are seven agents.
+
+30
+00:01:33.240 --> 00:01:37.410
+Each returns one checked structure, and plain code makes every move.
+
+31
+00:01:37.430 --> 00:01:41.510
+If a model fails, the desk carries on with rules alone, and says so.
+
+32
+00:01:42.860 --> 00:01:45.210
+Three guarantees are built into the code.
+
+33
+00:01:45.230 --> 00:01:49.290
+A model can add doubt, but it can never clear a plot, or condemn one.
+
+34
+00:01:50.040 --> 00:01:53.190
+It cannot write a number, only cite a measured fact.
+
+35
+00:01:55.240 --> 00:01:58.460
+And no flagged plot leaves without a person's approval.
+
+36
+00:01:59.010 --> 00:02:01.550
+Every step goes into a hash-chained log.
+
+37
+00:02:01.570 --> 00:02:04.660
+Kill the workers in mid-run, and the work resumes.
+
+38
+00:02:07.210 --> 00:02:10.270
+Every result comes from a script in the repository.
+
+39
+00:02:10.290 --> 00:02:12.740
+All the planted boundary errors were found.
+
+40
+00:02:12.760 --> 00:02:16.170
+No field was read wrong on the generated land records.
+
+41
+00:02:16.190 --> 00:02:19.000
+And five of thirty mapped loss patches were missed.
+
+42
+00:02:19.020 --> 00:02:20.610
+We publish that too.
+
+43
+00:02:21.560 --> 00:02:24.760
+Coffee in one Indian district is the first region.
+
+44
+00:02:24.780 --> 00:02:27.410
+Cocoa and rubber face the same maps.
+
+45
+00:02:27.960 --> 00:02:30.650
+The growers and their papers here are synthetic.
+
+46
+00:02:30.670 --> 00:02:32.940
+The land and the imagery are real.
+
+47
+00:02:33.690 --> 00:02:36.380
+Understory does not decide compliance.
+
+48
+00:02:36.400 --> 00:02:39.880
+It gives a small farm what a compliance department has.
+
+49
+00:02:40.130 --> 00:02:41.140
+Evidence.
