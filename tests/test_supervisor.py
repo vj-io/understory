@@ -268,6 +268,40 @@ def test_many_workers_run_each_step_once(db, bench):
         assert all(db.verify_chain(db.plot_events(c, p["id"])) for p in plots)
 
 
+def test_a_reviewer_can_reject_or_ask_for_more(db, bench):
+    bench.change = change(material_persistent_loss=True, persistent_loss_ha=1.2, first_loss_season=2023)
+    coh, pids = submit(db, n=1)
+    drain(db, bench)
+    inbox.review(pids[0], "asha", "request_evidence", "Please ask for the 1988 plantation register extract.")
+    assert get(db, pids[0])[0]["state"] == "EVIDENCE_READY"
+    with db.tx() as c:
+        assert db.precedents(c, "kodagu", coh) == []                 # asking for more settles nothing
+    drain(db, bench)
+    assert get(db, pids[0])[0]["state"] == "IN_REVIEW"
+    inbox.review(pids[0], "asha", "reject", "The extract does not cover the cleared patch.")
+    drain(db, bench)
+    p, ev = get(db, pids[0])
+    assert p["state"] == "REJECTED" and db.verify_chain(ev)
+    with db.tx() as c:
+        [known] = db.precedents(c, "kodagu", coh)
+    assert (known["decision"], known["verdict"]) == ("reject", "FLAG_UPHELD")
+    with pytest.raises(inbox.Refused):
+        inbox.review(pids[0], "asha", "burn", "this is not a decision at all")
+
+
+def test_a_plot_nobody_screened_cannot_be_approved(db, bench):
+    _, [pid] = submit(db, fields={"Grower name": "K. Bopanna", "Village": "Napoklu"})
+    drain(db, bench)
+    with db.tx() as c:                                                 # the grower never answers
+        c.execute(text("UPDATE jobs SET run_after = now() WHERE step = 'timeout'"))
+    drain(db, bench)
+    assert get(db, pid)[0]["state"] == "IN_REVIEW"
+    for decision in ("approve", "request_evidence"):
+        with pytest.raises(inbox.Refused) as refused:
+            inbox.review(pid, "asha", decision, "It is probably fine, let it through.")
+        assert refused.value.code == "NOT_ASSESSED"
+
+
 def test_a_reply_cancels_the_deadline_of_the_old_question(db, bench):
     _, [pid] = submit(db)
     drain(db, bench)
