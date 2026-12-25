@@ -1,0 +1,20 @@
+{
+ "made_by": "understory.dossier.claims.render_spans, run directly",
+ "text": "ಕಾಫಿ 🌱 plot: loss 0.00 ha up to 2026.",
+ "spans": [
+  {
+   "start": 18,
+   "end": 25,
+   "fact_id": "s2.persistent_loss_ha"
+  },
+  {
+   "start": 32,
+   "end": 36,
+   "fact_id": "s2.latest_season"
+  }
+ ],
+ "expected": [
+  "0.00 ha",
+  "2026"
+ ]
+}

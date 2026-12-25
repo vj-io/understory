@@ -1,0 +1,42 @@
+{
+ "made_by": "understory.db.store.event_body and store.sha256, run directly; see web/README.md",
+ "plot_id": "plt_python",
+ "links": [
+  {
+   "seq": 1,
+   "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "body": "{\"actor\":\"supervisor\",\"created_at\":\"2026-12-25T06:00:01.123456+00:00\",\"from_state\":null,\"payload\":{\"note\":\"submission received\"},\"plot_id\":\"plt_python\",\"seq\":1,\"to_state\":\"RECEIVED\",\"type\":\"STATE_CHANGED\"}",
+   "hash": "63dd1097037a20f58622060703e34badf460548896cc3370c47c30b84949edef"
+  },
+  {
+   "seq": 2,
+   "prev_hash": "63dd1097037a20f58622060703e34badf460548896cc3370c47c30b84949edef",
+   "body": "{\"actor\":\"intake\",\"created_at\":\"2026-12-25T06:00:02.123456+00:00\",\"from_state\":null,\"payload\":{\"area_text\":\"9-23 A-G\",\"coordinates_read\":4,\"model\":\"none\",\"status\":\"read\",\"step\":\"intake\"},\"plot_id\":\"plt_python\",\"seq\":2,\"to_state\":null,\"type\":\"AGENT_STEP\"}",
+   "hash": "0c619536e4a30d9a5e7a3b1035a359f28d114279597ccd84d9b797d98552e19a"
+  },
+  {
+   "seq": 3,
+   "prev_hash": "0c619536e4a30d9a5e7a3b1035a359f28d114279597ccd84d9b797d98552e19a",
+   "body": "{\"actor\":\"intake\",\"created_at\":\"2026-12-25T06:00:03.123456+00:00\",\"from_state\":\"RECEIVED\",\"payload\":{\"problems\":[]},\"plot_id\":\"plt_python\",\"seq\":3,\"to_state\":\"NORMALIZED\",\"type\":\"STATE_CHANGED\"}",
+   "hash": "03098b1df9b4fe39ca832297fb05e60a47ea0b54444325030cc6644356e61b44"
+  },
+  {
+   "seq": 4,
+   "prev_hash": "03098b1df9b4fe39ca832297fb05e60a47ea0b54444325030cc6644356e61b44",
+   "body": "{\"actor\":\"lens\",\"created_at\":\"2026-12-25T06:00:04.123456+00:00\",\"from_state\":null,\"payload\":{\"facts\":{\"screen.area_ha\":3.0,\"screen.forest_overlap_pct\":1e-07,\"screen.loss\":0.0},\"tool\":\"screen\"},\"plot_id\":\"plt_python\",\"seq\":4,\"to_state\":null,\"type\":\"EVIDENCE_ADDED\"}",
+   "hash": "ad7c6beab0cb7cd9a699c9c103b770e334d117a31278bcd7cb73524b212182c5"
+  },
+  {
+   "seq": 5,
+   "prev_hash": "ad7c6beab0cb7cd9a699c9c103b770e334d117a31278bcd7cb73524b212182c5",
+   "body": "{\"actor\":\"liaison\",\"created_at\":\"2026-12-25T06:00:05.123456+00:00\",\"from_state\":null,\"payload\":{\"body\":\"ನಮಸ್ಕಾರ, ದಯವಿಟ್ಟು ಪಹಣಿ ಕಳುಹಿಸಿ \\\"RTC\\\" 🌱\\n\",\"direction\":\"out\",\"english_gloss\":\"Hello\"},\"plot_id\":\"plt_python\",\"seq\":5,\"to_state\":null,\"type\":\"MESSAGE\"}",
+   "hash": "8bc765e5c8688f657e39fd499fe5c8fef64127182a57f0233aefcde00f42eba3"
+  },
+  {
+   "seq": 6,
+   "prev_hash": "8bc765e5c8688f657e39fd499fe5c8fef64127182a57f0233aefcde00f42eba3",
+   "body": "{\"actor\":\"reviewer:Asha\",\"created_at\":\"2026-12-25T06:00:06.123456+00:00\",\"from_state\":null,\"payload\":{\"decision\":\"approve\",\"justification\":\"The record agrees with the map – approved.\"},\"plot_id\":\"plt_python\",\"seq\":6,\"to_state\":null,\"type\":\"REVIEW\"}",
+   "hash": "9f5445ec7a68159484e35264f62d03263537a36f07fb4f0c75037326965d1684"
+  }
+ ]
+}

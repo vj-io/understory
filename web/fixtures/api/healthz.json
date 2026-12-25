@@ -1,0 +1,1 @@
+{"status":"ok","db":true,"queue_depth":0,"oldest_job_age_s":0,"region":"kodagu","policy_version":1,"models_enabled":true,"demo_mode":true,"breakers":{"anthropic":"closed"}}
