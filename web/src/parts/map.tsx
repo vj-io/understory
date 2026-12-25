@@ -3,7 +3,7 @@ import * as maplibregl from "maplibre-gl";
 import type { LngLatBoundsLike, StyleSpecification } from "maplibre-gl";
 import workerFile from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { locate } from "../lib/api";
 import { hectares, person } from "../lib/format";
 import { type Box, boxOf, centre, focusBox } from "../lib/geo";
@@ -11,7 +11,7 @@ import { reducedMotion } from "../lib/hooks";
 import type { Board } from "../lib/replay";
 import { START } from "../lib/replay";
 import { go } from "../lib/route";
-import { label, type Status, statusOf } from "../lib/status";
+import { label, STATUS_LABEL, type Status, statusOf } from "../lib/status";
 import type { PlotFeature, PlotGeometry, Region } from "../lib/types";
 import { StatusLabel } from "./bits";
 import { asForest, type Lens, type Under } from "./two-maps";
@@ -90,7 +90,8 @@ function style(region: Region): StyleSpecification {
 const WEIGHT: Record<Status, number> = { clear: 0, working: 1, packaged: 2, grower: 3, failed: 4, review: 5, stands: 6 };
 const DASHES = [[2, 1.5], [0, 0.5, 2, 1], [0, 1, 2, 0.5], [0, 1.5, 2, 0], [0.5, 1.5, 1.5, 0], [1, 1.5, 1, 0], [1.5, 1.5, 0.5, 0]];
 
-export default function PlotMap({ region, plots, board, lens, under }: {
+export default memo(PlotMap);
+function PlotMap({ region, plots, board, lens, under }: {
   region: Region; plots: PlotFeature[]; board: Board; lens: Lens; under: Under;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -137,7 +138,7 @@ export default function PlotMap({ region, plots, board, lens, under }: {
     const show = plots.map((p) => {
       const c = p.properties, now = board[c.id] ?? START;
       const flagged = lens !== "run" && asForest(under[c.id], lens);
-      const status: Status = lens === "run" ? statusOf(now) : flagged ? "stands" : "clear";
+      const status: Status = lens === "run" ? statusOf(now) : flagged ? "stands" : under[c.id] ? "clear" : "working";
       const upheld = status === "review" && now.verdict === "FLAG_UPHELD";
       return { p, props: { id: c.id, status, hatched: status === "stands", colour: COLOUR[status], icon: upheld ? "review-flagged" : status, weight: WEIGHT[status] } };
     });
@@ -170,23 +171,17 @@ export default function PlotMap({ region, plots, board, lens, under }: {
   const hovered = near && plots.find((p) => p.properties.id === near.id);
   const lossLayer = region.overlays.find((o) => !Object.values(region.profiles).includes(o.id));
   return (
-    <div className="relative h-full min-h-0 overflow-hidden bg-[#e4e5d8]" data-map={map ? "ready" : broken ? "broken" : "starting"}>
-      <div ref={box} className="absolute inset-0" role="region" aria-label={`Map of ${region.name} with ${spots.length} plots. The board lists the same plots.`} />
+    <div className="flex h-full min-h-0 flex-col">
+      <ul aria-label="Signs on the map" className="flex flex-wrap gap-x-5 gap-y-0.5 border-b border-line bg-sheet px-4 pt-1.5 pb-1 text-[.92rem] sm:px-6">
+        {lens === "run" ? (["clear", "working", "grower", "review", "packaged", "stands"] as const).map((s) => <li key={s}><StatusLabel plot={KEY[s]} name={s === "packaged" ? "Packaged" : STATUS_LABEL[s]} /></li>)
+          : <><li className="font-medium">{region.overlays.find((o) => o.id === region.profiles[lens])?.label ?? "Forest map"}, shaded:</li>
+            <li><StatusLabel plot={KEY.stands} name="flags the plot as forest" /></li><li><StatusLabel plot={KEY.clear} name="does not" /></li><li><StatusLabel plot={KEY.working} name="not screened" /></li></>}
+      </ul>
+    <div className="relative min-h-0 flex-1 overflow-hidden bg-[#e4e5d8]" data-map={map ? "ready" : broken ? "broken" : "starting"}>
+      {/* MapLibre's own stylesheet sets the position of its box, so the box is sized by a parent. */}
+      <div className="absolute inset-0"><div ref={box} className="size-full" role="region" aria-label={`Map of ${region.name} with ${spots.length} plots. The board lists the same plots.`} /></div>
       {broken && <p role="status" className="absolute inset-0 grid place-items-center p-8 text-center">This browser cannot draw the map. The board lists the same plots.</p>}
-      <div className="absolute top-3 left-3 max-w-[calc(100%-4.5rem)] rounded-md bg-sheet px-3 pt-2 pb-1.5 text-[.88rem] outline-1 outline-rule">
-        {lens === "run" ? (
-          <ul className="grid gap-x-4 gap-y-0.5 max-sm:grid-cols-2">
-            {(["clear", "working", "grower", "review", "packaged", "stands"] as const).map((s) => <li key={s}><StatusLabel plot={KEY[s]} /></li>)}
-          </ul>
-        ) : (
-          <ul className="grid gap-y-0.5">
-            <li className="font-medium">{region.overlays.find((o) => o.id === region.profiles[lens])?.label ?? "Forest map"}</li>
-            <li><StatusLabelText status="stands">This map flags the plot as forest</StatusLabelText></li>
-            <li><StatusLabelText status="clear">This map does not</StatusLabelText></li>
-          </ul>
-        )}
-        {lossLayer && <label className="mt-1 flex cursor-pointer items-center gap-2 border-t border-line pt-1.5"><input type="checkbox" checked={loss} onChange={(e) => setLoss(e.target.checked)} className="size-4 accent-ink" />{lossLayer.label}</label>}
-      </div>
+      {lossLayer && <label className="absolute top-3 left-3 flex cursor-pointer items-center gap-2 rounded-md bg-sheet px-3 pt-1.5 pb-1 text-[.9rem] outline-1 outline-rule hover:outline-ink"><input type="checkbox" checked={loss} onChange={(e) => setLoss(e.target.checked)} className="size-4 accent-ink" />{lossLayer.label}</label>}
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 p-2 text-[.82rem]">
         {outside > 0 ? <button type="button" className="rounded-md bg-sheet px-3 pt-1.5 pb-1 text-[.9rem] font-medium outline-1 outline-rule hover:outline-ink" onClick={() => setWide(!wide)}>{wide ? "Back to the main group" : `${outside} more ${outside === 1 ? "plot" : "plots"} outside this view: show all`}</button> : <span />}
         <span className="bg-sheet/90 px-1.5 pt-0.5">{region.attribution.join(". ")}</span>
@@ -194,9 +189,10 @@ export default function PlotMap({ region, plots, board, lens, under }: {
       {hovered && near && (
         <div className="pointer-events-none absolute z-10 rounded-md bg-sheet px-3 pt-1.5 pb-1 text-[.9rem] outline-1 outline-ink" style={{ left: Math.min(near.x + 14, near.most), top: Math.max(4, near.y - 58) }}>
           <b className="font-medium">{person(hovered.properties.producer_name).name}</b>, {hectares(hovered.properties.declared_area_ha)}<br />
-          {lens === "run" ? label(board[hovered.properties.id] ?? START) : asForest(under[hovered.properties.id], lens) ? "Flagged as forest by this map" : "Not flagged by this map"}
+          {lens === "run" ? label(board[hovered.properties.id] ?? START) : asForest(under[hovered.properties.id], lens) ? "Flagged as forest by this map" : under[hovered.properties.id] ? "Not flagged by this map" : "Not screened"}
         </div>
       )}
+    </div>
     </div>
   );
 }
@@ -206,10 +202,3 @@ const KEY = {
   grower: { state: "AWAITING_FARMER", everFlagged: false, verdict: null }, review: { state: "IN_REVIEW", everFlagged: true, verdict: null },
   packaged: { state: "PACKAGED", everFlagged: true, verdict: null }, stands: { state: "REJECTED", everFlagged: true, verdict: "FLAG_UPHELD" },
 } as const;
-
-const StatusLabelText = ({ status, children }: { status: "clear" | "stands"; children: string }) => (
-  <span className={`inline-flex items-center gap-1.5 font-medium ${status === "clear" ? "text-leaf" : "text-cherry"}`}>
-    <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">{status === "clear" ? <circle r="4.8" fill="none" stroke="currentColor" strokeWidth="1.8" /> : <rect x="-5.5" y="-5.5" width="11" height="11" fill="url(#hatch)" stroke="currentColor" />}</svg>
-    {children}
-  </span>
-);

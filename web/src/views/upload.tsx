@@ -54,7 +54,7 @@ export function UploadView() {
         </div>
         <label className="block max-w-lg"><span className="font-medium">Name of the cohort</span><input name="name" required maxLength={120} className="field mt-1" /></label>
         <fieldset><legend className="font-medium">Which forest map decides the flag?</legend>
-          <div className="mt-1 grid gap-3 sm:grid-cols-2">
+          <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {([["eu_map", "EU forest map", "Maps forest. Shade coffee is mostly left out."], ["tree_cover", "Tree-cover map", "Maps tree cover, not forest. Shade coffee is mostly counted."]] as const).map(([v, name, text]) => (
               <label key={v} className="flex cursor-pointer gap-3 rounded-md border-[1.5px] border-rule bg-sheet p-4 has-checked:border-ink has-focus-visible:outline-3 has-focus-visible:outline-ink"><input type="radio" name="profile" value={v} defaultChecked={v === "eu_map"} className="mt-1 size-4 accent-ink" />
                 <span><b className="block font-semibold">{name}</b>{text}<span className="block text-[.92rem] text-soft">{region?.overlays.find((o) => o.id === region.profiles[v])?.label}</span></span></label>

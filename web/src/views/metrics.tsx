@@ -46,7 +46,7 @@ export function MetricsView() {
                   <td className="text-right whitespace-nowrap tabular-nums">{s.p50 !== undefined ? duration(s.p50) : NOT}</td><td className="text-right whitespace-nowrap tabular-nums">{s.p95 !== undefined ? duration(s.p95) : NOT}</td><td className="text-right tabular-nums">{s.n ?? NOT}</td></tr>)}</tbody></table>
             ) : <p>{NOT}</p>}
           </section>
-          <div className="grid gap-x-10 gap-y-8 md:grid-cols-3"><Rows title="Tokens a plot, by agent" of={m.tokens_per_plot} /><Rows title="How model calls ended" of={m.llm_outcomes} /><Rows title="How tool calls ended" of={m.tool_outcomes} /></div>
+          <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-3"><Rows title="Tokens a plot, by agent" of={m.tokens_per_plot} /><Rows title="How model calls ended" of={m.llm_outcomes} /><Rows title="How tool calls ended" of={m.tool_outcomes} /></div>
         </div>
       )}
     </div>

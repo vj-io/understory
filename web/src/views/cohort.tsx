@@ -46,8 +46,8 @@ function Desk({ cohort }: { cohort: Cohort }) {
     <div className="flex flex-col">
       <TwoMaps plots={list} region={region.data} lens={lens} setLens={setLens} under={under} done={done} />
       <Counts cohort={cohort} plots={list} board={board} />
-      <div className="grid lg:min-h-[34rem] lg:grid-cols-[minmax(0,2fr)_minmax(22rem,1fr)]">
-        <div className="h-[62vh] min-h-80 lg:sticky lg:top-0 lg:h-[max(34rem,calc(100vh-5.5rem))] max-lg:order-2">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.8fr)_minmax(24rem,1fr)]">
+        <div className="h-[62vh] min-h-80 lg:sticky lg:top-0 lg:h-[max(26rem,calc(100vh-24.6rem))]">
           {region.data && plots.data ? (
             <Suspense fallback={<div className="grid h-full place-items-center bg-[#e4e5d8]"><Waiting>Drawing the map…</Waiting></div>}>
               <PlotMap region={region.data} plots={list} board={board} lens={lens} under={under} />
@@ -55,8 +55,7 @@ function Desk({ cohort }: { cohort: Cohort }) {
           ) : region.error ? <div className="p-6"><Trouble error={region.error} retry={region.reload}><p className="text-soft">The board still works.</p></Trouble></div>
             : <div className="grid h-full place-items-center bg-[#e4e5d8]"><Waiting>Drawing the map…</Waiting></div>}
         </div>
-        <div className="px-4 pt-4 pb-6 sm:px-6 lg:border-l lg:border-line lg:px-5">
-          <StartHere plots={list} />
+        <div className="px-4 pt-2 pb-4 sm:px-6 lg:border-l lg:border-line lg:px-4">
           {feed.error ? <Trouble error={feed.error}><p className="text-soft">Plots cannot be placed on the board without their history. Reload the page to try again.</p></Trouble>
             : !plots.data || !feed.loaded ? <Waiting>Reading the history of this run…</Waiting>
               : list.length === 0 ? <p>This cohort has no plots yet.</p> : <PipelineBoard plots={list} board={board} />}
@@ -101,11 +100,12 @@ function Counts({ cohort, plots, board }: { cohort: Cohort; plots: PlotFeature[]
   });
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-sheet px-4 py-2 sm:px-6">
-      <h2 className="text-[1.05rem]">{cohort.name}</h2>
+      <h2 className="sr-only">{cohort.name}</h2>
       <ul aria-label="Counts at this point in the run" className="flex flex-wrap gap-x-5">
         {items.map(([n, what]) => <li key={what} className={n && (what === "flagged" || what === "flags stand") ? "text-cherry" : ""}><b className="font-semibold tabular-nums">{n}</b> {what}</li>)}
       </ul>
       <div className="flex flex-wrap gap-2 lg:ml-auto">
+        <StartHere plots={plots} />
         {!SNAPSHOT && cohort.is_demo && <button type="button" className="button" onClick={live} disabled={busy}>Run live on five plots</button>}
         <button type="button" className="button" onClick={save} disabled={busy}>Export</button>
       </div>

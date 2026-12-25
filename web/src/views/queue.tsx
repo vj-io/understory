@@ -41,7 +41,7 @@ export function QueueView() {
               return (
                 <li key={c.id} className="border-b border-line">
                   <a id={`row-${i}`} href={`/plots/${c.id}`} onFocus={() => setAt(i)} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); go(`/plots/${c.id}?tab=assessment`); } }}
-                    className={`grid items-center gap-x-6 gap-y-1 px-2 py-3 outline-offset-[-3px] hover:bg-sheet sm:grid-cols-[3rem_minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.3fr)_7rem] ${i === at ? "bg-sheet" : ""}`}>
+                    className={`grid grid-cols-1 items-center gap-x-6 gap-y-1 px-2 py-3 outline-offset-[-3px] hover:bg-sheet sm:grid-cols-[3rem_minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.3fr)_7rem] ${i === at ? "bg-sheet" : ""}`}>
                     <Glyph geometry={p.geometry} status="review" flagged={c.verdict === "FLAG_UPHELD"} size={44} />
                     <span className="min-w-0"><span className="block truncate text-lg font-medium"><Person name={c.producer_name} /></span><span className="block text-soft">{c.village ?? "Village not given"}, {hectares(c.declared_area_ha)}</span></span>
                     <Flags codes={c.flags} />

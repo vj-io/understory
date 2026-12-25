@@ -12,7 +12,7 @@ export function About() {
   const item = plot?.evidence.findLast((e) => e.kind === "s2_chips"), chips = item?.payload as Chips | undefined;
   const last = (chips?.chips.length ?? 0) - 1, chip = chips?.chips[last], url = item?.blob_urls?.[last];
   return (
-    <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_15rem]">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_15rem]">
       <div className="space-y-3 text-[1.05rem]">
         <p>From 30 December 2026, coffee can enter the EU only if every plot it came from is mapped and shown not to have been forest after 2020.</p>
         <p>Buyers check plots against satellite maps, and from above, coffee under shade trees can look like forest.</p>

@@ -17,7 +17,7 @@ function Figure({ text, factId, facts, evidence }: { text: string; factId: strin
         <span role="tooltip" id={id} className="absolute bottom-full left-1/2 z-30 w-72 max-w-[80vw] -translate-x-1/2 pb-1.5 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-4 max-sm:w-auto max-sm:max-w-none max-sm:translate-x-0">
           <span className="block rounded-md bg-ink px-3.5 pt-2.5 pb-2 text-left text-[.92rem] leading-snug font-normal text-sheet">
             {fact ? <><span className="block font-medium">{factName(fact.id)}</span><span className="mono block break-all">{fact.id}</span>
-              <span className="mt-1 block">{from ? <>From {evidenceName(from.kind).toLowerCase()}, measured by code <span className="mono">{from.tool}</span></> : <>From evidence <span className="mono">{fact.source}</span></>}</span></>
+              <span className="mt-1 block">{from ? <>Source: {evidenceName(from.kind)}, by the tool <span className="mono">{from.tool}</span></> : <>Source: evidence <span className="mono">{fact.source}</span></>}</span></>
               : <>This figure points to <span className="mono">{factId}</span>, which is not in the record.</>}
           </span>
         </span>

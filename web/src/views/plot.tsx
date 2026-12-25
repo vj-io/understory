@@ -68,7 +68,7 @@ export function PlotView({ plot: loaded }: { plot: Loaded<PlotDetail> }) {
         </div>
       </div>
       {guided && <Guide plot={plot} stands={guide?.stands ?? null} tab={tab} setTab={setTab} />}
-      <div className={`px-4 py-6 sm:px-6 ${side ? "grid items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_21rem]" : ""}`}>
+      <div className={`px-4 py-6 sm:px-6 ${side ? "grid grid-cols-1 items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_21rem]" : ""}`}>
         <div role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`} className="min-w-0">
           {tab === "evidence" ? <EvidenceTab plot={plot} policy={policy} /> : tab === "documents" ? <DocumentsTab plot={plot} policy={policy} />
             : tab === "assessment" ? <AssessmentTab plot={plot} /> : tab === "thread" ? <ThreadTab plot={plot} recorded={recorded} reload={loaded.reload} />
@@ -90,7 +90,7 @@ function EvidenceTab({ plot, policy }: { plot: PlotDetail; policy: Policy | null
   return (
     <div className="space-y-10">
       {chips || series ? (
-        <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           {chips ? <Canopy item={chips.item} series={series?.item} facts={plot.facts} policy={policy} season={season} setSeason={setSeason} /> : <p>No satellite images were saved for this plot.</p>}
           {series ? <NdviChart series={series.payload} facts={plot.facts} policy={policy} season={season} setSeason={setSeason} /> : <p>The canopy has not been measured for this plot.</p>}
         </div>
@@ -155,7 +155,7 @@ function OneDocument({ item, n, check, policy }: { item: Evidence; n: number; ch
   const field = (name: string, key: string, v: string | null | undefined) =>
     <tr key={key}><th scope="row" className="border-b! border-line! pt-2! font-normal text-soft">{name}</th><td className="break-words">{v ? v : x?.illegible.includes(key) ? <span className="border-b-2 border-dotted border-amber text-amber">Not legible</span> : <span className="text-soft">Not on the document</span>}</td></tr>;
   return (
-    <section className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+    <section className="grid grid-cols-1 items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div>
         {url ? <button type="button" onClick={() => setBig(!big)} className={`block w-full cursor-zoom-in overflow-auto bg-line outline-1 outline-rule ${big ? "max-h-none cursor-zoom-out" : "max-h-[34rem]"}`} aria-label={big ? "Make the document smaller" : "Make the document larger"}>
           <Picture url={url} alt={`Photo of document ${n}, as the grower sent it.`} className={big ? "w-[160%] max-w-none" : "w-full"} /></button> : <p>The photo of this document is not available.</p>}
@@ -199,7 +199,7 @@ function AssessmentTab({ plot }: { plot: PlotDetail }) {
       <section>
         <h2 className={`text-[1.75rem] ${d.verdict === "FLAG_UPHELD" ? "text-cherry" : ""}`}>{VERDICT[d.verdict]}</h2>
         <ul className="mt-2 text-lg">{d.reasons.map((r) => <li key={r}>{sentence(r)}.</li>)}</ul>
-        <div className="mt-4 grid gap-px border border-line bg-line sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2">
           <div className="bg-sheet p-4"><h3 className="font-semibold">The rules decided</h3><p>{VERDICT[by]}, by rule <span className="mono">{d.rule}</span> of policy version {d.policy_version}. Evidence score {d.evidence_score}.</p></div>
           <div className="bg-sheet p-4"><h3 className="font-semibold">The language model's opinion</h3>
             <p>{!n ? "None was given." : <>{VERDICT[n.opinion]}. {d.moved_by_model ? "The policy lets a model add doubt, so the verdict moved." : refused ? "The policy does not let a model move the verdict that way, so it had no effect." : "It agrees, and changes nothing."}</>}</p></div>
@@ -240,7 +240,7 @@ function ThreadTab({ plot, recorded, reload }: { plot: PlotDetail; recorded: boo
           {plot.messages.map((m, i) => (
             <li key={i} className="border-t border-line py-4 first:border-0 first:pt-0">
               <p className="mb-1 text-[.95rem] text-soft"><b className="font-semibold text-ink">{m.direction === "out" ? "Sent to the grower" : "From the grower"}</b>, {day(m.created_at)} {clock(m.created_at)}, in {LANGUAGE[m.language] ?? m.language}</p>
-              <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
                 <p lang={m.language} className={`text-[1.08rem] break-words whitespace-pre-wrap ${m.direction === "in" ? "border-l-4 border-amber pl-3" : "border-l-4 border-leaf pl-3"}`}>{m.body || "(no text)"}</p>
                 {m.language !== "en" && <p className="break-words whitespace-pre-wrap">{m.english_gloss ?? <span className="text-soft">No English translation was made.</span>}</p>}
               </div>

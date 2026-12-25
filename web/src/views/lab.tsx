@@ -75,7 +75,7 @@ function Valve() {
   return (
     <section className="mt-7 border-t-[1.5px] border-ink pt-4">
       <h2 className="text-2xl">1. Talk the desk into clearing a farm</h2>
-      <div className="mt-3 grid gap-x-12 gap-y-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="mt-3 grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
           <h3 className="font-semibold">The evidence</h3>
           <label className="block"><span className="font-medium">When did the canopy go?</span>
@@ -130,7 +130,7 @@ function Sentence() {
     <section className="mt-10 border-t-[1.5px] border-ink pt-4">
       <h2 className="text-2xl">2. Slip in a number of your own</h2>
       <p className="max-w-[68ch]">Write a sentence for a dossier. A model may not type a figure. It names a fact, and code puts the measured value in.</p>
-      <div className="mt-3 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-2">
         <form onSubmit={(e: FormEvent) => { e.preventDefault(); void check(text); }}>
           <label className="block"><span className="font-medium">Your sentence</span><textarea ref={box} className="field mt-1 min-h-28 text-lg" maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} /></label>
           {got && <div className="mt-2"><p className="text-[.95rem] text-soft">Facts you may name:</p>

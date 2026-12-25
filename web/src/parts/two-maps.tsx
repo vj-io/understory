@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { get } from "../lib/api";
 import type { PlotDetail, PlotFeature, Profile, Region, Screening } from "../lib/types";
 import { FlagMark } from "./bits";
@@ -32,25 +32,25 @@ export function useUnder(plots: PlotFeature[] | null): { under: Under; missing: 
     void Promise.all(Array.from({ length: 6 }, one));
     return () => stop.abort();
   }, [plots, listed]);
-  const mine = got.of === plots ? got : { under: {}, missing: 0 };
-  const under = { ...listed, ...mine.under };
-  return { under, missing: mine.missing, done: !!plots && Object.keys(under).length + mine.missing >= plots.length };
+  const mine = got.of === plots ? got : null;
+  const under = useMemo(() => ({ ...listed, ...mine?.under }), [listed, mine]), missing = mine?.missing ?? 0;
+  return { under, missing, done: !!plots && Object.keys(under).length + missing >= plots.length };
 }
 
 export const asForest = (u: Under[string] | undefined, m: Profile) => !!u?.[m]?.includes("FOREST_2020_OVERLAP");
 
 const NAME: Record<Profile, string> = { eu_map: "EU forest map", tree_cover: "Tree-cover map" };
 
-export function TwoMaps({ plots, region, lens, setLens, under, done }: {
+export const TwoMaps = memo(function TwoMaps({ plots, region, lens, setLens, under, done }: {
   plots: PlotFeature[]; region: Region | null; lens: Lens; setLens: (l: Lens) => void; under: Under; done: boolean;
 }) {
   const known = plots.filter((p) => under[p.properties.id]);
   // Farms the EU map flags come first in both rows, so the two rows can be read against each other.
   const order = [...known].sort((a, b) => Number(asForest(under[b.properties.id], "eu_map")) - Number(asForest(under[a.properties.id], "eu_map")));
   return (
-    <section aria-labelledby="two-maps" className="grid gap-x-8 gap-y-4 border-b border-line px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <section aria-labelledby="two-maps" className="grid grid-cols-1 gap-x-6 gap-y-4 border-b border-line px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <div>
-        <h1 id="two-maps" className="text-[1.65rem] leading-[1.12]">Same farms, two maps. The map a buyer picks decides who gets flagged.</h1>
+        <h1 id="two-maps" className="text-[1.5rem] leading-[1.15]">Same farms, two maps. The map a buyer picks decides who gets flagged.</h1>
         <p className="mt-1.5 max-w-[62ch] text-[.95rem] text-soft">Coffee here grows under shade trees. WorldCover maps tree cover, not forest: it is not wrong, it answers another question. We do not know which map any given buyer uses.</p>
       </div>
       {(["eu_map", "tree_cover"] as const).map((m) => {
@@ -63,14 +63,14 @@ export function TwoMaps({ plots, region, lens, setLens, under, done }: {
               <span className="link text-[.9rem]">{lens === m ? "Back to the run" : "Show on the map"}</span></span>
             <span className="text-[.88rem] text-soft">{layer?.label ?? region?.profiles[m] ?? " "}</span>
             <span className="mt-auto pt-2 text-lg leading-tight" aria-live="off">
-              {known.length === 0 ? "Checking each plot against this map" : <><FlagMark /> <b className="font-semibold text-cherry">{n}</b> of {known.length} {done ? "plots" : "plots checked so far"} flagged as forest</>}
+              {known.length === 0 ? "Checking each plot against this map" : <><FlagMark /> <b className="font-semibold text-cherry">{n}</b> of {known.length} {done ? "screened plots" : "plots checked so far"} flagged as forest</>}
             </span>
-            <span className="mt-1.5 flex min-h-4 w-full flex-wrap gap-[2px]" aria-hidden="true">
-              {order.map((p) => <span key={p.properties.id} className={`h-4 w-[5px] ${asForest(under[p.properties.id], m) ? "bg-cherry" : "bg-sheet outline-1 -outline-offset-1 outline-leaf"}`} />)}
-            </span>
+            <svg viewBox={`0 0 ${Math.max(1, order.length) * 7} 16`} preserveAspectRatio="none" className="mt-1.5 h-4 w-full" style={{ maxWidth: order.length * 8 }} aria-hidden="true">
+              {order.map((p, i) => asForest(under[p.properties.id], m) ? <rect key={p.properties.id} x={i * 7} width="5" height="16" fill="var(--color-cherry)" /> : <rect key={p.properties.id} x={i * 7} y="10" width="5" height="6" fill="var(--color-leaf)" />)}
+            </svg>
           </button>
         );
       })}
     </section>
   );
-}
+});

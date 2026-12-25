@@ -42,7 +42,8 @@
 }
 
 @layer components {
-  .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.5rem; padding: .35rem .95rem .25rem; border: 1.5px solid var(--color-ink); border-radius: 4px; background: var(--color-sheet); font-weight: 500; line-height: 1.2; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.5rem; padding: .4rem .95rem .2rem; border: 1.5px solid var(--color-ink); border-radius: 4px; background: var(--color-sheet); font-weight: 500; line-height: 1.2; }
+  .button svg { transform: translateY(-1px); }
   .button:hover:not(:disabled) { background: var(--color-ink); color: var(--color-sheet); }
   .button:disabled { border-color: var(--color-rule); color: var(--color-soft); background: transparent; }
   .button-main { background: var(--color-ink); color: var(--color-sheet); }

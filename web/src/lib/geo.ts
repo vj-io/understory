@@ -39,10 +39,10 @@ export function outlinePath(g: PlotGeometry | null | undefined, size: number, pa
 }
 
 /**
- * The tightest box that holds most of the plots. Farms sit in a few groups far apart: a map fitted to all of them
- * would draw each group as one dot.
+ * The tightest box that holds three plots in ten. Farms sit in a few groups kilometres apart: on a map fitted to most of
+ * them each farm would be a dot, and here its outline can be seen.
  */
-export function focusBox(all: [number, number][], share = 0.7): { box: Box; inside: number } | null {
+export function focusBox(all: [number, number][], share = 0.3): { box: Box; inside: number } | null {
   if (!all.length) return null;
   const k = Math.max(1, Math.ceil(all.length * share));
   let best: { near: [number, number][]; reach: number } | null = null;

@@ -1,4 +1,4 @@
-import { Component, createRef, type ReactNode } from "react";
+import { Component, createRef, memo, type ReactNode } from "react";
 import { hectares, person } from "../lib/format";
 import { reducedMotion } from "../lib/hooks";
 import type { Board } from "../lib/replay";
@@ -46,26 +46,27 @@ class Flip extends Component<{ mark: unknown; children: ReactNode; className?: s
 /** Past this many plots a lane shows outlines only. */
 const NAMED = 6;
 
-export function PipelineBoard({ plots, board }: { plots: PlotFeature[]; board: Board }) {
+/** Drawn again only when a plot moves: the player ticks far more often than that. */
+export const PipelineBoard = memo(function PipelineBoard({ plots, board }: { plots: PlotFeature[]; board: Board }) {
   const lanes = LANES.map((lane) => ({ lane, items: plots.filter((p) => laneOf((board[p.properties.id] ?? START).state) === lane) }));
   return (
-    <Flip mark={board} className="flex flex-col gap-2">
+    <Flip mark={board} className="flex flex-col overflow-x-clip">
       {lanes.map(({ lane, items }) => (
-        <section key={lane} aria-label={`${lane}, ${items.length}`} className="border-t border-line pt-1.5">
-          <h3 data-flip={`lane ${lane}`} className="flex justify-between text-[.95rem] font-medium"><span>{lane}</span><span className={items.length ? "" : "text-soft"}>{items.length}</span></h3>
+        <section key={lane} aria-label={`${lane}, ${items.length}`} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-2 border-t border-line py-1">
+          <h3 data-flip={`lane ${lane}`} className={`flex items-baseline gap-2 pt-1 text-[1rem] font-medium ${items.length ? "" : "text-soft"}`}><span className="w-6 text-right text-lg leading-none font-semibold tabular-nums">{items.length}</span>{lane}</h3>
           {items.length > 0 && (
-            <ul className={items.length > NAMED ? "mt-0.5 flex flex-wrap gap-0.5" : "mt-0.5 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-1"}>
+            <ul className={items.length > NAMED ? "flex flex-wrap gap-0.5" : "grid grid-cols-2 gap-1"}>
               {items.map((p) => {
                 const c = p.properties, now = board[c.id] ?? START, s = statusOf(now), who = person(c.producer_name);
                 const all = `${who.name}${who.synthetic ? " (synthetic)" : ""}, ${hectares(c.declared_area_ha)}, ${label(now)}`;
                 return (
                   <li key={c.id} data-flip={c.id} className="min-w-0">
-                    <Link to={`/plots/${c.id}`} aria-label={all} title={all} className={`flex items-center gap-2 rounded-sm hover:bg-line/70 ${items.length > NAMED ? "p-px" : "bg-sheet px-1.5 py-1 outline-1 outline-line"}`}>
+                    <Link to={`/plots/${c.id}`} aria-label={all} title={all} className={`flex items-center gap-1.5 rounded-sm hover:bg-line/70 ${items.length > NAMED ? "p-px" : "bg-sheet px-1 pt-1 pb-0.5 outline-1 -outline-offset-1 outline-line"}`}>
                       <Glyph geometry={p.geometry} status={s} flagged={now.verdict === "FLAG_UPHELD"} />
                       {items.length <= NAMED && (
                         <span className="min-w-0 leading-tight">
                           <span className="block truncate text-[.95rem]">{who.name}</span>
-                          <span className="block truncate text-[.82rem] text-soft">{s === "review" ? label(now).replace("Review: ", "") : hectares(c.declared_area_ha)}</span>
+                          <span className="block truncate text-[.82rem] text-soft">{s === "review" || s === "failed" ? label(now).replace("Review: ", "") : hectares(c.declared_area_ha)}</span>
                         </span>
                       )}
                     </Link>
@@ -78,4 +79,4 @@ export function PipelineBoard({ plots, board }: { plots: PlotFeature[]; board: B
       ))}
     </Flip>
   );
-}
+});

@@ -26,7 +26,7 @@ export function Person({ name }: { name: string }) {
 
 const TONE = { clear: "text-leaf", working: "text-soft", grower: "text-amber", review: "text-ink", packaged: "text-leaf", stands: "text-cherry", failed: "text-ink" };
 
-export function StatusLabel({ plot }: { plot: Standing }) {
+export function StatusLabel({ plot, name = label(plot) }: { plot: Standing; name?: string }) {
   const s = statusOf(plot), up = plot.verdict === "FLAG_UPHELD";
   return (
     <span className={`inline-flex items-center gap-1.5 font-medium ${s === "review" && up ? "text-cherry" : TONE[s]}`}>
@@ -34,7 +34,7 @@ export function StatusLabel({ plot }: { plot: Standing }) {
         {s === "clear" || s === "working" ? <circle r="4.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeDasharray={s === "working" ? "3 2" : undefined} />
           : s === "stands" ? <rect x="-5.5" y="-5.5" width="11" height="11" fill="url(#hatch)" stroke="currentColor" /> : <Sign status={s} flagged={up} />}
       </svg>
-      {label(plot)}
+      {name}
     </span>
   );
 }

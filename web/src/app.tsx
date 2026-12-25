@@ -76,7 +76,7 @@ export function App() {
                   : view === "lab" ? <LabView />
                     : unknown ? <Missing /> : <CohortView key={cohort?.id} />}
       </main>
-      <Dialog open={about} onClose={() => setAbout(false)} title="What is this?"><About /></Dialog>
+      <Dialog open={about} onClose={() => setAbout(false)} title="What is this?">{about && <About />}</Dialog>
     </SessionContext.Provider>
   );
 }

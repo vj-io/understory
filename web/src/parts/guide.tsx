@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { hectares, person } from "../lib/format";
 import { Link } from "../lib/route";
 import { endGuide, guideOff } from "../lib/session";
 import type { Chips, PlotDetail, PlotFeature } from "../lib/types";
-import { Glyph } from "./glyph";
 
 /** The two plots the guided path visits: one whose flag was answered, one whose flag stands. */
 export function startPlots(plots: PlotFeature[]): { first: PlotFeature | null; stands: PlotFeature | null } {
@@ -14,16 +12,8 @@ export function startPlots(plots: PlotFeature[]): { first: PlotFeature | null; s
 
 export function StartHere({ plots }: { plots: PlotFeature[] }) {
   const { first } = startPlots(plots);
-  if (!first) return null;
-  const c = first.properties;
-  return (
-    <Link to={`/plots/${c.id}`} className="mb-3 flex items-center gap-3 rounded-md border-[1.5px] border-ink bg-sheet px-3 pt-2 pb-1.5 hover:bg-line/50">
-      <Glyph geometry={first.geometry} status="review" size={38} />
-      <span className="min-w-0 leading-tight"><b className="block text-[1.05rem] font-semibold">Start here: a flagged plot</b>
-        <span className="block truncate text-[.92rem] text-soft">{person(c.producer_name).name}, {hectares(c.declared_area_ha)}{c.village ? `, ${c.village}` : ""}</span></span>
-      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true" className="ml-auto shrink-0"><path d="M0 6h14M9 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
-    </Link>
-  );
+  return first && <Link to={`/plots/${first.properties.id}`} className="button button-main">Start here: a flagged plot
+    <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true" className="shrink-0"><path d="M0 6h14M9 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></Link>;
 }
 
 /** What to look at on each tab of the first plot. Every sentence is taken from that plot's own record. */
