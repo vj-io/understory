@@ -23,7 +23,7 @@ export const Waiting = ({ children }: { children: ReactNode }) =>
 /** Growers in the demo are made up. The dossier marks every plot of a demo so, and this follows the same rule. */
 export function Person({ name }: { name: string }) {
   const { health, cohort } = useSession(), p = person(name);
-  return <>{p.name}{(p.synthetic || health?.demo_mode || cohort?.is_demo) && <span className="ml-1.5 text-[.82em] font-normal text-soft">(synthetic)</span>}</>;
+  return <>{p.name}{(p.synthetic || health?.demo_mode || cohort?.is_demo) && <>{" "}<span className="text-[.82em] font-normal text-soft">(synthetic)</span></>}</>;
 }
 
 const TONE = { clear: "text-leaf", working: "text-soft", grower: "text-amber", review: "text-ink", packaged: "text-leaf", stands: "text-cherry", failed: "text-ink" };

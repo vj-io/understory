@@ -57,6 +57,13 @@ export const contrast = (page: Page) => page.evaluate(() => {
       if (b[3] > 0) break;                     // see-through paint over something unknown
     }
     if (!under) bg = rgba("#fff");
+    if (svg) {                                 // in a drawing the ground is the last solid box drawn before the text
+      const t = el.getBoundingClientRect(), x = t.x + t.width / 2, y = t.y + t.height / 2;
+      for (const box of el.closest("svg")?.querySelectorAll("rect") ?? []) {
+        const b = box.getBoundingClientRect(), fill = rgba(getComputedStyle(box).fill);
+        if (box.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && b.left <= x && x <= b.right && b.top <= y && y <= b.bottom && fill[3] > 0.99) bg = fill;
+      }
+    }
     if (!bg || faded < 1) { unmeasured++; continue; }
     const fg = rgba(svg ? style.fill : style.color), a = light(fg), z = light(bg);
     const ratio = (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05), px = parseFloat(style.fontSize), large = px >= 24 || (px >= 18.66 && Number(style.fontWeight) >= 700);
