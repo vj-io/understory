@@ -308,11 +308,13 @@ def read_reply(ctx, message: dict, pending: list[dict]) -> FarmerReplyParse:
     if len(body) > READ_MAX:
         return _by_rules(ctx, "liaison", "message too long", rules.read_reply(ctx, message, pending))
 
+    written = {float(n.replace(",", ".")): n for n in re.findall(r"\d+(?:[.,]\d+)*", body)
+               if n.count(".") + n.count(",") < 2}
+
     def check(out: FarmerReplyParse) -> list[str]:
-        numbers = {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", body)}
         area = out.declared_area_value
         return _invented(out.coordinate_texts, body) + (
-            [f"the area {area:g} is not in the message"] if area is not None and area not in numbers else [])
+            [f"the area {area:g} is not in the message"] if area is not None and area not in written else [])
 
     content = [_tag("message", body, READ_MAX), _tag("attachments", f"{len(message['blob_ids'])} image file(s)"),
                _tag("pending_request", [{"kind": p["kind"]} for p in pending])]
@@ -320,8 +322,8 @@ def read_reply(ctx, message: dict, pending: list[dict]) -> FarmerReplyParse:
         out = _ask(ctx, "liaison", "liaison_inbound", content, FarmerReplyParse, check)
     except BudgetExhausted as exc:
         return _by_rules(ctx, "liaison", str(exc), rules.read_reply(ctx, message, pending))
-    # `steps.reply` looks for the area as text. "3 acres" holds "3" and not "3.0", and one number it cannot find makes
-    # it drop the grower's coordinates too.
-    if out.declared_area_value and out.declared_area_value.is_integer():
-        out.declared_area_value = int(out.declared_area_value)
+    # Handed on as the grower wrote it, not as a float. `steps.reply` looks for the number's text in the message, where
+    # "3", "2.50" and "9,6" are not "3.0", "2.5" and "9.6", and one it cannot find makes it drop the coordinates too.
+    if out.declared_area_value is not None:
+        out.declared_area_value = written[out.declared_area_value]
     return out

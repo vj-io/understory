@@ -1,4 +1,6 @@
 """The `read_document` tool: record or photo, where a photo was taken, and what happens when nothing can be read."""
+import struct
+
 import pytest
 from PIL import Image
 from test_agents import ctx, png, sent, use_up_budget  # noqa: F401
@@ -95,13 +97,16 @@ def test_a_point_plot_reaches_as_far_as_its_declared_area(read, api, area, metre
     assert out.payload["assessment"]["exif_inside_plot"] is inside
 
 
-def damaged() -> bytes:
+def latitude_as(kind: int, count: int, value: bytes) -> bytes:
+    """A photo whose latitude, three fractions in EXIF tag 2, is overwritten in the file by another kind of value."""
     good = photo_at(*CENTRE)
-    start = good.index(b"Exif\0\0") + 6
-    return good[:start + 8] + b"\xff" * 40 + good[start + 48:]
+    at = good.index(b"\0\x02\0\x05\0\0\0\x03")
+    return good[:at] + struct.pack(">HHI", 2, kind, count) + value + good[at + 12:]
 
 
-@pytest.mark.parametrize("data", [png(kind="JPEG"), photo_at(0, 0), damaged()], ids=["none", "zero", "damaged"])
+@pytest.mark.parametrize("data", [
+    png(), photo_at(0, 0), latitude_as(2, 4, b"12 N"), latitude_as(3, 1, b"\0\x0c\0\0"),
+    png(exif=b"Exif\0\0 damaged")], ids=["none", "zero", "text", "one number", "damaged"])
 def test_without_a_usable_position_the_question_stays_open(read, api, data):  # noqa: F811
     api.script = [message(PHOTO)]                            # the model says it was inside
     out = read(data, open_requests=[{"kind": "photos"}])
