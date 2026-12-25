@@ -5,7 +5,8 @@
 Workers are separate operating-system processes with the real queue and Supervisor. Measuring tools are slow
 stand-ins, so there is always a step to interrupt.
 
-- kill: SIGKILL both workers mid-run, start new ones. Nothing may be lost, repeated or left half-written.
+- kill: SIGKILL both workers while they hold jobs and most plots are unfinished, then start new ones. Every job they
+  held must be taken up again and finished. Nothing may be lost, repeated or left half-written.
 - outage: the canopy series is down for OUTAGE_S from the first time a worker asks. Jobs must wait and finish.
 
 The two parts run at the same time, each in its own database.
@@ -96,27 +97,53 @@ def look(coh: str) -> dict:
             "chains_verified": sum(store.verify_chain(store.plot_events(c, x["id"])) for x in plots)}
 
 
+def progress(coh: str) -> tuple[int, int, int]:
+    """Plots at a decision point, jobs in a worker's hands, jobs due now. Quick, so what it says is still true."""
+    with store.tx() as c:
+        return tuple(c.execute(text(
+            "SELECT (SELECT count(*) FROM plots WHERE cohort_id = :coh AND state = ANY(:settled)),"
+            " count(*) FILTER (WHERE j.status = 'running'),"
+            " count(*) FILTER (WHERE j.status = 'queued' AND j.run_after <= now())"
+            " FROM jobs j JOIN plots p ON p.id = j.plot_id WHERE p.cohort_id = :coh"),
+            {"coh": coh, "settled": list(SETTLED)}).one())
+
+
 def settle(coh: str, seconds: float) -> tuple[dict, float]:
+    """Waits until every plot is at a decision point and no job is held or due."""
     t0 = time.monotonic()
-    while (seen := look(coh))["settled"] + seen["failed"] < PLOTS and time.monotonic() - t0 < seconds:
-        time.sleep(0.5)
-    return seen, round(time.monotonic() - t0, 1)
+    while progress(coh) != (PLOTS, 0, 0) and time.monotonic() - t0 < seconds:
+        time.sleep(0.2)
+    return look(coh), round(time.monotonic() - t0, 1)
+
+
+def held(coh: str, ids: list[int] | None = None) -> list:
+    """The jobs in a worker's hands; or, given their ids, how many tries each has had if it is done, else 0."""
+    with store.tx() as c:
+        if ids is None:
+            return list(c.execute(text("SELECT j.id FROM jobs j JOIN plots p ON p.id = j.plot_id"
+                                       " WHERE p.cohort_id = :coh AND j.status = 'running'"), {"coh": coh}).scalars())
+        return list(c.execute(text("SELECT CASE WHEN status = 'done' THEN attempts ELSE 0 END FROM jobs"
+                                   " WHERE id = ANY(:ids)"), {"ids": ids}).scalars())
 
 
 def kill_test() -> dict:
     coh, procs = cohort(), start(2)
     try:
-        while (at := look(coh))["running"] < 4 or at["settled"] < 2:       # really mid-run, not before or after
-            time.sleep(0.1)
+        while True:                                  # some plots finished, most not, and both workers busy
+            settled, running, _ = progress(coh)
+            if settled >= 1 and running >= 4:
+                break
+            time.sleep(0.02)
     finally:
         stop(procs)
-    before = look(coh)
+    before, jobs = look(coh), held(coh)
     procs = start(2)
     try:
         after, took = settle(coh, 90)
     finally:
         stop(procs)
-    return {"jobs_held_when_killed": before["running"], "settled_when_killed": before["settled"],
+    return {"jobs_held_when_killed": len(jobs), "settled_when_killed": before["settled"],
+            "held_jobs_taken_up_and_finished": sum(n >= 2 for n in held(coh, jobs)),
             "seconds_to_finish_after_restart": took, **after}
 
 
@@ -145,11 +172,12 @@ def main() -> None:
                                  stdout=subprocess.PIPE) for p in ("kill", "outage")}
     result = stamp("E6-chaos") | {"ground_truth": "counts read from the database after the run"} | {
         name: json.loads(p.communicate()[0]) for name, p in parts.items()}
-    if not result["kill"]["jobs_held_when_killed"] or not result["outage"]["retries"]:
+    k = result["kill"]
+    if not k["jobs_held_when_killed"] or k["settled_when_killed"] > PLOTS / 2 or not result["outage"]["retries"]:
         raise SystemExit("nothing was interrupted: the run proves nothing")
-    result["passed"] = all(t["settled"] == t["plots"] == t["chains_verified"] and not t["dead_jobs"]
-                           and not t["duplicate_evidence"] and not t["duplicate_moves"]
-                           for t in (result["kill"], result["outage"]))
+    result["passed"] = k["held_jobs_taken_up_and_finished"] == k["jobs_held_when_killed"] and all(
+        t["settled"] == t["plots"] == t["chains_verified"] and not t["running"] and not t["dead_jobs"]
+        and not t["duplicate_evidence"] and not t["duplicate_moves"] for t in (k, result["outage"]))
     Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     if not result["passed"]:

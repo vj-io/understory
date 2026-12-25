@@ -114,8 +114,10 @@ def e6(r: dict) -> tuple[str, str]:
 
 def chaos(r: dict) -> tuple[str, str]:
     k, o = r["kill"], r["outage"]
-    line = (f"Workers killed while holding {k['jobs_held_when_killed']} jobs: {k['settled']} of {k['plots']} plots "
-            f"still finished, {k['duplicate_evidence']} duplicate evidence rows. Imagery down for {o['outage_s']} s: "
+    line = (f"Workers killed with {k['settled_when_killed']} of {k['plots']} plots finished: "
+            f"{k['held_jobs_taken_up_and_finished']} of the {k['jobs_held_when_killed']} jobs they held were taken up "
+            f"again and done, {k['settled']} of {k['plots']} plots finished, {k['duplicate_evidence']} duplicate "
+            f"evidence rows. Imagery down for {o['outage_s']} s: "
             f"{o['settled']} of {o['plots']} finished after {o['retries']} retries")
     rows = ["| | Workers killed | Imagery outage |", "|---|---|---|"]
     rows += [f"| {label} | {k[f]} | {o[f]} |" for label, f in (
