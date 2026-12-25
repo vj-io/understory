@@ -13,7 +13,8 @@ CSS = """
 html{background:var(--paper);color:var(--ink)}
 body{margin:0 auto;max-width:190mm;padding:8mm 5mm;font:10.5pt/1.5 -apple-system,BlinkMacSystemFont,
 "Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Tamil",sans-serif;
-overflow-wrap:anywhere}
+overflow-wrap:break-word}
+code,.mono{overflow-wrap:anywhere}
 h1{font-size:19pt;margin:0 0 1mm}h2{font-size:12pt;margin:8mm 0 3mm;padding-bottom:1mm;
 border-bottom:1.5px solid var(--ink);break-after:avoid}h3{font-size:10.5pt;margin:4mm 0 1mm;break-after:avoid}
 p{margin:0 0 2mm}.quiet{color:var(--quiet);font-size:9pt}.flag{color:var(--flag);font-weight:600}
@@ -182,7 +183,8 @@ def _document(doc: dict) -> str:
                                                                   "on_or_before_cutoff"),
                        ("Issue date", "issue_date")):
         if (v := doc.get(key)) is not None:
-            rows.append([label, ("yes" if v else "no") if isinstance(v, bool) else e(v)])
+            shown = ("yes" if v else "no") if isinstance(v, bool) else _num(v) if isinstance(v, float) else e(v)
+            rows.append([label, shown])
     if doc.get("contradictions"):
         rows.append(["Contradictions", ", ".join(words(x) for x in doc["contradictions"])])
     if doc.get("assessment"):
@@ -228,7 +230,8 @@ def render_html(d: dict) -> str:
         _table(["Forest or tree-cover layer", "Share of plot covered"], [
             [f"<code>{e(k)}</code>", f"{v * 100:.0f}%" if isinstance(v, (int, float)) else "—"]
             for k, v in (scr.get("forest_frac") or {}).items()]) if scr.get("forest_frac") else "",
-        f"<p>Tree-cover loss dated after the cutoff: {_num(scr.get('loss_after_cutoff_ha'))} ha.</p>",
+        f"<p>Tree-cover loss dated after the cutoff: {_num(scr['loss_after_cutoff_ha'])} ha.</p>"
+        if isinstance(scr.get("loss_after_cutoff_ha"), (int, float)) else "",
         "<h2>Canopy evidence</h2>", _canopy(d),
         "<h2>Documentary evidence</h2>",
         "".join(_document(x) for x in d["documents"]) or "<p>No document is on file for this plot.</p>",

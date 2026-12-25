@@ -76,6 +76,14 @@ def test_sections_images_chart_and_method(db):
     assert d["chain_intact"] and "Every hash in the event log re-computes" in page
 
 
+def test_document_figures_are_rounded_and_the_image_is_the_stored_one(db):
+    d = build(assessed(db))
+    d["documents"] = [{"n": 1, "kind": "land_record_crop_entry", "counted": True, "extent_ha": 3.8849821655039998,
+                       "image": "data:image/png;base64,AAAA"}]
+    page = render_html(d)
+    assert "<td>3.88</td>" in page and "3.8849" not in page and 'src="data:image/png;base64,AAAA"' in page
+
+
 def test_nothing_is_loaded_from_outside_and_no_claim_is_made(db):
     page = render_html(build(assessed(db)))
     assert "<script" not in page and "<link" not in page and "@import" not in page
