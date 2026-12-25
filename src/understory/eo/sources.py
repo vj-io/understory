@@ -18,6 +18,9 @@ Design notes that matter for correctness:
     so a season's median is taken over distinct dates and not over copies of one.
   * Cloud, shadow and cirrus are masked with the scene classification layer
     (SCL); masked pixels become NaN and count against `min_valid_frac`.
+  * A scene that cannot be read is replaced by the next clearest one of its
+    season and named in `scenes_failed`. When nothing can be read, or the
+    search stays down, `ToolUnavailable` tells the Supervisor to come back.
 """
 from __future__ import annotations
 
@@ -25,20 +28,29 @@ import logging
 import os
 import warnings
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from datetime import date
+from itertools import islice
 
 import numpy as np
 import rasterio
+import shapely
 from pyproj import Transformer
 from pystac_client import Client
+from pystac_client.exceptions import APIError
 from rasterio.enums import Resampling
 from rasterio.errors import RasterioError
 from rasterio.features import geometry_mask
+from rasterio.transform import Affine
+from rasterio.vrt import WarpedVRT
 from rasterio.windows import Window, from_bounds
+from rasterio.windows import transform as window_transform
 from shapely.geometry import mapping, shape
-from shapely.ops import transform as shp_transform
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter
+
+from ..workflow.context import ToolUnavailable
 
 log = logging.getLogger(__name__)
 
@@ -62,6 +74,17 @@ class SeasonStack:
     tile: str
     crs: str
     transform: tuple
+    scenes_failed: list[str]  # could not be read, twice; the next clearest scene stood in
+
+
+def project(geom, src_crs, dst_crs):
+    to = Transformer.from_crs(src_crs, dst_crs, always_xy=True)
+    return shapely.transform(geom, lambda p: np.column_stack(to.transform(p[:, 0], p[:, 1])))
+
+
+def latest_season(region: dict, today: date) -> int:
+    """The last dry season that is over. One still running has fewer scenes to choose from and would look cloudier."""
+    return today.year if today.month > region["dry_season"]["end_month"] else today.year - 1
 
 
 def _offset(item) -> float:
@@ -70,11 +93,19 @@ def _offset(item) -> float:
 
 
 @retry(stop=stop_after_attempt(4), wait=wait_exponential_jitter(initial=1, max=20), reraise=True)
-def _search(stac_url: str, collection: str, geom: dict, start: str, end: str, max_cloud: float):
-    client = Client.open(stac_url)
-    search = client.search(collections=[collection], intersects=geom, datetime=f"{start}/{end}",
-                           query={"eo:cloud_cover": {"lt": max_cloud}}, max_items=60)
+def _ask_catalogue(region: dict, geom: dict, start: str, end: str, max_cloud: float) -> list:
+    s2 = region["sentinel2"]
+    client = Client.open(s2["stac_url"], timeout=30)
+    search = client.search(collections=[s2["collection"]], intersects=geom, datetime=f"{start}/{end}",
+                           query={"eo:cloud_cover": {"lt": max_cloud}}, max_items=400, limit=100)
     return list(search.items())
+
+
+def _search(region: dict, geom: dict, start: str, end: str, max_cloud: float) -> list:
+    try:
+        return _one_per_acquisition(_ask_catalogue(region, geom, start, end, max_cloud))
+    except (APIError, ValueError) as exc:     # ValueError: an error page where JSON was expected
+        raise ToolUnavailable(f"the Sentinel-2 catalogue did not answer: {exc}"[:300]) from exc
 
 
 def _baseline(item) -> float:
@@ -82,11 +113,15 @@ def _baseline(item) -> float:
 
 
 def _one_per_acquisition(items: list) -> list:
-    """Drop reprocessed copies of a scene, keeping the newest processing baseline of each."""
-    best: dict[tuple, object] = {}
+    """Drop reprocessed copies of a scene, keeping the newest processing baseline of each. Copies share satellite,
+    tile and day (`S2A_43PEP_20190328`) but can differ in their time of day by up to ten minutes."""
+    def rank(i) -> tuple:
+        return _baseline(i), -(i.properties.get("s2:nodata_pixel_percentage") or 0)
+
+    best: dict[str, object] = {}
     for i in items:
-        key = (_tile_of(i), i.properties["datetime"][:16])
-        if key not in best or _baseline(i) > _baseline(best[key]):
+        key = i.id.rsplit("_", 2)[0]
+        if key not in best or rank(i) > rank(best[key]):
             best[key] = i
     return list(best.values())
 
@@ -96,7 +131,7 @@ def _tile_of(item) -> str:
     return p.get("s2:mgrs_tile") or f"{p.get('mgrs:utm_zone')}{p.get('mgrs:latitude_band')}{p.get('mgrs:grid_square')}"
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential_jitter(initial=1, max=10), reraise=True)
+@retry(stop=stop_after_attempt(2), wait=wait_exponential_jitter(initial=1, max=3), reraise=True)
 def _read(href: str, window: Window, out_shape: tuple[int, int] | None = None) -> np.ndarray:
     with rasterio.Env(**GDAL_ENV), rasterio.open(href) as src:
         kwargs = {"window": window, "boundless": True, "fill_value": 0}
@@ -105,12 +140,43 @@ def _read(href: str, window: Window, out_shape: tuple[int, int] | None = None) -
         return src.read(1, **kwargs).astype("float32")
 
 
-def _scene_ndvi(item, window: Window, scl_window: Window, shape_hw: tuple[int, int]) -> np.ndarray | None:
-    off = _offset(item)
+@dataclass(frozen=True)
+class Grid:
+    """The 10 m cells of one Sentinel-2 tile around a plot."""
+    crs: str
+    res: float
+    window: Window
+    transform: Affine
+    inside: np.ndarray        # [H, W] bool, cells of the plot
+
+    @property
+    def shape(self) -> tuple[int, int]:
+        return self.inside.shape
+
+
+def plot_grid(geom, item, pad_m: float = PAD_M) -> Grid:
+    """Read from the catalogue entry, so an unreadable scene cannot stop the others."""
+    crs, full = item.properties["proj:code"], Affine(*item.assets["red"].extra_fields["proj:transform"][:6])
+    geom_utm = project(geom, "EPSG:4326", crs)
+    window = from_bounds(*geom_utm.buffer(pad_m).bounds, full).round_offsets().round_lengths()
+    transform = window_transform(window, full)
+
+    def cells(all_touched: bool) -> np.ndarray:
+        return geometry_mask([mapping(geom_utm)], out_shape=(int(window.height), int(window.width)),
+                             transform=transform, invert=True, all_touched=all_touched)
+    inside = cells(False)
+    if not inside.any():      # plots smaller than a pixel: take touched pixels
+        inside = cells(True)
+    return Grid(crs, full.a, window, transform, inside)
+
+
+def scene_ndvi(item, grid: Grid) -> np.ndarray | None:
+    """NDVI on the grid, NaN where masked. None when the scene cannot be read."""
+    off, w = _offset(item), grid.window
     try:
-        red = _read(item.assets["red"].href, window) + off
-        nir = _read(item.assets["nir"].href, window) + off
-        scl = _read(item.assets["scl"].href, scl_window, out_shape=shape_hw)
+        red = _read(item.assets["red"].href, w) + off
+        nir = _read(item.assets["nir"].href, w) + off
+        scl = scene_classes(item, grid)
     except (RasterioError, OSError) as exc:  # one bad scene must not sink the season
         log.warning("scene %s skipped: %s", item.id, exc)
         return None
@@ -120,30 +186,47 @@ def _scene_ndvi(item, window: Window, scl_window: Window, shape_hw: tuple[int, i
     return ndvi
 
 
+def scene_classes(item, grid: Grid) -> np.ndarray:
+    """The 20 m scene classification, repeated onto the 10 m grid."""
+    w = grid.window
+    return _read(item.assets["scl"].href, Window(w.col_off / 2, w.row_off / 2, w.width / 2, w.height / 2),
+                 out_shape=grid.shape)
+
+
+@retry(stop=stop_after_attempt(2), wait=wait_exponential_jitter(initial=1, max=3), reraise=True)
+def read_visual(item, transform: Affine, size: tuple[int, int]) -> np.ndarray:
+    """True colour on an EPSG:4326 grid, [H, W, 3]. Smooth when enlarging: blocks of 10 m would read as detail."""
+    with rasterio.Env(**GDAL_ENV), rasterio.open(item.assets["visual"].href) as src, \
+            WarpedVRT(src, crs="EPSG:4326", transform=transform, width=size[0], height=size[1],
+                      resampling=Resampling.cubic) as vrt:
+        return vrt.read().transpose(1, 2, 0)
+
+
 def season_items(geom, seasons: list[int], region: dict, widen_months: int = 0) -> dict[int, list]:
     """Clear scenes per season, one per acquisition, clearest first, all from the plot's main tile."""
-    s2, dry = region["sentinel2"], region["dry_season"]
+    dry = region["dry_season"]
     # The window only widens at its end: earlier would cross into the previous calendar year.
     end_month = min(12, dry["end_month"] + widen_months)
-    found = _POOL.map(lambda y: _search(s2["stac_url"], s2["collection"], mapping(geom.centroid),
-                                        f"{y}-{dry['start_month']:02d}-01", f"{y}-{end_month:02d}-28",
-                                        s2["max_cloud_cover"]), seasons)
-    by_season = {y: _one_per_acquisition(items) for y, items in zip(seasons, found, strict=True)}
+    found = _POOL.map(lambda y: _search(region, mapping(geom.centroid), f"{y}-{dry['start_month']:02d}-01",
+                                        f"{y}-{end_month:02d}-28", region["sentinel2"]["max_cloud_cover"]), seasons)
+    by_season = dict(zip(seasons, found, strict=True))
     tiles = Counter(_tile_of(i) for items in by_season.values() for i in items)
     if not tiles:
-        raise RuntimeError("no Sentinel-2 scenes found for this plot")
+        raise ToolUnavailable("no Sentinel-2 scene was found over this plot")
     tile = tiles.most_common(1)[0][0]
     return {y: sorted((i for i in items if _tile_of(i) == tile), key=lambda i: i.properties.get("eo:cloud_cover", 100))
             for y, items in by_season.items()}
 
 
-def plot_grid(geom, item, pad_m: float = PAD_M):
-    """(crs, resolution, plot in that crs, window, window transform) on the 10 m grid of `item`."""
-    with rasterio.Env(**GDAL_ENV), rasterio.open(item.assets["red"].href) as src:
-        to_utm = Transformer.from_crs("EPSG:4326", src.crs, always_xy=True).transform
-        geom_utm = shp_transform(to_utm, geom)
-        window = from_bounds(*geom_utm.buffer(pad_m).bounds, src.transform).round_offsets().round_lengths()
-        return src.crs, src.res[0], geom_utm, window, src.window_transform(window)
+def scenes_between(geom, start: str, end: str, region: dict, tile: str, max_cloud: float) -> list:
+    """Every scene of one tile in a period, in order of date."""
+    found = _POOL.submit(_search, region, mapping(geom.centroid), start, end, max_cloud).result()
+    return sorted((i for i in found if _tile_of(i) == tile), key=lambda i: i.properties["datetime"])
+
+
+def parallel(fn: Callable, items: list) -> list:
+    """Run `fn` over the items inside the shared request limit. `fn` must not call this itself."""
+    return list(_POOL.map(fn, items))
 
 
 def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_months: int = 0) -> SeasonStack:
@@ -151,30 +234,24 @@ def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_mo
     geom = shape(plot_geometry)
     items = season_items(geom, seasons, region, widen_months)
     ref = next(i for found in items.values() for i in found)
-    crs, res, geom_utm, window, win_transform = plot_grid(geom, ref)
-    h, w = int(window.height), int(window.width)
-    inside = geometry_mask([mapping(geom_utm)], out_shape=(h, w), transform=win_transform, invert=True,
-                           all_touched=False)
-    if not inside.any():  # plots smaller than a pixel: take touched pixels
-        inside = geometry_mask([mapping(geom_utm)], out_shape=(h, w), transform=win_transform, invert=True,
-                               all_touched=True)
-    scl_window = Window(window.col_off / 2, window.row_off / 2, window.width / 2, window.height / 2)
+    grid = plot_grid(geom, ref)
 
-    chosen = [(y, i) for y in seasons for i in items[y][: region["sentinel2"]["scenes_per_season"]]]
-    results = _POOL.map(lambda c: _scene_ndvi(c[1], window, scl_window, (h, w)), chosen)
-    ndvis: dict[int, list[np.ndarray]] = {y: [] for y in seasons}
+    per_season = region["sentinel2"]["scenes_per_season"]
+    waiting = {y: iter(items[y]) for y in seasons}
+    read: dict[int, list[np.ndarray]] = {y: [] for y in seasons}
     used: dict[int, list[str]] = {y: [] for y in seasons}
-    for (y, item), ndvi in zip(chosen, results, strict=True):
-        if ndvi is not None:
-            ndvis[y].append(ndvi)
-            used[y].append(item.id)
-    layers = []
-    for y in seasons:
-        if ndvis[y]:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", RuntimeWarning)
-                layers.append(np.nanmedian(np.stack(ndvis[y]), axis=0))
-        else:
-            layers.append(np.full((h, w), np.nan, dtype="float32"))
-    return SeasonStack(np.stack(layers), list(seasons), inside, (res * res) / 10_000.0, used, _tile_of(ref),
-                       crs.to_string(), tuple(win_transform)[:6])
+    failed: list[str] = []
+    while batch := [(y, i) for y in seasons for i in islice(waiting[y], per_season - len(read[y]))]:
+        for (y, item), ndvi in zip(batch, parallel(lambda b: scene_ndvi(b[1], grid), batch), strict=True):
+            if ndvi is None:
+                failed.append(item.id)
+            else:
+                read[y].append(ndvi)
+                used[y].append(item.id)
+        if not any(read.values()):
+            raise ToolUnavailable(f"none of {len(batch)} Sentinel-2 scenes could be read")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)       # pixels masked in every scene stay NaN
+        layers = [np.nanmedian(np.stack(read[y]), axis=0) if read[y] else np.full(grid.shape, np.nan) for y in seasons]
+    return SeasonStack(np.stack(layers), list(seasons), grid.inside, grid.res ** 2 / 10_000.0, used, _tile_of(ref),
+                       grid.crs, tuple(grid.transform)[:6], failed)
