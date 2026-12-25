@@ -30,6 +30,7 @@ from ..config import settings
 from ..db import store
 from ..workflow.supervisor import Deferred
 
+log = logging.getLogger("understory.llm")
 logging.getLogger("anthropic").setLevel(logging.INFO)      # at DEBUG the SDK logs whole request bodies
 
 API_URL = "https://api.anthropic.com"
@@ -165,30 +166,33 @@ def _record(plot_id: str | None, agent: str, model: str, reply: Message | None, 
             outcome: str) -> None:
     u = reply.usage if reply else None
     # Cached tokens count in full: the budget limits how much a plot may be read and written, not what it costs.
-    tokens_in = u.input_tokens + (u.cache_creation_input_tokens or 0) + (u.cache_read_input_tokens or 0) if u else 0
+    cached = u.cache_read_input_tokens or 0 if u else 0
+    tokens_in = u.input_tokens + (u.cache_creation_input_tokens or 0) + cached if u else 0
+    tokens_out = u.output_tokens if u else 0
+    log.info("%s %s: %s, %d tokens in (%d from cache), %d out, %d ms", agent, model, outcome, tokens_in, cached,
+             tokens_out, ms)
     with store.tx() as c:
-        store.log_llm_call(c, plot_id, agent, model, tokens_in, u.output_tokens if u else 0, ms, attempt, outcome)
+        store.log_llm_call(c, plot_id, agent, model, tokens_in, tokens_out, ms, attempt, outcome)
 
 
-def submit(*, plot_id: str | None, agent: str, model: str, system: str, content: str | list[dict], schema: type[T],
+def submit(*, plot_id: str | None, agent: str, model: str, system: str, content: list[dict], schema: type[T],
            check: Callable[[T], list[str]] | None = None) -> T:
     """Ask once, and once more with the reasons if the answer is rejected. Every call writes one `llm_calls` row:
     `schema_repair` for a rejected first answer, `schema_fail` for a rejected second one."""
-    blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
     obj, problems = None, []
     for attempt in (0, 1):
         if plot_id is not None and budget_left(plot_id) <= 0:
             raise BudgetExhausted("token budget exhausted")
         if attempt:                                 # the question again, not the rejected reply: a cut-off or refused
             note = "\n- ".join(["Your previous answer to this was rejected:", *problems])     # turn cannot be replayed
-            blocks = [*blocks, {"type": "text", "text": note + "\nCall `submit` again with these points corrected."}]
+            content = [*content, {"type": "text", "text": note + "\nCall `submit` again with these points corrected."}]
         with _slots():
             if breaker_state() == "open":
                 raise Deferred("the model API is not answering, calls are paused",
                                max(1.0, _open_until - time.monotonic()))
             reply, outcome, t0 = None, "error", time.monotonic()
             try:
-                reply = _send(model, system, blocks, schema)
+                reply = _send(model, system, content, schema)
                 _count(answered=True)
                 obj, problems = _read(reply, schema, check)
                 outcome = "ok" if not problems else "schema_fail" if attempt else "schema_repair"

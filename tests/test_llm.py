@@ -8,12 +8,13 @@ from types import SimpleNamespace
 
 import httpx2
 import pytest
-from pydantic import BaseModel, ConfigDict
+from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 from sqlalchemy import text
 
 from understory.config import settings
 from understory.domain import models
-from understory.llm import client
+from understory.llm import client, smoke
 from understory.workflow.supervisor import Deferred
 
 
@@ -36,21 +37,39 @@ def error(status: int, kind: str, text: str = "no", **headers) -> httpx2.Respons
                            json={"type": "error", "error": {"type": kind, "message": text}, "request_id": "req_bad"})
 
 
+REQUEST = TypeAdapter(MessageCreateParamsNonStreaming)      # the SDK's own description of a valid request
+
+
+def well_formed(body: dict) -> bool:
+    def read(x):                                            # pydantic checks an Iterable only while it is read
+        return [read(v) for v in (x.values() if isinstance(x, dict) else x)] \
+            if hasattr(x, "__iter__") and not isinstance(x, str) else x
+    try:
+        read(REQUEST.validate_python(body))
+    except ValidationError:
+        return False
+    return set(body) <= set(MessageCreateParamsNonStreaming.__annotations__)
+
+
 class Api:
-    """`script` holds what to answer, in order: a response, an exception to raise, or a function of the request body."""
+    """`script` holds what to answer, in order: a response, an exception to raise, or a function of the request body.
+    `otherwise` answers when the script is empty."""
 
     def __init__(self):
         self.script, self.bodies, self.requests = [], [], []
+        self.otherwise = None
 
     def handle(self, request: httpx2.Request) -> httpx2.Response:
         body = json.loads(request.read())
         self.requests.append(request)
         self.bodies.append(body)
+        if not well_formed(body):
+            return error(400, "invalid_request_error", "malformed request")
         if body["model"].startswith("claude-sonnet-5") and body["tool_choice"]["type"] in ("any", "tool"):
             return error(400, "invalid_request_error", "tool_choice forces tool use")
         if {"temperature", "top_p", "top_k"} & set(body):
             return error(400, "invalid_request_error", "sampling parameters are not supported")
-        answer = self.script.pop(0)
+        answer = self.script.pop(0) if self.script or not self.otherwise else self.otherwise
         if callable(answer):
             answer = answer(body)
         if isinstance(answer, Exception):
@@ -85,7 +104,18 @@ GOOD = {"crop": "coffee", "rows": 3}
 
 def ask(**kw):
     return client.submit(**{"plot_id": None, "agent": "scout", "model": "claude-sonnet-5-6", "system": "Be brief.",
-                            "content": "PRIVATE-ROW", "schema": Answer} | kw)
+                            "content": [{"type": "text", "text": "PRIVATE-ROW"}], "schema": Answer} | kw)
+
+
+def test_the_fake_refuses_what_the_api_refuses(api):
+    """Positive control: every other test here relies on it."""
+    good = {"model": "claude-sonnet-5-6", "max_tokens": 9, "tool_choice": {"type": "auto"},
+            "messages": [{"role": "user", "content": "x"}]}
+    for bad in ({"tool_choice": {"type": "tool", "name": "submit"}}, {"temperature": 0}, {"bogus": 1},
+                {"messages": [{"role": "user", "content": ["x"]}]}, {"output_config": {"effort": "lots"}}):
+        assert api.handle(httpx2.Request("POST", "http://x", json=good | bad)).status_code == 400
+    api.script = [message(GOOD)]
+    assert api.handle(httpx2.Request("POST", "http://x", json=good)).status_code == 200
 
 
 def rows(db):
@@ -96,9 +126,11 @@ def rows(db):
 
 # ---------------------------------------------------------------- the request and a good reply ----
 
-def test_answer_is_validated_and_the_call_recorded(db, api):
+def test_answer_is_validated_and_the_call_recorded(db, api, caplog):
+    caplog.set_level(logging.INFO)
     api.script = [message(GOOD, cached=600)]
     assert ask() == Answer(crop="coffee", rows=3)
+    assert "scout claude-sonnet-5-6: ok, 2695 tokens in (600 from cache), 503 out" in caplog.text
     assert rows(db) == [("ok", 0, 2695, 503)]               # cached tokens count towards the plot's budget
 
 
@@ -305,3 +337,27 @@ def test_nothing_private_is_logged(api, caplog):
     logging.getLogger("probe").error("step failed", exc_info=e.value)     # what the Supervisor does with it
     assert "the log is being captured" in caplog.text and "answered 400" in caplog.text
     assert "PRIVATE" not in caplog.text and "test-key-not-real" not in caplog.text
+
+
+# ---------------------------------------------------------------- the smoke test itself ----
+
+LAND = {"document_type": "rtc_pahani", "script": "en", "holder_names": ["K. Example"], "village": "Exampleur",
+        "survey_number": "41/2", "extent_text": "2-15-00", "extent_system": "acre_gunta", "crop_entries": [],
+        "issue_date": "2020-02-11", "registration_number": None, "illegible": [], "is_marked_synthetic": True}
+
+
+def test_smoke_calls_each_model_once_and_reads_an_image(api, capsys):
+    api.script = [message({"total": 42}), message({"total": 42}), message(LAND)]
+    assert smoke.main() == 0
+    assert [b["model"] for b in api.bodies] == ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-sonnet-5-6"]
+    assert api.bodies[2]["messages"][0]["content"][0]["type"] == "image"
+    assert capsys.readouterr().out.count("PASS") == 3
+
+
+def test_smoke_reports_a_wrong_answer_and_a_refused_key(api, capsys):
+    api.script = [message({"total": 41}), error(401, "authentication_error", "invalid x-api-key"),
+                  message(LAND | {"survey_number": None})]
+    assert smoke.main() == 1
+    out = capsys.readouterr().out
+    assert out.count("WRONG ANSWER") == 2 and "FAIL claude-sonnet-5-6 Sum: model API answered 401" in out
+    assert "invalid x-api-key" in out
