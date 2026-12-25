@@ -15,6 +15,7 @@ from sqlalchemy import text
 from understory.config import settings
 from understory.domain import models
 from understory.llm import client, smoke
+from understory.workflow.context import ToolUnavailable
 from understory.workflow.supervisor import Deferred
 
 
@@ -240,6 +241,7 @@ def test_no_answer_is_one_call_and_one_error_row(db, api, answer):
     with pytest.raises(client.ModelUnavailable) as e:
         ask()
     assert len(api.bodies) == 1 and rows(db) == [("error", 0, 0, 0)] and e.value.retry_after is None
+    assert isinstance(e.value, ToolUnavailable)             # an outage, which the Supervisor waits out for longer
 
 
 def test_a_refused_request_is_our_bug_and_leaves_the_breaker_alone(db, api):

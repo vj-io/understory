@@ -28,6 +28,7 @@ from pydantic import BaseModel, ValidationError
 from ..agents.desk import budget_left
 from ..config import settings
 from ..db import store
+from ..workflow.context import ToolUnavailable
 from ..workflow.supervisor import Deferred
 
 log = logging.getLogger("understory.llm")
@@ -58,8 +59,8 @@ class ApiError(RuntimeError):
         self.status, self.retry_after, self.detail = status, retry_after, detail
 
 
-class ModelUnavailable(ApiError):
-    """No answer this time."""
+class ModelUnavailable(ApiError, ToolUnavailable):
+    """No answer this time. To the Supervisor it is one more outside service that is down, not a failing step."""
 
 
 class ModelRequestError(ApiError):
