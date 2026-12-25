@@ -24,7 +24,8 @@ Check, and report each problem as a finding with the evidence ids involved:
 - NARRATIVE_OVERSTATES: the draft claims more than the evidence shows.
 
 `detail` says in a sentence or two what is wrong. Figures in it are [[f:fact_id]]
-tokens, never digits. `evidence_ids` holds only ids listed in <evidence>.
+tokens, never digits; name flags, tools and evidence in words, because their codes
+and ids contain digits. `evidence_ids` holds only ids listed in <evidence>.
 `stands` must be false when you report any finding other than OTHER, and when an
 OTHER finding would make a careful reviewer refuse the rebuttal. An empty findings
 list with `stands` true is a valid, common answer: do not invent problems.

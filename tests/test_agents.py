@@ -241,6 +241,13 @@ def test_narrator_sees_facts_and_evidence_without_display_data(ctx, api):  # noq
     assert "43PEP" not in text and text.count("</precedents>") == 1
 
 
+def test_long_context_is_cut_and_says_so(ctx, api):  # noqa: F811
+    api.script = [message(NARRATIVE)]
+    model.narrate(ctx, DECISION, FACTS, EVIDENCE, [], [{"justification": "x" * 9000}])
+    block = sent(api.bodies[0]).split("<precedents>")[1]
+    assert block.endswith("x [cut]\n</precedents>") and len(block) < 4100
+
+
 # ---------------------------------------------------------------- challenger ----
 
 def finding(code="OTHER", detail="The record may be older.", ids=("ev_2",)):
@@ -409,18 +416,19 @@ def test_a_finding_of_the_challenger_stops_the_rebuttal(db, api):  # noqa: F811
     assert (p["state"], p["verdict"], p["decision"]["rule"]) == ("IN_REVIEW", "INCONCLUSIVE", "R-CONTRA")
 
 
-def test_a_whole_number_area_in_a_reply_is_used_with_its_corners(db, api):  # noqa: F811
+@pytest.mark.parametrize("written, value, ha", [("9", 9, 3.642), ("9.50", 9.5, 3.845), ("9,6", 9.6, 3.885)])
+def test_an_area_in_a_reply_is_used_with_its_corners(db, api, written, value, ha):  # noqa: F811
     corners = [f"{a + 0.01:.6f}, {b:.6f}" for a, b in SQUARE]
     api.otherwise = by_agent(answers(**{"Liaison agent, inbound": [
-        {"intent": "sent_coordinates", "coordinate_texts": corners, "declared_area_value": 9,
+        {"intent": "sent_coordinates", "coordinate_texts": corners, "declared_area_value": value,
          "declared_area_unit": "acres"}]}))
     bench = model_bench()
     _, [pid] = submit(db)
     drain(db, bench)
-    inbox.grower_reply(pid, "\n".join(corners) + "\n9 acres", [])
+    inbox.grower_reply(pid, "\n".join(corners) + f"\n{written} acres", [])
     drain(db, bench)
     p, _ = get(db, pid)
-    assert p["declared_area_ha"] == pytest.approx(3.642, abs=0.001)
+    assert p["declared_area_ha"] == pytest.approx(ha, abs=0.001)
     assert p["geometry"]["coordinates"][0][0] == [75.731, 12.431]
 
 

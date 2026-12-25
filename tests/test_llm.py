@@ -333,12 +333,15 @@ def test_concurrent_calls_are_capped(api, monkeypatch):
 def test_nothing_private_is_logged(api, caplog):
     caplog.set_level(logging.DEBUG)
     logging.getLogger("probe").debug("the log is being captured")
-    api.script = [message(GOOD | {"crop": "PRIVATE-REPLY"}), error(400, "invalid_request_error", "PRIVATE-ERROR")]
+    api.script = [message(GOOD | {"crop": "PRIVATE-REPLY"}), error(400, "invalid_request_error", "PRIVATE-ERROR"),
+                  httpx2.ConnectError("PRIVATE-PROXY refused")]
     ask()
-    with pytest.raises(client.ModelRequestError) as e:
-        ask()
-    logging.getLogger("probe").error("step failed", exc_info=e.value)     # what the Supervisor does with it
-    assert "the log is being captured" in caplog.text and "answered 400" in caplog.text
+    for _ in range(2):
+        with pytest.raises(client.ApiError) as e:
+            ask()
+        logging.getLogger("probe").error("step failed", exc_info=e.value)     # what the Supervisor does with it
+    assert "the log is being captured" in caplog.text
+    assert "answered 400" in caplog.text and "did not answer (APIConnectionError)" in caplog.text
     assert "PRIVATE" not in caplog.text and "test-key-not-real" not in caplog.text
 
 

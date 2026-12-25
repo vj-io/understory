@@ -28,6 +28,8 @@ Rules:
 - No digits in any text field or limitation. Every figure, year and date is a
   [[f:fact_id]] token, which already includes its unit; one without a fact is
   described in words ("the cutoff", "the latest season"). A token inside a
-  sentence is the only place a figure can appear.
+  sentence is the only place a figure can appear. Codes that contain digits (flags,
+  tools, evidence kinds) are digits too: write "the forest map flag" or "the
+  satellite series".
 - The words "compliant", "deforestation-free" and "verified" are rejected in any
   form, also in a denial. For a check that was not made, write "not confirmed".
