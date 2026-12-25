@@ -16,6 +16,8 @@ Rules:
   which the printed crop year ends ("2018-19" ends in the later year).
 - A field you cannot read with confidence is null and listed in `illegible`.
   A blurred digit makes the whole field illegible.
+- An image that is not a record, such as a photo of a field, is `document_type`
+  "other" with every other field null or empty.
 - `is_marked_synthetic` is true when the page carries the words
   "SYNTHETIC SAMPLE". Report what you see; do not reason about authenticity.
 - You do not judge whether the record supports the plot. The Challenger and the
