@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import unicodedata
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -35,10 +36,11 @@ def plain(text: str | None) -> str:
 
 
 def values(rec: LandRecordExtraction) -> dict[str, str]:
+    extent = re.sub(r"\s*\([^()\d]*\)$", "", plain(rec.extent_text))         # the unit is printed beside the figure
     crops = sorted({f"{plain(e.crop_normalised)} {e.year_end}" for e in rec.crop_entries})
     return {"holder": " / ".join(sorted(map(plain, rec.holder_names))), "village": plain(rec.village),
             "survey_number": plain(rec.survey_number).replace(" ", ""),
-            "extent": f"{plain(rec.extent_text)} {rec.extent_system}" if rec.extent_text else "",
+            "extent": f"{extent} {rec.extent_system}" if extent else "",
             "crop_years": ", ".join(crops), "issue_date": str(rec.issue_date or "")}
 
 
@@ -112,7 +114,8 @@ def main() -> None:
         read = model.read_record(ctx, path.with_name(f"{name}.png").read_bytes(), "image/png")
         return {"record": name, "language": truth.script, "level": name.rsplit("_", 1)[1],
                 "fields": compare(truth, read), "unusable": read is None, "should_count": counts(truth, truth),
-                "counted": counts(read, truth)}
+                "counted": counts(read, truth),
+                "read": read and read.model_dump(mode="json")}      # kept, so a change of scoring needs no new calls
 
     with scratch_database(), ThreadPoolExecutor(settings().llm_max_concurrency) as pool:
         rows = list(pool.map(one, files))

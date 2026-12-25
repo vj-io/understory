@@ -55,7 +55,7 @@ The rules disqualify fabricated benchmarks, metrics or demo results. The judging
 | Data | At least 100 synthetic records from `scripts/make_synthetic_docs.py`: Kannada, Malayalam, Tamil and English layouts; clean, skewed, low-light and partly blurred renderings. Every image carries a "SYNTHETIC SAMPLE — NOT A GOVERNMENT RECORD" watermark and no real emblem or seal |
 | Metrics | Field-level exact match per language for holder, village, survey number, extent text, crop, crop year; **wrong-value rate versus null rate** on degraded images (a null is acceptable, a confident wrong value is not); effect of an extraction error on the verdict |
 | Run | `python -m understory.eval.e3_records` |
-| Honest reading | Synthetic layouts are easier than real photographed records. Say so. The useful finding is the wrong-versus-null ratio |
+| Honest reading | Synthetic layouts are easier than real photographed records. Say so. The useful finding is the wrong-versus-null ratio. A first run counted the unit printed beside the extent, "5.64 (acre.cent)", as a misreading, although the Archivist is told to copy the cell. The scorer was corrected and every record was read again; the published result is the second run |
 
 ### E4 — Policy conformance, end to end
 

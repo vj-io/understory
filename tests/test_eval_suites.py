@@ -52,6 +52,14 @@ def test_e3_tells_a_wrong_value_from_an_empty_one(edits, field, outcome):
     assert set(result.values()) == {"right"} and len(result) == 5             # and nothing else moved
 
 
+def test_e3_the_unit_printed_beside_the_extent_is_not_a_misreading():
+    """The record shows "2-15 (ಎಕರೆ-ಗುಂಟೆ)" and the Archivist is told to copy the cell. The truth holds the figure."""
+    truth, _ = read({})
+    for text, outcome in ((f"{truth.extent_text} (ಎಕರೆ-ಗುಂಟೆ)", "right"), ("99-39 (ಎಕರೆ-ಗುಂಟೆ)", "wrong"),
+                          (f"{truth.extent_text} (3)", "wrong")):
+        assert e3.compare(truth, truth.model_copy(update={"extent_text": text}))["extent"] == outcome
+
+
 def test_e3_a_value_the_document_does_not_show_is_wrong():
     truth, got = read({"survey_number": "12/3"}, kind="receipt", language="en")
     assert e3.values(truth)["survey_number"] == "" and e3.compare(truth, got)["survey_number"] == "wrong"
