@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening the live desk · Understory</title>
+<link rel="icon" href="../icon.svg">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1012;color:#f2f5f6;font:18px/1.55 system-ui,sans-serif}
+main{max-width:34rem;padding:24px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 10px}
+p{margin:0 0 16px}
+#s{color:#ffbe55;font-variant-numeric:tabular-nums}
+a{color:#ffbe55}a:focus-visible{outline:3px solid #ffbe55;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>Waking the live desk</h1>
+<p>It runs on a free server that sleeps when nobody is using it. This page opens the desk as soon as it answers, usually within a minute.</p>
+<p id="s" role="timer">Asking for it now</p>
+<p id="late" role="status"></p>
+<p><a href="../">Open the recorded run instead</a>, which is always on.</p>
+<noscript><p><a href="https://understory-desk.onrender.com">Open the live desk</a></p></noscript>
+</main>
+<script>
+const DESK = 'https://understory-desk.onrender.com', start = Date.now();
+let to = new URL(DESK);
+try { const u = new URL(new URLSearchParams(location.search).get('to') || '/', DESK); if (u.origin === DESK) to = u; } catch { /* a bad address opens the front page */ }
+function ask() {   // the desk's icon loads only when the desk itself answers; the host's own error page is no picture
+  const i = new Image(); let done = false;
+  const again = () => { if (!done) { done = true; setTimeout(ask, 2000); } };
+  i.onload = () => { done = true; location.replace(to); };
+  i.onerror = again; setTimeout(again, 75000);
+  i.src = `${DESK}/icon.svg?${Date.now()}`;
+}
+ask();
+setInterval(() => {
+  const n = Math.round((Date.now() - start) / 1000); document.getElementById('s').textContent = `${n} seconds`;
+  if (n === 120) document.getElementById('late').textContent = 'This is taking longer than usual. The recorded run shows the same screens.';
+}, 1000);
+</script>
+</body>
+</html>
