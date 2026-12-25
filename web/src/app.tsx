@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { type ApiError, SNAPSHOT } from "./lib/api";
 import { useGet } from "./lib/hooks";
 import { go, Link, useRoute } from "./lib/route";
@@ -39,7 +39,7 @@ export function App() {
   useEffect(() => { document.title = `${view === "plots" ? plot.data?.card.producer_name ?? "Plot" : TITLES[view] ?? cohort?.name ?? "Cohort"}, Understory`; }, [view, plot.data, cohort]);
 
   const session: Session = { health, cohorts, cohort };
-  const nav = (to: string, name: string, on: boolean) =>
+  const nav = (to: string, name: ReactNode, on: boolean) =>
     <li key={to}><Link to={to} aria-current={on ? "page" : undefined} className={`block px-0.5 py-1.5 ${on ? "font-semibold shadow-[inset_0_-2.5px_0_var(--color-ink)]" : "hover:shadow-[inset_0_-1px_0_var(--color-ink)]"}`}>{name}</Link></li>;
   const home = cohort ? `/c/${cohort.id}` : "/";
 
@@ -48,21 +48,21 @@ export function App() {
       <Hatch />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-sheet focus:p-3" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to the content</a>
       <header className="border-b border-line bg-sheet">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-1 px-4 py-1.5 sm:px-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 md:gap-x-8 py-1.5 sm:px-6">
           <Link to={home} className="flex items-center gap-2 text-[1.35rem] font-semibold tracking-[-.01em]">
             <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23 8 7l12-4 9 9-4 15-13 2z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" /><circle cx="16.5" cy="16" r="3.8" fill="var(--color-cherry)" /></svg>
             Understory
           </Link>
-          <nav aria-label="Main" className="min-w-0"><ul className="flex flex-wrap gap-x-5">
+          <nav aria-label="Main" className="min-w-0 max-md:order-last"><ul className="flex flex-wrap gap-x-3 text-[.95rem] sm:gap-x-5 sm:text-base">
             {nav(home, "Cohort", view === "" || view === "c" || view === "plots")}
-            {nav("/review", "Review queue", view === "review")}
+            {nav("/review", <>Review<span className="max-sm:hidden"> queue</span></>, view === "review")}
             {nav("/metrics", "Metrics", view === "metrics")}
             {!SNAPSHOT && nav("/upload", "Upload", view === "upload")}
             {!SNAPSHOT && nav("/lab", "Try to break it", view === "lab")}
           </ul></nav>
           {list && (list.length > 0 || cohort) && (
-            <label className="flex min-w-0 items-center gap-2 lg:ml-auto"><span className="sr-only">Cohort on the desk</span>
-              <select className="field max-w-80 min-w-0 py-1!" value={cohort?.id ?? ""} onChange={(e) => go(`/c/${e.target.value}`)}>
+            <label className="ml-auto flex min-w-0 flex-1 items-center justify-end"><span className="sr-only">Cohort on the desk</span>
+              <select className="field max-w-80 min-w-0 py-1! md:w-auto!" value={cohort?.id ?? ""} onChange={(e) => go(`/c/${e.target.value}`)}>
                 {!cohort && <option value="">Choose a cohort</option>}
                 {[...(cohort && !listed ? [cohort] : []), ...list].map((c) => <option key={c.id} value={c.id}>{c.name}{c.recorded_at ? " (recorded)" : ""}</option>)}
               </select></label>

@@ -17,13 +17,13 @@ export function tell(e: PlotEvent): string | null {
   if (e.type === "EVIDENCE_ADDED") return TOOL[p.tool as string] ?? "evidence added";
   if (e.type === "MESSAGE") return p.direction === "in" ? "the grower replied" : "message sent to the grower";
   if (e.type === "REVIEW") return ({ approve: "a person approved it", reject: "a person signed: the flag stands", request_evidence: "a person asked for more evidence" } as Record<string, string>)[String(p.decision)] ?? "a person decided";
-  if (e.type === "ERROR") return `a step failed, ${String(p.outcome ?? "recorded")}`;
+  if (e.type === "ERROR") return p.outcome === "dead-lettered" ? "a step failed too often and was given up" : `a step failed, ${String(p.outcome ?? "recorded")}`;
   if (e.type !== "STATE_CHANGED") return null;
   if (e.to_state === "SCREENED_FLAGGED") return `flagged: ${((p.flags as string[] | undefined) ?? []).map((f) => FLAG[f] ?? f).join(", ").toLowerCase()}`;
   if (e.to_state === "IN_REVIEW") return `ready for a person: ${(VERDICT[p.verdict as Verdict] ?? "not assessed").toLowerCase()}`;
   if (e.to_state === "PACKAGED") return "packaged for export";
   if (e.to_state === "GEO_VALID" && (p.repairs as string[] | undefined)?.length) return `boundary repaired: ${(p.repairs as string[]).join(", ").replace(/_/g, " ")}`;
-  if (e.to_state === "RECEIVED") return "submission received";
+  if (e.to_state === "RECEIVED") return e.from_state ? "started again after an error" : "submission received";
   return null;
 }
 

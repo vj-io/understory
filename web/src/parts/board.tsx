@@ -48,7 +48,8 @@ const NAMED = 6;
 
 /** Drawn again only when a plot moves: the player ticks far more often than that. */
 export const PipelineBoard = memo(function PipelineBoard({ plots, board }: { plots: PlotFeature[]; board: Board }) {
-  const lanes = LANES.map((lane) => ({ lane, items: plots.filter((p) => laneOf((board[p.properties.id] ?? START).state) === lane) }));
+  const lanes = LANES.map((lane) => ({ lane, items: plots.filter((p) => laneOf((board[p.properties.id] ?? START).state) === lane) }))
+    .filter(({ lane, items }) => lane !== "Stopped" || items.length);         // an outage is not a stage every plot passes
   return (
     <Flip mark={board} className="flex flex-col overflow-x-clip">
       {lanes.map(({ lane, items }) => (

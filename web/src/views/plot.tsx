@@ -55,7 +55,7 @@ export function PlotView({ plot: loaded }: { plot: Loaded<PlotDetail> }) {
         <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
           <Glyph geometry={plot.geometry} status={s} flagged={c.verdict === "FLAG_UPHELD"} size={64} />
           <div className="min-w-0 flex-1 basis-64">
-            <h1 className="text-[1.75rem] break-words"><Person name={c.producer_name} /></h1>
+            <h1 className="text-[1.75rem] text-wrap break-words"><Person name={c.producer_name} /></h1>
             <p className="text-soft">{[c.village, plot.subdistrict, plot.district].filter(Boolean).join(", ") || "Village not given"}. {hectares(c.declared_area_ha)}{at && <span className="mono ml-2 whitespace-nowrap">{coordinate(at[1])}, {coordinate(at[0])}</span>}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-1"><StatusLabel plot={standing(c)} /><Flags codes={c.flags} />
               {!!screening && c.flags.includes("FOREST_2020_OVERLAP") && <span className="text-[.95rem] text-soft">according to {layerName(screening.forest_layer)}</span>}</div>
@@ -67,6 +67,7 @@ export function PlotView({ plot: loaded }: { plot: Loaded<PlotDetail> }) {
             className={`px-0.5 py-1.5 text-[1.05rem] outline-offset-[-3px] ${t === tab ? "font-semibold shadow-[inset_0_-3px_0_var(--color-ink)]" : "text-soft hover:text-ink"}`}>{name}</button>)}
         </div>
       </div>
+      {c.state === "FAILED" && <Stopped id={c.id} fixed={recorded} reload={loaded.reload} />}
       {guided && <Guide plot={plot} stands={guide?.stands ?? null} tab={tab} setTab={setTab} />}
       <div className={`px-4 py-6 sm:px-6 ${side ? "grid grid-cols-1 items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_21rem]" : ""}`}>
         <div role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`} className="min-w-0">
@@ -83,6 +84,20 @@ export function PlotView({ plot: loaded }: { plot: Loaded<PlotDetail> }) {
   );
 }
 
+function Stopped({ id, fixed, reload }: { id: string; fixed: boolean; reload: () => void }) {
+  const [error, setError] = useState<ApiError | null>(null);
+  const again = () => post(`/api/plots/${id}/retry`, {}).then(reload, (e: ApiError) => setError(e));
+  return (
+    <div className="border-b border-line px-4 py-3 sm:px-6">
+      <p><b className="font-medium">A step failed too often, so the desk stopped work on this plot.</b> Nothing was decided. The log names the error.</p>
+      {error ? <Trouble error={error} /> : !SNAPSHOT && !fixed && <button type="button" className="button mt-2" onClick={again}>Start it again</button>}
+    </div>
+  );
+}
+
+/** Whether the last call of a tool failed: "not yet" and "could not" are different things to tell a person. */
+const failed = (plot: PlotDetail, tool: string) => plot.events.findLast((e) => e.payload?.tool === tool && e.payload.status !== "started")?.payload?.status === "failed";
+
 function EvidenceTab({ plot, policy }: { plot: PlotDetail; policy: Policy | null }) {
   const chips = last<Chips>(plot, "s2_chips"), series = last<Series>(plot, "s2_timeseries"), screening = last<Screening>(plot, "screening");
   const seasons = useMemo(() => [...new Set([...(series?.payload.seasons ?? []), ...(chips?.payload.chips.map((c) => c.season) ?? [])])].sort(), [series, chips]);
@@ -91,10 +106,11 @@ function EvidenceTab({ plot, policy }: { plot: PlotDetail; policy: Policy | null
     <div className="space-y-10">
       {chips || series ? (
         <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          {chips ? <Canopy item={chips.item} series={series?.item} facts={plot.facts} policy={policy} season={season} setSeason={setSeason} /> : <p>No satellite images were saved for this plot.</p>}
-          {series ? <NdviChart series={series.payload} facts={plot.facts} policy={policy} season={season} setSeason={setSeason} /> : <p>The canopy has not been measured for this plot.</p>}
+          {chips ? <Canopy item={chips.item} series={series?.item} facts={plot.facts} policy={policy} season={season} setSeason={setSeason} /> : <p className="border-l-4 border-rule pl-4">{failed(plot, "s2_chips") ? "The satellite images could not be downloaded. The canopy was still measured." : "There are no satellite images of this plot yet."}</p>}
+          {series ? <NdviChart series={series.payload} facts={plot.facts} policy={policy} season={season} setSeason={setSeason} /> : <p className="border-l-4 border-rule pl-4">The canopy has not been measured for this plot yet.</p>}
         </div>
-      ) : <p className="max-w-[68ch]">{plot.card.flags.length ? "The satellite evidence for this plot has not been gathered yet." : "This plot raised no flag, so no further evidence was gathered. The screening result is below."}</p>}
+      ) : <p className="max-w-[68ch]">{!screening ? "This plot has not been screened yet, so there is no evidence to show."
+        : plot.card.flags.length ? `The satellite evidence for this plot has not been gathered yet.${failed(plot, "s2_timeseries") ? " The last try could not reach the image archive." : ""}` : "This plot raised no flag, so no further evidence was gathered. The screening result is below."}</p>}
       {!!series?.payload.contradictions.length && (
         <section className="max-w-3xl border-l-4 border-ink pl-4"><h2 className="text-xl">A reason for a person to look</h2>
           {series.payload.contradictions.map((c) => <p key={c}>{sentence(c)}.{c === "CANOPY_OPENED_THEN_GREENED" && ` This covers ${hectares(series.payload.opened_then_greened_ha)}. Replanting after clearing looks like this, and so does heavy pruning. It is not a verdict.`}</p>)}</section>
@@ -127,11 +143,11 @@ function FactTable({ plot }: { plot: PlotDetail }) {
     <section>
       <h2 className="text-xl">Every figure, and where it came from</h2>
       <p className="max-w-[72ch] text-soft">Code measured these. Any figure in the written assessment is copied from this table.</p>
-      <div className="mt-3 overflow-x-auto"><table className="table min-w-[34rem]"><thead><tr><th scope="col">Figure</th><th scope="col">Value</th><th scope="col">Fact id</th></tr></thead>
+      <div className="mt-3 overflow-x-auto"><table className="table"><thead><tr><th scope="col">Figure</th><th scope="col">Value</th><th scope="col" className="max-sm:hidden">Fact id</th></tr></thead>
         {[...groups, ...(loose.length ? [{ e: null, facts: loose }] : [])].map((g) => (
           <tbody key={g.e?.id ?? "loose"}>
             <tr><th scope="rowgroup" colSpan={3} className="pt-4!">{g.e ? evidenceName(g.e.kind) : "Other"} {g.e && <span className="mono font-normal text-soft">{g.e.tool}</span>}</th></tr>
-            {g.facts.map((f) => <tr key={f.id}><td>{factName(f.id)}</td><td className="font-medium whitespace-nowrap tabular-nums">{f.id.endsWith("forest_layer") ? layerName(String(f.value)) : f.id.endsWith(".kind") ? documentName(String(f.value)) : f.rendered ?? String(f.value)}</td><td className="mono text-soft">{f.id}</td></tr>)}
+            {g.facts.map((f) => <tr key={f.id}><td>{factName(f.id)}<span className="mono block break-all text-soft sm:hidden">{f.id}</span></td><td className="min-w-24 font-medium tabular-nums">{f.id.endsWith("forest_layer") ? layerName(String(f.value)) : f.id.endsWith(".kind") ? documentName(String(f.value)) : f.rendered ?? String(f.value)}</td><td className="mono text-soft max-sm:hidden">{f.id}</td></tr>)}
           </tbody>))}
       </table></div>
     </section>

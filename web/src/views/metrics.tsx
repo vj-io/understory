@@ -1,5 +1,6 @@
 import { useGet } from "../lib/hooks";
 import { duration, words } from "../lib/format";
+import { stepName } from "../lib/status";
 import { Trouble, Waiting } from "../parts/bits";
 
 interface Metrics {
@@ -10,6 +11,8 @@ interface Metrics {
 
 const TOKENS: Record<string, string> = { plots: "plots_counted", mean: "average", p50: "half_need_at_most", max: "most" };
 const NOT = <span className="text-soft">not measured</span>;
+const ORDER = ["intake", "geo", "screen", "evidence", "adjudicate", "outreach", "reply", "package"];
+const place = (step: string) => (ORDER.indexOf(step) + 1) || ORDER.length + 1;
 const pick = (o: Record<string, number>, ...keys: string[]) => keys.map((k) => o[k]).find((v) => typeof v === "number");
 
 function Rows({ title, of, unit = "" }: { title: string; of: Record<string, number> | undefined; unit?: string }) {
@@ -23,7 +26,7 @@ function Rows({ title, of, unit = "" }: { title: string; of: Record<string, numb
 
 export function MetricsView() {
   const { data: m, error, reload } = useGet<Metrics>("/api/metrics");
-  const stages = Object.entries(m?.stage_latency_ms ?? {}).map(([name, v]) => ({ name, p50: pick(v, "p50", "p50_ms", "median"), p95: pick(v, "p95", "p95_ms"), n: pick(v, "n", "count") }));
+  const stages = Object.entries(m?.stage_latency_ms ?? {}).map(([name, v]) => ({ name, p50: pick(v, "p50", "p50_ms", "median"), p95: pick(v, "p95", "p95_ms"), n: pick(v, "n", "count") })).sort((a, b) => place(a.name) - place(b.name));
   const top = Math.max(1, ...stages.map((s) => s.p95 ?? s.p50 ?? 0));
   const one = (name: string, v: string | null) => <div key={name} className="border-t-[1.5px] border-ink pt-2"><dt className="text-soft">{name}</dt><dd className="text-xl font-medium">{v ?? NOT}</dd></div>;
   return (
@@ -35,7 +38,7 @@ export function MetricsView() {
           {m.models_enabled === false && <p className="font-medium">The desk is running on rules only, so there are no model figures.</p>}
           <dl className="grid grid-cols-2 gap-x-8 gap-y-5 md:grid-cols-3 lg:grid-cols-6">
             {one("Plots handled", m.plots_total?.toLocaleString("en") ?? null)}{one("Plots an hour", m.plots_per_hour?.toFixed(0) ?? null)}
-            {one("Model cost a plot", m.cost_per_plot_usd != null ? `$${m.cost_per_plot_usd.toFixed(3)}` : null)}{one("Tokens served from cache", m.cache_hit_rate != null ? `${Math.round(m.cache_hit_rate * 100)}%` : null)}
+            {one("Model cost a plot", m.cost_per_plot_usd != null ? `$${m.cost_per_plot_usd.toFixed(3)}` : null)}{one("Tool answers from cache", m.cache_hit_rate != null ? `${Math.round(m.cache_hit_rate * 100)}%` : null)}
             {one("Retries", m.retries?.toString() ?? null)}{one("Jobs given up", m.dead_jobs?.toString() ?? null)}
           </dl>
           <section>
@@ -43,7 +46,7 @@ export function MetricsView() {
             <p className="text-soft">The bar ends at the time half of all runs beat. The tick marks the time 95 in 100 beat.</p>
             {stages.length ? (
               <table className="table mt-2 max-w-4xl"><thead><tr><th scope="col">Stage</th><th scope="col" className="w-1/2"><span className="sr-only">Chart</span></th><th scope="col" className="text-right!">Half within</th><th scope="col" className="text-right!">95% within</th><th scope="col" className="text-right!">Runs</th></tr></thead>
-                <tbody>{stages.map((s) => <tr key={s.name}><td>{words(s.name)}</td><td aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none" className="mt-1.5 h-3 w-full"><rect width={((s.p50 ?? 0) / top) * 99} height="10" fill="var(--color-leaf)" />{s.p95 !== undefined && <rect x={(s.p95 / top) * 99} width=".7" height="10" fill="var(--color-ink)" />}</svg></td>
+                <tbody>{stages.map((s) => <tr key={s.name}><td>{stepName(s.name)}</td><td aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none" className="mt-1.5 h-3 w-full"><rect width={((s.p50 ?? 0) / top) * 99} height="10" fill="var(--color-leaf)" />{s.p95 !== undefined && <rect x={(s.p95 / top) * 99} width=".7" height="10" fill="var(--color-ink)" />}</svg></td>
                   <td className="text-right whitespace-nowrap tabular-nums">{s.p50 !== undefined ? duration(s.p50) : NOT}</td><td className="text-right whitespace-nowrap tabular-nums">{s.p95 !== undefined ? duration(s.p95) : NOT}</td><td className="text-right tabular-nums">{s.n ?? NOT}</td></tr>)}</tbody></table>
             ) : <p>{NOT}</p>}
           </section>

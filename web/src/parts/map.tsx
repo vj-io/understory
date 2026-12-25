@@ -169,7 +169,7 @@ function PlotMap({ region, plots, board, lens, under }: {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ul aria-label="Signs on the map" className="flex flex-wrap gap-x-5 gap-y-0.5 border-b border-line bg-sheet px-4 py-1.5 text-[.92rem] sm:px-6">
-        {lens === "run" ? (["clear", "working", "grower", "review", "packaged", "stands"] as const).map((s) => <li key={s}><StatusLabel plot={KEY[s]} name={s === "packaged" ? "Packaged" : STATUS_LABEL[s]} /></li>)
+        {lens === "run" ? (["clear", "working", "grower", "review", "packaged", "stands", "failed"] as const).filter((s) => s !== "failed" || plots.some((p) => statusOf(board[p.properties.id] ?? START) === s)).map((s) => <li key={s}><StatusLabel plot={KEY[s]} name={s === "packaged" ? "Packaged" : s === "failed" ? "Stopped" : STATUS_LABEL[s]} /></li>)
           : <><li className="font-medium">{region.overlays.find((o) => o.id === region.profiles[lens])?.label ?? "Forest map"}, shaded:</li>
             <li><StatusLabel plot={KEY.stands} name="flags the plot as forest" /></li><li><StatusLabel plot={KEY.clear} name="does not" /></li><li><StatusLabel plot={KEY.working} name="not screened" /></li></>}
       </ul>
@@ -197,4 +197,5 @@ const KEY = {
   clear: { state: "PACKAGED", everFlagged: false, verdict: null }, working: { state: "RECEIVED", everFlagged: false, verdict: null },
   grower: { state: "AWAITING_FARMER", everFlagged: false, verdict: null }, review: { state: "IN_REVIEW", everFlagged: true, verdict: null },
   packaged: { state: "PACKAGED", everFlagged: true, verdict: null }, stands: { state: "REJECTED", everFlagged: true, verdict: "FLAG_UPHELD" },
+  failed: { state: "FAILED", everFlagged: false, verdict: null },
 } as const;

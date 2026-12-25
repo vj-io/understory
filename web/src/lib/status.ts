@@ -36,13 +36,13 @@ export function label(p: Standing): string {
   return STATUS_LABEL[statusOf(p)];
 }
 
-export const LANES = ["Intake", "Geometry", "Screening", "Evidence", "With grower", "Review", "Done"] as const;
+export const LANES = ["Intake", "Geometry", "Screening", "Evidence", "With grower", "Review", "Stopped", "Done"] as const;
 export type Lane = (typeof LANES)[number];
 
 const LANE_OF: Record<string, Lane> = {
   RECEIVED: "Intake", NORMALIZED: "Geometry", GEO_INVALID: "Geometry", GEO_VALID: "Screening",
   SCREENED_FLAGGED: "Evidence", EVIDENCE_READY: "Evidence", ADJUDICATED: "Evidence", AWAITING_FARMER: "With grower",
-  IN_REVIEW: "Review", FAILED: "Review", SCREENED_CLEAR: "Done", APPROVED: "Done", REJECTED: "Done", PACKAGED: "Done",
+  IN_REVIEW: "Review", FAILED: "Stopped", SCREENED_CLEAR: "Done", APPROVED: "Done", REJECTED: "Done", PACKAGED: "Done",
 };
 export const laneOf = (state: string): Lane => LANE_OF[state] ?? "Intake";
 

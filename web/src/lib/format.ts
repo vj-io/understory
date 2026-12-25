@@ -11,7 +11,7 @@ export function clock(iso: string): string {
   return Number.isNaN(t.getTime()) ? iso : t.toISOString().slice(11, 19);
 }
 
-export const hectares = (n: number | null | undefined) => (n == null ? "area not given" : `${n.toFixed(2)} ha`);
+export const hectares = (n: number | null | undefined) => (n == null ? "area not given" : `${n.toFixed(2)}\u00a0ha`);
 
 export const coordinate = (n: number) => n.toFixed(6);
 
