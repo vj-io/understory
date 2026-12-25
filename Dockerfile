@@ -15,6 +15,8 @@ RUN pip install .
 COPY policy ./policy
 COPY regions ./regions
 COPY --from=web /web/dist ./static
+RUN useradd --system --no-create-home app
+USER app
 EXPOSE 8080
 # Override the command for the worker process: python -m understory.worker
 CMD ["uvicorn", "understory.api.main:app", "--host", "0.0.0.0", "--port", "8080"]
