@@ -1,6 +1,6 @@
 # Secrets and local state never go into the image.
-.env
-.env.*
+**/.env
+**/.env.*
 .git
 .venv
 venv
@@ -14,6 +14,7 @@ venv
 # Dependencies and build output of the web client are rebuilt inside the image.
 **/node_modules
 web/dist
+regions/*/rasters/.tiles
 
 # Tests and local data stay out. The Dockerfile copies pyproject.toml, src, policy, regions and web only.
 tests
