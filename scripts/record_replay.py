@@ -121,8 +121,6 @@ def export(client: httpx.Client, cohort_id: str, out: Path) -> int:
         detail = get(plot).json()
         dump(plot, detail)
         dump(f"{plot}/chain", get(f"{plot}/chain").json())
-        if r := get(f"{plot}/dossier", optional=True, format="json"):
-            dump(f"{plot}/dossier", r.json())
         if r := get(f"{plot}/dossier", optional=True, format="html"):
             save(f"{plot}/dossier.html", r.content)
         blobs |= set(_BLOB_URL.findall(json.dumps(detail)))
