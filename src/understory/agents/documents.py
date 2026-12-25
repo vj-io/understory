@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import io
 import math
-import struct
 
 import shapely
 from PIL import ExifTags, Image
@@ -29,7 +28,7 @@ def _exif(img: Image.Image) -> dict | None:
         gps, photo = exif.get_ifd(ExifTags.IFD.GPSInfo), exif.get_ifd(ExifTags.IFD.Exif)
         lat, lon = (sum(float(part) / 60 ** n for n, part in enumerate(gps[tag]))
                     for tag in (ExifTags.GPS.GPSLatitude, ExifTags.GPS.GPSLongitude))
-    except (KeyError, TypeError, ValueError, SyntaxError, OSError, struct.error):    # absent, or damaged
+    except (KeyError, TypeError, ValueError, SyntaxError):    # absent, malformed or damaged
         return None
     lat = -lat if gps.get(ExifTags.GPS.GPSLatitudeRef) == "S" else lat
     lon = -lon if gps.get(ExifTags.GPS.GPSLongitudeRef) == "W" else lon
