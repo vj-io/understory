@@ -128,6 +128,30 @@ def chaos(r: dict) -> tuple[str, str]:
                             "", *rows])
 
 
+def e7(r: dict) -> tuple[str, str]:
+    loss, farm = r["loss"], r["farm"]
+    line = (f"{loss['read'] - loss['no_loss_seen']['sites']} of {loss['read']} randomly drawn mapped loss patches were "
+            f"not cleared; {farm['flag_stands']['sites']} of {farm['read']} mapped orchards without mapped loss would "
+            "have their flag upheld")
+    rows = ["| What the policy would do | Mapped loss patches | 95% interval | Orchards without mapped loss "
+            "| 95% interval |", "|---|---|---|---|---|"]
+
+    def share(v: dict) -> str:
+        return "to".join(f" {x:.0%} " for x in v["interval_95"]).strip()
+    rows += [f"| {label} | {loss[k]['sites']} of {loss['read']} | {share(loss[k])} | {farm[k]['sites']} of "
+             f"{farm['read']} | {share(farm[k])} |" for label, k in (
+                 ("Uphold the flag: persistent canopy loss", "flag_stands"),
+                 ("Send to a person: opened then greened, or too little to see", "sent_to_a_person"),
+                 ("No loss seen: documents decide", "no_loss_seen"))]
+    unread = sum(g["sites"] - g["read"] for g in (loss, farm))
+    return line, "\n".join([
+        f"Ground truth: {r['ground_truth']}. The region holds {r['sample']['loss_patches_to_draw_from']} loss patches "
+        f"of 1 to 8 ha dated 2021 to 2024; {loss['sites']} were drawn with seed {r['sample']['seed']} before anything was "
+        "measured.",
+        "", *rows, "", f"Where the flag stands, the first season of loss is the one in or after the mapped year at "
+        f"{r['dated']['same_or_next_season']} of {r['dated']['sites']} sites. Sites that could not be read: {unread}."])
+
+
 SUITES: list[tuple[str, str, Callable[[dict], tuple[str, str]] | None, str]] = [
     ("e1_geo", "E1 Geometry defects", e1, "run `python -m understory.eval.e1_geo`"),
     ("e1b_intake", "E1b Messy spreadsheets", e1b, "run `python -m understory.eval.e1b_intake`"),
@@ -138,6 +162,8 @@ SUITES: list[tuple[str, str, Callable[[dict], tuple[str, str]] | None, str]] = [
     ("e5_grounding", "E5 Figures in narratives", e5, "needs a model key"),
     ("e6_system", "E6 System behaviour", e6, "run `python -m understory.eval.e6_system --cohort <id>`"),
     ("e6_chaos", "E6 Failures on purpose", chaos, "run `python -m understory.eval.e6_chaos`"),
+    ("e7_canopy", "E7 Canopy series against an independent loss map", e7,
+     "run `python -m understory.eval.e7_canopy --yes`"),
 ]
 
 

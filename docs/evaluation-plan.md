@@ -77,6 +77,17 @@ The rules disqualify fabricated benchmarks, metrics or demo results. The judging
 | Metrics | First-attempt pass rate; repair success rate; narratives replaced by the fact-table fallback; **ungrounded figures shipped (structurally zero)** |
 | Run | Collected by `run_all` from stored events |
 
+### E7 — Canopy series against an independent loss map
+
+| | |
+|---|---|
+| Question | Does the season series see canopy loss that somebody else mapped, and leave orchards alone where nobody mapped any? |
+| Sites | 30 loss patches of 1 to 8 ha drawn at random (seed 20261225) from all those UMD Global Forest Change dates 2021 to 2024 in the region; every mapped OpenStreetMap orchard of 0.4 to 40 ha without a pixel of that loss. Listed in `evaluation/e7_sites.geojson`, committed before the first measurement |
+| Score | What policy v1 would do with the series alone: uphold the flag, send to a person, or see no loss. Shares with 95% Wilson intervals; sites that could not be read are counted and left out of the shares |
+| Reference | UMD works from Landsat at 30 m with another method. Both can be wrong, so this is agreement, not accuracy. E2 is the accuracy test and still needs people |
+| Exposure | 19 of the orchards were already measured in demo runs. No threshold changed because of them. The loss patches are new: patches above 8 ha are excluded because some were looked at while the detector was built |
+| Run | `python -m understory.eval.e7_canopy --yes` |
+
 ### E6 — System behaviour
 
 | | |
