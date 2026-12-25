@@ -174,7 +174,8 @@ def find_browser() -> str | None:
         if found := sorted(cache.glob("chromium_headless_shell-*/*/*headless*shell")):
             return str(found[-1])
     mac = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-    return str(mac) if mac.is_file() else shutil.which("chromium") or shutil.which("google-chrome")
+    # Chrome's package may use a sandbox on Ubuntu 24.04; an unpacked Chromium may not, and exits at once.
+    return str(mac) if mac.is_file() else shutil.which("google-chrome") or shutil.which("chromium")
 
 
 @lru_cache(maxsize=8)
