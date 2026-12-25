@@ -80,7 +80,9 @@ def test_document_figures_are_rounded_and_the_image_is_the_stored_one(db):
     d = build(assessed(db))
     d["documents"] = [{"n": 1, "kind": "land_record_crop_entry", "counted": True, "extent_ha": 3.8849821655039998,
                        "image": "data:image/png;base64,AAAA"}]
+    d["screening"] = d["screening"] | {"note": "Part of the plot lies outside the mapped region."}
     page = render_html(d)
+    assert "outside the mapped region" in page
     assert "<td>3.88</td>" in page and "3.8849" not in page and 'src="data:image/png;base64,AAAA"' in page
 
 

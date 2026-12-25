@@ -7,6 +7,8 @@ import signal
 import subprocess
 import sys
 import threading
+import time
+import types
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -495,3 +497,16 @@ def test_worker_stops_on_sigterm(database):
     finally:
         if process.poll() is None:
             process.kill()
+
+
+def test_the_embedded_worker_runs_in_the_web_process(client, db, monkeypatch):
+    module = types.ModuleType("understory.tools")
+    module.TOOLS = list(Bench().tools().values())
+    monkeypatch.setitem(sys.modules, "understory.tools", module)
+    monkeypatch.setenv("EMBEDDED_WORKER", "true")
+    with TestClient(app) as running:                     # the lifespan starts and stops the pool
+        body = upload(running, ['A,M-1,Napoklu,Madikeri,Kodagu,coffee,2 acres,']).json()
+        deadline = time.monotonic() + 15
+        while states(running, body["id"]) != ["AWAITING_FARMER"]:
+            assert time.monotonic() < deadline, states(running, body["id"])
+            time.sleep(0.2)

@@ -227,6 +227,7 @@ def render_html(d: dict) -> str:
         f"<code>{e(scr.get('profile') or d['cohort']['profile'])}</code>)"
         + (". This is a tree-cover map, not a forest map." if "worldcover" in str(scr.get("forest_layer")) else ".")
         + "</p>",
+        f"<p>{e(scr['note'])}</p>" if scr.get("note") else "",
         _table(["Forest or tree-cover layer", "Share of plot covered"], [
             [f"<code>{e(k)}</code>", f"{v * 100:.0f}%" if isinstance(v, (int, float)) else "—"]
             for k, v in (scr.get("forest_frac") or {}).items()]) if scr.get("forest_frac") else "",
