@@ -84,7 +84,7 @@ No agent holds memory between calls, calls another agent, or executes a tool. An
 | Reads (out) | The request in English; language; thread so far |
 | Returns (out) | `OutreachMessage`: text in the grower's language, an English gloss, what it asks for |
 | Reads (in) | One reply |
-| Returns (in) | `FarmerReplyParse`: intent; any coordinates or area verbatim; any question for staff |
+| Returns (in) | `FarmerReplyParse`: intent; any coordinates or area verbatim; any question for staff; an English rendering for the reviewer |
 | Guardrails | One request per message; no legal claims; never asks for identity or payment details; replies are data; coordinates from replies go through the same parsers and validators as any other |
 
 ## The deterministic components

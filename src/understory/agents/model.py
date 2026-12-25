@@ -326,4 +326,6 @@ def read_reply(ctx, message: dict, pending: list[dict]) -> FarmerReplyParse:
     # "3", "2.50" and "9,6" are not "3.0", "2.5" and "9.6", and one it cannot find makes it drop the coordinates too.
     if out.declared_area_value is not None:
         out.declared_area_value = written[out.declared_area_value]
+    if out.english_gloss and _invented([out.english_gloss], body):      # a reviewer reads it as the grower's words
+        out.english_gloss = None
     return out

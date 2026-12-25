@@ -380,8 +380,10 @@ def unread_messages(c: Connection, plot_id: str) -> bool:
                      p=plot_id))
 
 
-def mark_processed(c: Connection, message_ids: list[int]) -> None:
+def mark_processed(c: Connection, message_ids: list[int], glosses: dict[int, str]) -> None:
     c.execute(text("UPDATE messages SET processed = true WHERE id = ANY(:i)"), {"i": message_ids})
+    for i, gloss in glosses.items():
+        c.execute(text("UPDATE messages SET english_gloss = :g WHERE id = :i"), {"g": gloss, "i": i})
 
 
 def add_review(c: Connection, plot_id: str, reviewer: str, decision: str, justification: str, verdict: str) -> None:

@@ -37,11 +37,17 @@ def due(events: list[dict]) -> int | None:
     return sent if asked > waiting_since and (last_in < waiting_since or read > last_in) else None
 
 
-def send(client: httpx.Client, plot_id: str, reply: dict, base: Path) -> int:
+def in_words(reply: dict, messages: list[dict]) -> str:
+    """The text in the language the grower was last asked in, if the script has it."""
+    asked_in = next((m["language"] for m in reversed(messages) if m["direction"] == "out"), "en")
+    return reply.get(f"body_{asked_in}", reply["body"])
+
+
+def send(client: httpx.Client, plot_id: str, reply: dict, body: str, base: Path) -> int:
     files = [("attachments", (Path(a).name, (base / a).read_bytes(), mimetypes.guess_type(a)[0]))
              for a in reply.get("attachments", [])]
     # A text part, not a form field: without attachments httpx would otherwise send urlencoded, not multipart.
-    r = client.post(f"/api/plots/{plot_id}/messages", files=[("body", (None, reply["body"])), *files])
+    r = client.post(f"/api/plots/{plot_id}/messages", files=[("body", (None, body)), *files])
     if r.status_code != 409:                                  # 409: the plot moved on between the look and the send
         r.raise_for_status()
     return r.status_code
@@ -68,7 +74,7 @@ def play(client: httpx.Client, cohort_id: str, replies: dict, base: Path, *, pol
             if turn is None:                                  # not asked yet, or the last reply is unread
                 busy += 1
             elif turn < len(script):
-                status = send(client, card["id"], script[turn], base)
+                status = send(client, card["id"], script[turn], in_words(script[turn], detail["messages"]), base)
                 log(f"{detail['producer_ref']}: reply {turn + 1} of {len(script)} ({status})")
                 sent += status != 409
                 busy += 1

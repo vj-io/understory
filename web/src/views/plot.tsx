@@ -162,7 +162,7 @@ function DocumentsTab({ plot, policy }: { plot: PlotDetail; policy: Policy | nul
   const asked = plot.open_requests ?? [];
   return (
     <div className="space-y-10">
-      {asked.length > 0 && <section className="max-w-3xl border-l-4 border-amber pl-4"><h2 className="text-xl">Still missing</h2><ul>{asked.map((r, i) => <li key={i}><b className="font-medium">{documentName(r.kind)}.</b> {r.why && `${sentence(r.why).replace(/\.$/, "")}.`} {r.text}</li>)}</ul></section>}
+      {asked.length > 0 && !["REBUTTAL_READY", "FLAG_UPHELD"].includes(plot.decision?.verdict ?? "") && <section className="max-w-3xl border-l-4 border-amber pl-4"><h2 className="text-xl">Still missing</h2><ul>{asked.map((r, i) => <li key={i}><b className="font-medium">{documentName(r.kind)}.</b> {r.why && `${sentence(r.why).replace(/\.$/, "")}.`} {r.text}</li>)}</ul></section>}
       {docs.length === 0 && <p>{asked.length ? "The grower has been asked and has not sent a document yet." : "No document was needed or sent for this plot."}</p>}
       {docs.map((e, i) => <OneDocument key={e.id} item={e} n={i + 1} check={checks.find((d) => d.evidence_id === e.id)} policy={policy} />)}
     </div>
@@ -267,16 +267,17 @@ function ThreadTab({ plot, recorded, reload }: { plot: PlotDetail; recorded: boo
     <div className="max-w-4xl">
       {plot.messages.length === 0 ? <p>Nobody has written to this grower. Messages are sent only when the evidence needs something from them.</p> : (
         <ol>
-          {plot.messages.map((m, i) => (
-            <li key={i} className="border-t border-line py-4 first:border-0 first:pt-0">
-              <p className="mb-1 text-[.95rem] text-soft"><b className="font-semibold text-ink">{m.direction === "out" ? "Sent to the grower" : "From the grower"}</b>, {day(m.created_at)} {clock(m.created_at)}, in {LANGUAGE[m.language] ?? m.language}</p>
+          {plot.messages.map((m, i) => {
+            const foreign = /[\u0250-\u1FFF\u2C00-\uFFFF]/.test(m.body), language = foreign ? m.language : "en";
+            return <li key={i} className="border-t border-line py-4 first:border-0 first:pt-0">
+              <p className="mb-1 text-[.95rem] text-soft"><b className="font-semibold text-ink">{m.direction === "out" ? "Sent to the grower" : "From the grower"}</b>, {day(m.created_at)} {clock(m.created_at)} UTC, in {LANGUAGE[language] ?? language}</p>
               <div className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
-                <p lang={m.language} className={`text-[1.08rem] break-words whitespace-pre-wrap ${m.direction === "in" ? "border-l-4 border-amber pl-3" : "border-l-4 border-leaf pl-3"}`}>{m.body || "(no text)"}</p>
-                {m.language !== "en" && <p className="break-words whitespace-pre-wrap">{m.english_gloss ?? <span className="text-soft">No English translation was made.</span>}</p>}
+                <p lang={language} className={`text-[1.08rem] break-words whitespace-pre-wrap ${m.direction === "in" ? "border-l-4 border-amber pl-3" : "border-l-4 border-leaf pl-3"}`}>{m.body || "(no text)"}</p>
+                {foreign && <p className="break-words whitespace-pre-wrap">{m.english_gloss ?? <span className="text-soft">No English translation was made.</span>}</p>}
               </div>
               {!!m.blob_urls?.length && <div className="mt-2 flex flex-wrap gap-3">{m.blob_urls.map((u, k) => <Picture key={k} url={u} alt={`Attachment ${k + 1} from the grower`} className="h-40 w-auto outline-1 outline-rule" />)}</div>}
-            </li>
-          ))}
+            </li>;
+          })}
         </ol>
       )}
       {plot.card.state === "AWAITING_FARMER" && (SNAPSHOT || recorded ? <p className="mt-6 border-l-4 border-rule pl-4">This is a recording, so no reply can be sent. On a live run you can answer here as the grower.</p>

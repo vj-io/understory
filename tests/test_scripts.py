@@ -202,7 +202,7 @@ def test_text_replies_read_as_intended(built):
     assert [] in kinds.values()
     for member, messages in replies.items():
         for kind, message in zip(kinds[member], messages, strict=True):
-            assert member in message["body"]
+            assert member in message["body"] and member in message.get("body_kn", member)
             parsed = rules.read_reply(None, {"body": message["body"], "blob_ids": message.get("attachments", [])}, [])
             if kind == "coordinates":
                 corners = [parse_coordinate_pair(t) for t in parsed.coordinate_texts]
@@ -288,7 +288,9 @@ def api_over(db, bench, coh):
             if request.method == "GET":
                 events = [{k: e[k] for k in ("seq", "type", "to_state", "payload")}
                           for e in db.plot_events(c, parts[3])]
-                return httpx.Response(200, json={"producer_ref": plot["producer_ref"], "events": events})
+                messages = [{k: m[k] for k in ("direction", "language", "body")} for m in db.messages(c, parts[3])]
+                return httpx.Response(200, json={"producer_ref": plot["producer_ref"], "events": events,
+                                                 "messages": messages})
         assert request.headers["content-type"].startswith("multipart/form-data")
         body = request.read().decode(errors="replace")
         text_part = body.split('name="body"\r\n\r\n')[1].split("\r\n--")[0]
@@ -445,3 +447,11 @@ def test_labelling_page_is_blind_saves_each_press_and_resumes(tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_a_grower_answers_in_the_language_of_the_question():
+    reply = {"body": "Here it is.", "body_kn": "ಇಲ್ಲಿದೆ."}
+    asked = [{"direction": "out", "language": "en"}, {"direction": "out", "language": "kn"},
+             {"direction": "in", "language": "en"}]
+    assert play_growers.in_words(reply, asked) == "ಇಲ್ಲಿದೆ."
+    assert play_growers.in_words(reply, asked[:1]) == play_growers.in_words({"body": "Here it is."}, asked)

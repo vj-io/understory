@@ -207,3 +207,4 @@ class FarmerReplyParse(Strict):
     declared_area_value: float | None = None
     declared_area_unit: str | None = None
     question_for_staff: str | None = None
+    english_gloss: str | None = None         # shown to the reviewer beside the original
