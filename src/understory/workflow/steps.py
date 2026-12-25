@@ -5,6 +5,7 @@ against the transition table when the Supervisor commits.
 """
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
@@ -50,7 +51,10 @@ def _area_ha(value, unit: str | None) -> float | None:
         return parse_acre_gunta(text)
     if not unit:
         raise AmbiguousUnit("no unit given")
-    return to_hectares(float(text.replace(",", ".")), unit) or None
+    area = to_hectares(float(text.replace(",", ".")), unit) or None
+    if area is not None and not math.isfinite(area):      # float() also reads "nan" and "1e999"
+        raise ValueError("not a number")
+    return area
 
 
 def _ask(kind: str, why: str, text: str | None = None) -> dict:
@@ -127,8 +131,8 @@ OPERATIONS: dict[str, Callable[[dict], dict]] = {
     "swap_axes": swap_axes, "close_rings": close_rings, "dedupe_vertices": dedupe_vertices, "fix_winding": fix_winding,
     "untangle": lambda g: untangle(g)[0]}
 
-ASK_KIND = {"AREA_MISMATCH": "boundary_walk", "POINT_FOR_PLOT_OVER_4HA": "boundary_walk", "TOO_FEW_VERTICES":
-            "boundary_walk", "DECLARED_AREA_MISSING": "area"}
+ASK_KIND = dict.fromkeys(("AREA_MISMATCH", "AREA_IMPLAUSIBLE", "POINT_FOR_PLOT_OVER_4HA", "TOO_FEW_VERTICES"),
+                         "boundary_walk") | {"DECLARED_AREA_MISSING": "area"}
 
 
 def geo(ctx: StepContext) -> Outcome:

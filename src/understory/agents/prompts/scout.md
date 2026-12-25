@@ -31,4 +31,5 @@ How to decide:
 - If a material persistent loss after the cutoff is established, stop. More
   documents do not change that outcome; set `done` true.
 - A tool listed in `tools_done` is not requested again, except to widen
-  s2_timeseries that one time. Give a one-line `why` for each request.
+  s2_timeseries that one time. Give a one-line `why` for each request,
+  in words, without figures.

@@ -72,7 +72,7 @@ def parse_coordinate_pair(text: str) -> ParsedCoordinate:
     """Return (lat, lon) in decimal degrees from one free-text coordinate pair."""
     if text is None or not str(text).strip():
         raise CoordinateError("empty coordinate")
-    raw = str(text).strip()
+    raw = " ".join(str(text).split())            # a long run of blanks would make the patterns crawl
 
     m = _DEC_PAIR.match(raw)
     if m:

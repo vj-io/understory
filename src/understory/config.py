@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     live_run_per_ip_cap: int = 6
     visitor_data_hours: float = 24
     max_upload_mb: int = 10
+    max_stored_mb: int = 400
     max_plots_per_upload: int = 50
     reviewer_token: SecretStr | None = None
     static_dir: Path = Path("static")

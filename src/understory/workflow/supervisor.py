@@ -50,6 +50,8 @@ def commit(job: dict, plot: dict, out: Outcome) -> bool:
         if out.revision_origin:
             store.clear_facts(c, plot["id"])
             fields["revision"] = now["revision"] + 1
+            # What was decided about the earlier boundary says nothing about this one. The events keep it.
+            fields = dict.fromkeys(("verdict", "decision", "narrative", "challenge")) | fields
             store.add_revision(c, plot["id"], fields["revision"], fields.get("geometry", now["geometry"]),
                                fields.get("declared_area_ha", now["declared_area_ha"]), out.revision_origin)
         for type_, actor, payload in out.events:

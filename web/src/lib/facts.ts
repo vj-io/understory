@@ -10,7 +10,7 @@ const NAMES: Record<string, string> = {
   "s2.ndvi_baseline": "Mean NDVI before the cutoff", "s2.ndvi_latest": "Mean NDVI, latest season", "s2.first_loss_season": "Season the loss was first seen",
   "ctx.worldcover_tree_pct": "Tree cover according to ESA WorldCover", "ctx.neighbours_flagged": "Neighbouring plots flagged",
   "ctx.neighbours_rebutted": "Neighbouring plots with an approved rebuttal", kind: "Kind of document", extent_ha: "Area on the record",
-  extent_vs_plot_ratio: "Area on the record against the mapped plot", latest_crop_year_on_or_before_cutoff: "Latest crop year on or before the cutoff",
+  extent_vs_plot_ratio: "Mapped plot against the area on the record", latest_crop_year_on_or_before_cutoff: "Latest crop year on or before the cutoff",
 };
 
 export function factName(id: string): string {

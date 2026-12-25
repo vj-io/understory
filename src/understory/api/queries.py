@@ -25,6 +25,10 @@ def add_live_run(c: Connection, visitor: str, plots: int) -> None:
     c.execute(text("INSERT INTO live_runs (visitor, plots) VALUES (:v, :n)"), {"v": visitor, "n": plots})
 
 
+def stored_mb(c: Connection) -> float:
+    return _all(c, "SELECT coalesce(sum(octet_length(bytes)), 0) / 1e6 AS mb FROM blobs")[0]["mb"]
+
+
 def visitor_cohort(c: Connection, cohort_id: str) -> bool:
     return bool(_all(c, "SELECT 1 FROM plots WHERE cohort_id = :c AND submission->>'via' = 'visitor' LIMIT 1",
                      c=cohort_id))

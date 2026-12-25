@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from pyproj import Geod
-from shapely.geometry import Polygon, shape
+from shapely.geometry import Polygon, box, shape
 from shapely.strtree import STRtree
 from shapely.validation import explain_validity
 
@@ -166,8 +166,11 @@ def validate_geometry(
 
     # 8. Area plausibility and agreement with the declared area.
     area = geodesic_area_ha(geom)
-    if not policy.min_area_ha <= area <= policy.max_area_ha:
-        issues.append(Issue("AREA_IMPLAUSIBLE", "warning", f"computed area {area:.3f} ha is outside the expected range",
+    # Screening and imagery cost grows with the box around the plot, so a long sliver is as bad as a huge square.
+    too_big = area > policy.max_area_ha or geodesic_area_ha(box(*geom.bounds)) > 2 * policy.max_area_ha
+    if too_big or area < policy.min_area_ha:
+        issues.append(Issue("AREA_IMPLAUSIBLE", "error" if too_big else "warning",
+                            f"computed area {area:.3f} ha, or the box around it, is outside the expected range",
                             {"computed_area_ha": area}))
     if declared_area_ha:
         ratio = area / declared_area_ha

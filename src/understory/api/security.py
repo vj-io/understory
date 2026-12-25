@@ -6,6 +6,7 @@ import base64
 import binascii
 import hmac
 import logging
+from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException
@@ -53,7 +54,10 @@ def signed_in(headers: Headers) -> bool:
 def refusal(scope):
     """Why this request may not pass, as a response; None when it may."""
     headers = Headers(scope=scope)
-    if scope["method"] not in ("GET", "HEAD", "OPTIONS") and headers.get("sec-fetch-site") == "cross-site":
+    # Browsers send Origin with every write; Sec-Fetch-Site only over https and on localhost.
+    origin = headers.get("origin")
+    foreign = headers.get("sec-fetch-site") == "cross-site" or origin and urlsplit(origin).netloc != headers.get("host")
+    if scope["method"] not in ("GET", "HEAD", "OPTIONS") and foreign:
         return problems.response(403, "CROSS_SITE", "Another site may not send this request")
     if settings().demo_mode or scope["path"] == "/api/healthz" or signed_in(headers):
         return None

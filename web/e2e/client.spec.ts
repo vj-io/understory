@@ -176,7 +176,7 @@ test("a cohort that is not listed opens by its address, and one that does not ex
   await page.goto("/c/coh_fixture_eu");
   await expect(page.getByRole("slider", { name: "Position in the run" })).toBeVisible();
   await page.getByRole("link", { name: "Review queue" }).click();
-  await expect(page.getByRole("row").nth(1)).toBeVisible();                     // the desk keeps it on the next page
+  await expect(page.getByRole("main").getByRole("listitem").first()).toBeVisible();                     // the desk keeps it on the next page
   await page.goto("/c/coh_none");
   await expect(page.getByRole("alert")).toContainText("No such cohort");
 });

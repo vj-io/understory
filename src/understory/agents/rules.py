@@ -43,6 +43,11 @@ _AREA = re.compile(r"^\s*([\d.,-]+)\s*([^\d\s].*)?$")
 _PAIR_SPLIT = re.compile(r"\s*[|\n]\s*|\s*;\s*(?=-?\d+\.\d+\s*,|\d+\s*[°º])")
 
 
+def _one_space(text: str) -> str:
+    """Runs of blanks as one, line breaks kept: a long run would make the patterns above and in `coords` crawl."""
+    return re.sub(r"[^\S\n]+", " ", text)
+
+
 def _match(fields: dict[str, str]) -> dict[str, str]:
     """Which submission column holds which value. Exact header first, then a header containing the word."""
     norm = {k: re.sub(r"[\s_]+", " ", str(k)).strip().lower() for k in fields}
@@ -78,9 +83,9 @@ def intake(ctx, submission: dict) -> IntakeOutput:
         unit = IntakeField(value=guess, source=f"column {cols['declared_area_value']!r}",
                            confidence="medium" if guess else "low")
     if "lat" in cols and "lon" in cols:
-        texts = [f"{fields[cols['lat']]}, {fields[cols['lon']]}"]
+        texts = [_one_space(f"{fields[cols['lat']]}, {fields[cols['lon']]}")]
     elif "coordinates" in cols:
-        texts = [t for t in _PAIR_SPLIT.split(fields[cols["coordinates"]]) if t.strip()]
+        texts = [t for t in _PAIR_SPLIT.split(_one_space(fields[cols["coordinates"]])) if t.strip()]
     else:
         texts = []
     return IntakeOutput(
@@ -93,6 +98,7 @@ def intake(ctx, submission: dict) -> IntakeOutput:
 ASKS = {
     "PRECISION_BELOW_6DP": "Please stand at each corner of the plot with location on and send the full numbers.",
     "POINT_FOR_PLOT_OVER_4HA": "This plot is larger than four hectares. Please walk its boundary and send each corner.",
+    "AREA_IMPLAUSIBLE": "The mapped boundary covers far more land than one plot. Please walk the boundary again.",
     "AREA_MISMATCH": "The mapped boundary and the area on file do not agree. Please walk the boundary again.",
     "OUTSIDE_REGION": "The location we have is outside the district. Please send the location of the plot again.",
     "TOO_FEW_VERTICES": "We need at least three corners of the plot. Please walk the boundary and send each corner.",

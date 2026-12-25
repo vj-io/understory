@@ -33,7 +33,8 @@ Verdict = Literal["REBUTTAL_READY", "NEEDS_EVIDENCE", "INCONCLUSIVE", "FLAG_UPHE
 MAX_PLOTS_OUTSIDE_DEMO = 5000
 MAX_FILES = 100
 LIVE_RUN_PLOTS = 5
-IMMUTABLE = "public, max-age=31536000, immutable"
+MAX_FILES_DEMO, MAX_FILES_PER_MESSAGE, MAX_MESSAGES = 12, 5, 12
+IMMUTABLE = "private, max-age=31536000, immutable"     # growers' documents: never in a shared cache
 DOSSIER_CSP = ("default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; "
                "frame-ancestors 'self'")
 GEOJSON = "application/geo+json"
@@ -80,15 +81,20 @@ def _bad_upload(exc: intake_files.BadUpload, name: str = "") -> Problem:
     return Problem(status, exc.code, "The file cannot be used", f"{name}: {exc.detail}" if name else exc.detail)
 
 
+def _attached(files: list[UploadFile] | None, most: int) -> list[UploadFile]:
+    files = [f for f in files or [] if f.filename]
+    if len(files) > most:
+        raise Problem(422, "TOO_MANY_FILES", "Too many files", f"at most {most} at a time")
+    return files
+
+
 def _images(files: list[UploadFile]) -> list[tuple[str, bytes, str]]:
-    files = [f for f in files if f.filename]
-    if len(files) > MAX_FILES:
-        raise Problem(422, "TOO_MANY_FILES", "Too many files", f"at most {MAX_FILES} at a time")
     out = []
     for f in files:
         name = re.split(r"[\\/]", f.filename)[-1][:120]
         try:
-            out.append((name, *intake_files.clean_image(f.file.read())))
+            with guards.heavy_work():
+                out.append((name, *intake_files.clean_image(f.file.read())))
         except intake_files.BadUpload as exc:
             raise _bad_upload(exc, name) from exc
     return out
@@ -161,16 +167,24 @@ def create_cohort(request: Request, name: Annotated[str, Form(min_length=1, max_
     if profile not in pack["screening_profiles"]:
         raise Problem(422, "UNKNOWN_PROFILE", "The region has no such screening profile")
     name = name.replace("\x00", "").strip() or "Upload"
+    files = _attached(documents, MAX_FILES_DEMO if s.demo_mode else MAX_FILES)
+    visitor = guards.visitor_hash(request)
     try:
-        subs, skipped = intake_files.parse(file.filename or "", file.file.read(),
-                                           s.max_plots_per_upload if s.demo_mode else MAX_PLOTS_OUTSIDE_DEMO)
+        with guards.heavy_work():
+            subs, skipped = intake_files.parse(file.filename or "", file.file.read(),
+                                               s.max_plots_per_upload if s.demo_mode else MAX_PLOTS_OUTSIDE_DEMO)
     except intake_files.BadUpload as exc:
         raise _bad_upload(exc) from exc
-    images = _images(documents or [])
+    if s.demo_mode:                       # before the pictures are decoded, which is the expensive part
+        with store.tx() as c:
+            guards.allow_live_run(c, visitor, len(subs))
+    images = _images(files)
+    unmatched = intake_files.match_documents(subs, [(n, store.sha256(b)) for n, b, _ in images])
     with store.tx() as c:
         if s.demo_mode:
-            guards.spend_live_run(c, guards.visitor_hash(request), len(subs))
-        unmatched = intake_files.match_documents(subs, [(n, store.put_blob(c, b, m)) for n, b, m in images])
+            guards.spend_live_run(c, visitor, len(subs))
+        for _, data, media in images:
+            store.put_blob(c, data, media)
         cid = store.create_cohort(c, name, region, commodity, policy()["version"], profile)
         rows = []
         for sub in subs:
@@ -242,7 +256,8 @@ def _require_cohort(cohort_id: str) -> None:
 @router.get("/cohorts/{cohort_id}/stream")
 async def cohort_stream(request: Request, cohort_id: str, after: str | None = None):
     await run_in_threadpool(_require_cohort, cohort_id)
-    return await stream.open_stream(cohort_id, request.headers.get("last-event-id") or after)
+    return await stream.open_stream(cohort_id, request.headers.get("last-event-id") or after,
+                                    guards.visitor_hash(request))
 
 
 @router.get("/cohorts/{cohort_id}/export.geojson")
@@ -330,11 +345,19 @@ def review(request: Request, plot_id: str, body: ReviewRequest) -> dict:
 def message(plot_id: str, body: Annotated[str | None, Form(max_length=4000)] = None,
             attachments: Annotated[list[UploadFile] | None, File()] = None) -> dict:
     # No token: the contract puts none on this channel, which stands in for the grower's phone.
+    files = _attached(attachments, MAX_FILES_PER_MESSAGE)
     with store.tx() as c:
-        _not_recorded(store.cohort(c, _plot(c, plot_id)["cohort_id"]))
-    images = _images(attachments or [])
+        p = _plot(c, plot_id)
+        _not_recorded(store.cohort(c, p["cohort_id"]))
+        inbox_open = p["state"] == st.AWAITING_FARMER            # asked again under a lock when the message is stored
+        if inbox_open and settings().demo_mode and \
+                sum(m["direction"] == "in" for m in store.messages(c, plot_id)) >= MAX_MESSAGES:
+            raise Problem(429, "TOO_MANY_MESSAGES", "This plot has had enough messages for a demo")
+        if inbox_open and files:
+            guards.room_for_files(c)
+    images = _images(files) if inbox_open else []
     text = (body or "").strip()
-    if not text and not images:
+    if not text and not files:
         raise Problem(422, "EMPTY_MESSAGE", "Send a message, a file, or both")
     try:
         mid = inbox.grower_reply(plot_id, text, [(data, media) for _, data, media in images])

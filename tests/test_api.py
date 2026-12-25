@@ -9,6 +9,7 @@ import sys
 import threading
 import time
 import types
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -527,7 +528,7 @@ def test_stream_refusals(client, monkeypatch, db):
     with db.tx() as c:
         cohort = db.create_cohort(c, "Live", "kodagu", "coffee", 1)
     problem(client.get(f"/api/cohorts/{cohort}/stream", headers={"Last-Event-ID": "x|y"}), 422, "BAD_CURSOR")
-    monkeypatch.setattr(stream, "open_streams", stream.MAX_STREAMS)
+    monkeypatch.setattr(stream, "open_streams", Counter({"others": stream.MAX_STREAMS}))
     problem(client.get(f"/api/cohorts/{cohort}/stream"), 429, "TOO_MANY_STREAMS")
 
 

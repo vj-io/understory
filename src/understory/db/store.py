@@ -29,7 +29,7 @@ def engine() -> Engine:
     s = settings()
     # Each worker thread holds one connection at a time; the rest serve web requests.
     return create_engine(s.database_url, pool_pre_ping=True, pool_size=s.worker_concurrency + 6, max_overflow=10,
-                         connect_args={"connect_timeout": 5})
+                         connect_args={"connect_timeout": 5}, hide_parameters=True)   # rows hold growers' data
 
 
 @contextmanager
@@ -53,16 +53,21 @@ def new_id(prefix: str) -> str:
 
 # ---------------------------------------------------------------- canonical json ----
 
+def clean(s: str) -> str:
+    """Text the database can store: no NUL, and no half of a surrogate pair."""
+    return s.replace("\x00", "").encode("utf-8", "replace").decode()
+
+
 def plain(x: Any) -> Any:
     """Reduce to JSON values that survive a round trip through jsonb unchanged, so hashes can be recomputed."""
     if isinstance(x, dict):
-        return {str(k): plain(v) for k, v in x.items()}
+        return {clean(str(k)): plain(v) for k, v in x.items()}
     if isinstance(x, (list, tuple, set, frozenset)):
         return [plain(v) for v in (sorted(x) if isinstance(x, (set, frozenset)) else x)]
     if isinstance(x, bool) or x is None:
         return x
     if isinstance(x, str):
-        return x.replace("\x00", "")          # jsonb cannot store NUL
+        return clean(x)
     if hasattr(x, "item"):                    # numpy scalar
         return plain(x.item())
     if isinstance(x, float):
@@ -223,6 +228,16 @@ def blob(c: Connection, blob_id: str) -> dict | None:
     return _row(c, "SELECT * FROM blobs WHERE id = :b", b=blob_id)
 
 
+def geometry_key(p: dict) -> str:
+    """Names the boundary and area an evidence item was gathered for."""
+    return sha256(canonical([p["geometry"], p["declared_area_ha"]]))
+
+
+def screened_as_it_stands(c: Connection, p: dict) -> bool:
+    return any(e["kind"] == "screening" and e["payload"].get("geometry_key") == geometry_key(p)
+               for e in evidence(c, p["id"]))
+
+
 def find_evidence(c: Connection, plot_id: str, tool: str, inputs_sha256: str) -> dict | None:
     return _row(c, "SELECT * FROM evidence WHERE plot_id = :p AND tool = :t AND inputs_sha256 = :h",
                 p=plot_id, t=tool, h=inputs_sha256)
@@ -368,7 +383,7 @@ def add_message(c: Connection, plot_id: str, direction: str, language: str, body
                 blob_ids: list[str] | None = None) -> int:
     return _row(c, """INSERT INTO messages (plot_id, direction, language, body, english_gloss, blob_ids)
                       VALUES (:p, :d, :l, :b, :g, :x) RETURNING id""",
-                p=plot_id, d=direction, l=language, b=body.replace("\x00", ""), g=gloss, x=blob_ids or [])["id"]
+                p=plot_id, d=direction, l=language, b=clean(body), g=gloss, x=blob_ids or [])["id"]
 
 
 def messages(c: Connection, plot_id: str) -> list[dict]:

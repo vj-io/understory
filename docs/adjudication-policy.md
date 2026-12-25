@@ -31,7 +31,7 @@ Order matters. **R-UPHOLD is evaluated before documents are looked at.** No quan
 
 ## Documentary evidence
 
-Only items that are **consistent** with the plot (holder, village, and extent agree within tolerance) are counted. Strong and moderate items count only if **dated on or before the cutoff**.
+Only items that are **consistent** with the plot are counted: the holder must match, and the village and the extent must not contradict the plot where the record states them. A record that leaves out the village or the extent is common and still counts. Strong and moderate items count only if **dated on or before the cutoff**.
 
 | Kind | Strength | Weight | Example |
 |---|---|---|---|

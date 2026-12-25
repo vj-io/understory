@@ -35,13 +35,17 @@ def load(c: Connection, plot_id: str) -> dict | None:
     p = store.plot(c, plot_id)
     if p is None:
         return None
-    key = store.sha256(store.canonical([p["geometry"], p["declared_area_ha"]]))
-    events = store.plot_events(c, plot_id)
+    key = store.geometry_key(p)
+    events, evidence = store.plot_events(c, plot_id), store.evidence(c, plot_id)
+    # The chain covers the events; each names the hash of the evidence it added, so the stored items are held to it.
+    sealed = {(e["payload"].get("evidence_id"), e["payload"].get("payload_sha256")) for e in events}
+    untouched = all((e["id"], store.sha256(store.canonical(e["payload"]))) in sealed for e in evidence)
     return {"plot": p, "cohort": store.cohort(c, p["cohort_id"]), "events": events,
-            "evidence": [e for e in store.evidence(c, plot_id) if e["payload"].get("geometry_key") in (None, key)],
+            "evidence": [e for e in evidence if e["payload"].get("geometry_key") in (None, key)],
             "facts": store.facts(c, plot_id), "messages": store.messages(c, plot_id),
             "reviews": store.reviews(c, plot_id), "revisions": store.revisions(c, plot_id),
-            "chain_verified": store.verify_chain(events), "chain_head": events[-1]["hash"] if events else None}
+            "chain_verified": store.verify_chain(events) and untouched,
+            "chain_head": events[-1]["hash"] if events else None}
 
 
 def mapped_area_ha(geometry: dict | None) -> float | None:

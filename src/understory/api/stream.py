@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 
 import anyio
@@ -25,8 +26,9 @@ OVERLAP = timedelta(seconds=10)
 POLL_S = 1.0
 PING_S = 15
 MAX_STREAMS = 100
+MAX_STREAMS_PER_VISITOR = 6
 PAGE = 500
-open_streams = 0
+open_streams: Counter[str] = Counter()            # by visitor
 
 
 def cursor(e: dict) -> str:
@@ -94,24 +96,32 @@ async def _events(tail: Tail):
 class _Stream(EventSourceResponse):
     """Gives its slot back however the response ends, including a client that went away."""
 
+    def __init__(self, visitor: str, *args, **kw):
+        super().__init__(*args, **kw)
+        self.visitor = visitor
+
     async def __call__(self, scope, receive, send):
-        global open_streams
         try:
             await super().__call__(scope, receive, send)
         finally:
-            open_streams -= 1
+            _close(self.visitor)
 
 
-async def open_stream(cohort_id: str, after: str | None) -> EventSourceResponse:
-    # Counted in the event loop with no await between the check and the increment, so the cap holds.
-    global open_streams
+def _close(visitor: str) -> None:
+    open_streams[visitor] -= 1
+    if open_streams[visitor] <= 0:
+        del open_streams[visitor]
+
+
+async def open_stream(cohort_id: str, after: str | None, visitor: str) -> EventSourceResponse:
+    # Counted in the event loop with no await between the check and the increment, so the caps hold.
     tail = Tail(cohort_id, after)
-    if open_streams >= MAX_STREAMS:
+    if open_streams.total() >= MAX_STREAMS or open_streams[visitor] >= MAX_STREAMS_PER_VISITOR:
         raise Problem(429, "TOO_MANY_STREAMS", "Too many live streams are open", headers={"Retry-After": "30"})
-    open_streams += 1
+    open_streams[visitor] += 1
     try:
         await run_in_threadpool(tail.prime)
-        return _Stream(_events(tail), ping=PING_S)
+        return _Stream(visitor, _events(tail), ping=PING_S)
     except BaseException:
-        open_streams -= 1
+        _close(visitor)
         raise

@@ -198,7 +198,7 @@ function OneDocument({ item, n, check, policy }: { item: Evidence; n: number; ch
             <ul className="mt-1 space-y-1">
               {check.holder_match && <li>The holder's name {MATCH[check.holder_match] ?? words(check.holder_match).toLowerCase()}.</li>}
               {check.village_match && <li>The village {MATCH[check.village_match] ?? words(check.village_match).toLowerCase()}.</li>}
-              {check.extent_vs_plot_ratio != null && <li>The area on the record is {check.extent_vs_plot_ratio.toFixed(2)} times the mapped plot.</li>}
+              {check.extent_vs_plot_ratio != null && <li>The mapped plot is {check.extent_vs_plot_ratio.toFixed(2)} times the area on the record.</li>}
               {check.latest_crop_year != null && <li>The latest crop year is {check.latest_crop_year}, {check.on_or_before_cutoff ? "on or before" : "after"} the cutoff.</li>}
               {check.contradictions.map((c) => <li key={c} className="font-medium text-cherry">{sentence(c)}.</li>)}
             </ul>

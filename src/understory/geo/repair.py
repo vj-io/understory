@@ -11,9 +11,12 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass, field
 
+import numpy as np
+import shapely
 from shapely import make_valid
 from shapely.geometry import MultiPoint, mapping
 from shapely.geometry.polygon import orient
+from shapely.strtree import STRtree
 
 from .coords import BBox
 from .validate import GeoPolicy, Issue, as_polygon, has_errors, validate_geometry
@@ -80,6 +83,16 @@ def fix_winding(geometry: dict) -> dict:
     return _plain(mapping(type(geom)([orient(p, sign=1.0) for p in geom.geoms])))
 
 
+MAX_CROSSINGS = 50                   # a walked boundary crosses itself once or twice; make_valid slows down steeply
+
+
+def _crossings(pts: list) -> int:
+    """How often the sides of a ring meet, apart from each side with itself and its two neighbours."""
+    a = np.asarray(pts, dtype=float)[:, :2]
+    sides = shapely.linestrings(np.stack([a, np.roll(a, -1, axis=0)], axis=1))
+    return max(0, STRtree(sides).query(sides, predicate="intersects").shape[1] - 3 * len(sides)) // 2
+
+
 def untangle(geometry: dict) -> tuple[dict, bool]:
     """Fix a self-intersecting single polygon. Returns (geometry, lossy).
 
@@ -95,6 +108,8 @@ def untangle(geometry: dict) -> tuple[dict, bool]:
     hull = MultiPoint(pts).convex_hull
     if hull.geom_type == "Polygon" and len(hull.exterior.coords) - 1 == len({tuple(p) for p in pts}):
         return _plain(mapping(orient(hull, sign=1.0))), False
+    if _crossings(pts) > MAX_CROSSINGS:                  # a scribble, not a boundary: the grower walks it again
+        return geometry, False
     fixed = make_valid(as_polygon(geometry))
     parts = [g for g in getattr(fixed, "geoms", [fixed]) if g.geom_type == "Polygon"]
     if not parts:

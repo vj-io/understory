@@ -115,7 +115,8 @@ Precedents influence explanation and the reviewer's view. They do not change the
 ## 4. Audit trail and replay
 
 - `events` rows are append-only. Each stores `prev_hash` and `hash = sha256(prev_hash + canonical_json(row))`. The API re-computes the chain when a plot is read and reports `chain_verified`.
-- The dossier prints the final hash. Anyone holding the event export can check that the dossier matches the run that produced it.
+- Each `EVIDENCE_ADDED` event carries the hash of the evidence item it stored, and `chain_verified` also requires every stored item to match its hash. Facts, the verdict and the narrative are derived from that evidence and are not hashed themselves.
+- The dossier prints the final hash. Anyone holding the event export can check that the log is complete and unchanged, and that the evidence is what the log recorded. The hashes are not signed: someone with write access to the whole database could rebuild the chain, so a deployment that must rule that out publishes the final hashes elsewhere.
 - **Replay** streams a cohort's stored events through the same SSE endpoint with inter-event gaps divided by a speed factor. Nothing is simulated: it is the recording of a real run, and the banner gives the recording date. `scripts/record_replay.py` marks a finished cohort as the demo recording.
 
 ## 5. Latency and throughput
@@ -132,10 +133,10 @@ Precedents influence explanation and the reviewer's view. They do not change the
 |---|---|
 | Instructions hidden in a document, spreadsheet cell or grower message | Agents that read untrusted content (Intake, Archivist, Liaison inbound) have exactly one tool, `submit`, whose input is a fixed schema. They cannot fetch, send or change state. Content is wrapped in tags and the shared prompt states it is data. Extracted values are cross-checked by code (parsers, validators, consistency checks) before use |
 | A model talked into clearing a plot | Structurally impossible: section 3 of `architecture.md` |
-| Abuse of the public demo for cost or scraping | Replay by default; per-visitor and daily caps on live runs; upload size and row caps; no arbitrary URLs are ever fetched (imagery hosts are fixed in configuration) |
+| Abuse of the public demo for cost or scraping | Replay by default; per-visitor (one IPv6 /64 counts as one) and daily caps on live runs, messages, stored files and live streams; upload size and row caps; no arbitrary URLs are ever fetched (imagery hosts are fixed in configuration) |
 | Server-side request forgery | The service fetches only from an allowlist of imagery hosts defined in the region pack; no user-supplied URL is dereferenced |
-| Malicious uploads | Size limit; type sniffing; spreadsheets parsed as data only (no formula evaluation); images re-encoded before storage; archives refused |
-| Secret leakage | Keys only in environment variables; never placed in prompts or logs; `.env` ignored by git; a pre-commit secret scan |
+| Malicious uploads | Size limit; type sniffing; values, elements and text counted before they are built in memory; one file read or decoded at a time; spreadsheets parsed as data only (no formula evaluation); images re-encoded before storage; archives refused; boundaries that cross themselves many times or span a region go back to the grower unscreened |
+| Secret leakage | Keys only in environment variables; never placed in prompts or logs; `.env` ignored by git; a secret scan of the tracked files in continuous integration |
 | Unauthorised approvals | Review endpoints require `X-Reviewer-Token` outside demo mode; every review records the reviewer and justification. Production would use proper accounts and roles |
 | Tampering with history | Hash-chained events; no update or delete paths in the application for `events` |
 | Polygon shopping (resubmitting a shifted boundary until it passes) | Flags are sticky; geometry history is kept; GEOMETRY_CHANGED_AFTER_FLAG forces review |

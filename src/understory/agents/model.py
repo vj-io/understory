@@ -89,6 +89,13 @@ def _claims(text: str) -> list[str]:
     return [f"never write {m[0]!r}: say what the evidence is consistent with" for m in _CLAIM.finditer(text)]
 
 
+def _loose(name: str, text: str) -> list[str]:
+    """Text that people read and that cites no facts: no figures and no claims."""
+    bare = claims.bare_numbers(text)
+    figures = [f"say it without figures: {', '.join(bare[:5])}"] if bare else []
+    return [f"{name}: {p}" for p in figures + _claims(text)]
+
+
 # ---------------------------------------------------------------- intake and geometry ----
 
 def _region(ctx) -> dict:
@@ -116,7 +123,8 @@ def survey(ctx, issues: list[dict], geometry: dict, declared_area_ha: float | No
     content = [_tag("issues", issues), _tag("geometry", geometry), _tag("declared_area_ha", declared_area_ha),
                _tag("repairs_tried", tried), _tag("region", _region(ctx) | {"bbox": ctx.region["bbox"]})]
     try:
-        return _ask(ctx, "surveyor", "surveyor", content, RepairPlan)
+        return _ask(ctx, "surveyor", "surveyor", content, RepairPlan,
+                    lambda out: [p for text in out.ask_farmer for p in _loose("ask_farmer", text)])
     except BudgetExhausted as exc:
         return _by_rules(ctx, "surveyor", str(exc), rules.survey(ctx, issues, geometry, declared_area_ha, tried))
 
@@ -135,6 +143,7 @@ def scout(ctx, view: dict) -> EvidencePlan:
             kinds = r.args.get("kinds", ["land_record"])
             if r.tool == "request_documents" and kinds not in (["land_record"], ["registration"]):
                 out.append('kinds must be ["land_record"] or ["registration"]: one request to the grower at a time')
+            out += _loose("why", r.why)
         return out
 
     content = [_tag("flags", view["flags"]), _tag("evidence_so_far", {k: v for k, v in view.items() if k != "flags"}),
@@ -160,11 +169,11 @@ def _image(data: bytes) -> dict:
                                         "data": base64.standard_b64encode(data).decode()}}
 
 
-def _look(ctx, prompt: str, image: bytes, about: str, schema):
+def _look(ctx, prompt: str, image: bytes, about: str, schema, check=None):
     """None when the model cannot give a usable answer: the document then goes to a person."""
     content = ["<document>", _image(image), f"</document>\n{about}"]
     try:
-        return _ask(ctx, "archivist", prompt, content, schema, model="reasoning")
+        return _ask(ctx, "archivist", prompt, content, schema, check, model="reasoning")
     except (BudgetExhausted, ModelOutputError):
         return None
 
@@ -174,7 +183,8 @@ def read_record(ctx, image: bytes, media_type: str) -> LandRecordExtraction | No
 
 
 def look_at_photo(ctx, image: bytes, media_type: str) -> PhotoAssessment | None:
-    return _look(ctx, "archivist_photo", image, _tag("commodity", ctx.plot["commodity"]), PhotoAssessment)
+    return _look(ctx, "archivist_photo", image, _tag("commodity", ctx.plot["commodity"]), PhotoAssessment,
+                 lambda out: _loose("notes", out.notes))
 
 
 # ---------------------------------------------------------------- adjudication ----

@@ -8,10 +8,18 @@ the agent. This makes a hallucinated number structurally impossible to ship.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 _TOKEN = re.compile(r"\[\[f:([a-z0-9_.]+)\]\]")
 _DIGIT_RUN = re.compile(r"\d[\d.,/:-]*")
+_TOUCHING = re.compile(r"\]\](?=\[\[)")                # two figures side by side would read as one
+# A measured quantity in words. "One season" or "three corners" stays allowed: it is not a measurement.
+_COUNT = (r"(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen"
+          r"|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|dozen|hundred|thousand|million|half|quarter|third)s?")
+_UNIT = r"(?:hectares?|ha|acres?|guntas?|cents?|per\s?cent|met(?:re|er)s?|trees?|seasons?|years?|plot)"
+_SPELLED = re.compile(rf"\b(?:{_COUNT}[\s-]+(?:(?:and|a|an|of|the|to|or|{_COUNT})[\s-]+)*{_UNIT}"
+                      r"|one\s+(?:hectare|acre|per\s?cent))\b", re.I)
 # Proper names that contain digits and are not claims.
 ALLOWED_LITERALS = ("Sentinel-2", "GFC2020", "WGS84", "WGS 84", "RFC 7946", "ISO 3166-1", "(EU) 2023/1115")
 
@@ -43,11 +51,12 @@ def referenced_facts(template: str) -> list[str]:
 
 
 def bare_numbers(template: str) -> list[str]:
-    """Digit sequences written directly instead of through a fact token."""
+    """Figures written directly instead of through a fact token: in digits, as number signs or in words."""
     text = _TOKEN.sub(" ", template)
     for literal in ALLOWED_LITERALS:
         text = text.replace(literal, " ")
-    return _DIGIT_RUN.findall(text)
+    signs = [ch for ch in text if unicodedata.category(ch) in ("Nl", "No")]           # ½, Ⅻ, ②: numbers, not digits
+    return _DIGIT_RUN.findall(text) + signs + _SPELLED.findall(text) + _TOUCHING.findall(template)
 
 
 def check(template: str, facts: dict[str, Fact]) -> None:

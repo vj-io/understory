@@ -4,6 +4,9 @@ from __future__ import annotations
 import hashlib
 import hmac
 import ipaddress
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from fastapi import Request
 from sqlalchemy import Connection
@@ -12,6 +15,8 @@ from ..config import settings
 from . import queries
 from .problems import Problem
 from .security import signed_in
+
+_one_at_a_time = threading.Lock()
 
 
 def client_address(request: Request) -> str:
@@ -37,23 +42,54 @@ def client_address(request: Request) -> str:
 
 
 def visitor_hash(request: Request) -> str:
+    address = client_address(request)
+    try:
+        ip = ipaddress.ip_address(address)
+        if ip.version == 6 and not ip.ipv4_mapped:           # one household or phone holds a whole /64
+            address = str(ipaddress.ip_network((ip, 64), strict=False))
+    except ValueError:
+        pass
     # Salted with a server secret that is the same in every process and across restarts.
     s = settings()
     salt = s.database_url + (s.reviewer_token.get_secret_value() if s.reviewer_token else "")
-    return hmac.new(salt.encode(), client_address(request).encode(), hashlib.sha256).hexdigest()
+    return hmac.new(salt.encode(), address.encode(), hashlib.sha256).hexdigest()
 
 
-def spend_live_run(c: Connection, visitor: str, plots: int) -> None:
-    """Count a run against the caps, or refuse it. The caller's transaction creates the cohort too."""
+def room_for_files(c: Connection) -> None:
+    """The database holds the pictures, and a free one is small: stop taking new ones before it is full."""
+    if settings().demo_mode and queries.stored_mb(c) > settings().max_stored_mb:
+        raise Problem(503, "STORAGE_FULL", "The demo has no room for more files today",
+                      "visitors' files are deleted after a day; the recorded run stays open", {"Retry-After": "3600"})
+
+
+def allow_live_run(c: Connection, visitor: str, plots: int) -> None:
+    """Refuse a run that would pass a cap."""
     s = settings()
-    queries.lock_live_runs(c)
+    room_for_files(c)
     mine, total = queries.live_run_plots(c, visitor)
     if mine + plots > s.live_run_per_ip_cap or total + plots > s.live_run_daily_cap:
         which = "your" if mine + plots > s.live_run_per_ip_cap else "the site's"
         raise Problem(429, "LIVE_RUN_LIMIT", "The limit for live runs is reached",
                       f"this run of {plots} plots would pass {which} limit for 24 hours; the recorded run stays open",
                       headers={"Retry-After": "3600"})
+
+
+def spend_live_run(c: Connection, visitor: str, plots: int) -> None:
+    """Count a run against the caps, or refuse it. The caller's transaction creates the cohort too."""
+    queries.lock_live_runs(c)
+    allow_live_run(c, visitor, plots)
     queries.add_live_run(c, visitor, plots)
+
+
+@contextmanager
+def heavy_work() -> Iterator[None]:
+    """One file is parsed or decoded at a time, so memory holds one of them however many visitors send one."""
+    if not _one_at_a_time.acquire(timeout=20):
+        raise Problem(503, "BUSY", "The service is reading other files", "try again in a moment", {"Retry-After": "10"})
+    try:
+        yield
+    finally:
+        _one_at_a_time.release()
 
 
 def read_only() -> Problem:

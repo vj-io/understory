@@ -61,7 +61,7 @@ class StepContext:
         return tuple(self.region["bbox"])
 
     def geometry_key(self) -> str:
-        return store.sha256(store.canonical([self.plot["geometry"], self.plot["declared_area_ha"]]))
+        return store.geometry_key(self.plot)
 
     def emit(self, type_: str, actor: str, payload: dict) -> None:
         with store.tx() as c:

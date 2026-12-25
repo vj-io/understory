@@ -28,6 +28,8 @@ def review(plot_id: str, reviewer: str, decision: str, justification: str) -> No
         if decision == "approve":
             if p["verdict"] is None:
                 raise Refused("NOT_ASSESSED", "the plot was never screened, so there is nothing to approve")
+            if not store.screened_as_it_stands(c, p):
+                raise Refused("BOUNDARY_NOT_SCREENED", "the boundary changed after the plot was screened")
             new, step = st.APPROVED, "package"
         elif decision == "reject":
             new, step = st.REJECTED, None

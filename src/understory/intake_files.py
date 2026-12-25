@@ -18,15 +18,18 @@ from itertools import islice
 from xml.etree import ElementTree
 from xml.parsers import expat
 
-from PIL import Image, ImageOps
+from PIL import Image
 
 from .agents.rules import _match
 
 MAX_GRID_ROWS = 20_000
 MAX_COLUMNS = 200
-MAX_UNZIPPED = 40 * 1024 * 1024
-MAX_PIXELS = 40_000_000
-MAX_VERTICES = 10_000
+MAX_UNZIPPED = 16 * 1024 * 1024
+MAX_TEXT = 12 * 1024 * 1024              # characters in all cells: one long shared string can fill every cell
+MAX_PIXELS = 17_000_000                  # what is decoded into memory; a larger photograph is read at a smaller scale
+MAX_PIXELS_STATED = 120_000_000
+PHOTO_EDGE = 3000                        # pixels: more than a model or a dossier shows
+MAX_VERTICES = 2_000                     # a four-kilometre boundary walked with a point every two metres
 _POINT_HEADER = re.compile(r"(point|vertex|corner|pt|seq|sequence)( ?(no|number|id|#))?\.?|ಬಿಂದು|പോയിന്റ്|புள்ளி")
 
 
@@ -42,8 +45,10 @@ def parse(filename: str, data: bytes, max_rows: int) -> tuple[list[dict], list[s
     """Submissions, and what was skipped. The kind of file is read from its content, not its name."""
     name = re.split(r"[\\/]", filename or "")[-1].replace("\x00", "")[:120] or "upload"
     skipped: list[str] = []
+    # Small values cost far more memory once read than they take in the file, so they are counted before.
+    pieces = 200_000 + 200 * max_rows
     if data.startswith(b"PK\x03\x04"):
-        subs = _rows(name, _xlsx(data, skipped), skipped)
+        subs = _rows(name, _xlsx(data, skipped, pieces), skipped)
     elif data.startswith((b"\x89PNG", b"\xff\xd8\xff", b"%PDF", b"\x1f\x8b", b"Rar!", b"7z\xbc\xaf")):
         raise BadUpload("UNSUPPORTED_FILE", "send a CSV, XLSX, GeoJSON, KML or GPX file")
     else:
@@ -52,16 +57,22 @@ def parse(filename: str, data: bytes, max_rows: int) -> tuple[list[dict], list[s
         if "\x00" in text:
             raise BadUpload("UNSUPPORTED_FILE", "the file is binary, not a table or a map file")
         if head in ("{", "["):
-            subs = _geojson(name, text)
+            if text.count(",") > pieces:
+                raise BadUpload("FILE_TOO_LARGE", "the file holds too many values")
+            subs = _geojson(name, text, max_rows)
         elif head == "<":
-            subs = _xml_file(name, data)
+            subs = _xml_file(name, data, pieces, max_rows)
         else:
             subs = _rows(name, _csv(text), skipped)
     if not subs:
         raise BadUpload("NO_ROWS", "no rows or plots were found in the file")
-    if len(subs) > max_rows:
-        raise BadUpload("TOO_MANY_PLOTS", f"the file holds {len(subs)} plots; the limit is {max_rows}")
+    _within(len(subs), max_rows)
     return subs, skipped
+
+
+def _within(plots: int, max_rows: int) -> None:
+    if plots > max_rows:
+        raise BadUpload("TOO_MANY_PLOTS", f"the file holds too many plots; the limit is {max_rows}")
 
 
 def _decode(data: bytes) -> str:
@@ -110,6 +121,8 @@ def _number_like(cell: str) -> bool:
 
 
 def _rows(name: str, grid: list[tuple[int, list[str]]], skipped: list[str]) -> list[dict]:
+    if sum(len(c) for _, r in grid for c in r) > MAX_TEXT:
+        raise BadUpload("FILE_TOO_LARGE", "the cells hold too much text")
     widths = Counter(_filled(r) for _, r in grid if _filled(r) > 1)
     if not widths:
         raise BadUpload("UNSUPPORTED_FILE", "no table with a header row and at least two columns was found")
@@ -206,6 +219,9 @@ def _corner(fields: dict, cols: dict) -> str:
 
 
 def _sub(source: str, fields: dict, problem: str | None = None) -> dict:
+    if len(fields) > MAX_COLUMNS:
+        fields = dict(islice(fields.items(), MAX_COLUMNS))
+        problem = problem or f"the plot has more than {MAX_COLUMNS} properties"
     sub = {"source": source, "fields": fields, "documents": []}
     if problem:
         sub["problem"] = problem
@@ -214,8 +230,10 @@ def _sub(source: str, fields: dict, problem: str | None = None) -> dict:
 
 # ---------------------------------------------------------------- XML ----
 
-def _xml(data: bytes) -> ElementTree.Element:
+def _xml(data: bytes, pieces: int) -> ElementTree.Element:
     """An element tree with namespaces dropped. A DTD or an entity declaration refuses the whole file."""
+    if data.count(b"<") + data.count(b"=") > 4 * pieces:       # tags and attributes
+        raise BadUpload("FILE_TOO_LARGE", "the file holds too many elements")
     builder, depth = ElementTree.TreeBuilder(), 0
 
     def refuse(*_):
@@ -247,7 +265,7 @@ def _xml(data: bytes) -> ElementTree.Element:
 
 # ---------------------------------------------------------------- XLSX ----
 
-def _xlsx(data: bytes, skipped: list[str]) -> list[tuple[int, list[str]]]:
+def _xlsx(data: bytes, skipped: list[str], pieces: int) -> list[tuple[int, list[str]]]:
     budget = MAX_UNZIPPED
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
@@ -264,7 +282,7 @@ def _xlsx(data: bytes, skipped: list[str]) -> list[tuple[int, list[str]]]:
             budget -= len(raw)
             if budget < 0:
                 raise BadUpload("FILE_TOO_LARGE", "the workbook unpacks to more than the limit")
-            return _xml(raw)
+            return _xml(raw, pieces)
 
         rels = part("xl/_rels/workbook.xml.rels")
         targets = {} if rels is None else {r.get("Id"): r.get("Target", "") for r in rels.iter("Relationship")}
@@ -346,6 +364,8 @@ class _Unreadable(ValueError):
 class _Num(float):
     """A JSON number that remembers how it was written."""
 
+    __slots__ = ("text",)
+
     def __new__(cls, text: str):
         number = super().__new__(cls, text)
         number.text = text
@@ -353,7 +373,7 @@ class _Num(float):
 
 
 def _decimals(text: str) -> int:
-    return max(0, -Decimal(text).as_tuple().exponent)
+    return min(15, max(0, -Decimal(text).as_tuple().exponent))        # a float carries no more
 
 
 def _position(text_lon: str, text_lat: str, decimals: list[int]) -> list[float]:
@@ -410,7 +430,7 @@ def _json_rings(rings, decimals: list[int]) -> list:
     return [[_json_position(p, decimals) for p in ring] for ring in rings]
 
 
-def _geojson(name: str, text: str) -> list[dict]:
+def _geojson(name: str, text: str, max_rows: int) -> list[dict]:
     def constant(value):
         raise BadUpload("BAD_GEOJSON", f"{value} is not a number")
 
@@ -428,6 +448,7 @@ def _geojson(name: str, text: str) -> list[dict]:
     else:
         raise BadUpload("BAD_GEOJSON", "expected a FeatureCollection, a Feature or a geometry")
 
+    _within(len(features), max_rows)
     out = []
     for n, feature in enumerate(features, 1):
         source, feature = f"{name} feature {n}", feature if isinstance(feature, dict) else {}
@@ -454,17 +475,19 @@ def _geojson(name: str, text: str) -> list[dict]:
     return out
 
 
-def _xml_file(name: str, data: bytes) -> list[dict]:
-    root = _xml(data)
+def _xml_file(name: str, data: bytes, pieces: int, max_rows: int) -> list[dict]:
+    root = _xml(data, pieces)
     if root.tag == "kml":
+        _within(sum(1 for _ in root.iter("Placemark")), max_rows)
         return _kml(name, root)
     if root.tag == "gpx":
+        _within(sum(1 for tag in ("trk", "rte", "wpt") for _ in root.iter(tag)), max_rows)
         return _gpx(name, root)
     raise BadUpload("UNSUPPORTED_FILE", "the XML is neither KML nor GPX")
 
 
 def _kml_positions(element: ElementTree.Element, decimals: list[int]) -> list[list[float]]:
-    tuples = (element.findtext(".//coordinates") or "").split()
+    tuples = (element.findtext(".//coordinates") or "").split(maxsplit=MAX_VERTICES)
     if not tuples or len(tuples) > MAX_VERTICES:
         raise _Unreadable("the shape has no coordinates" if not tuples else "the boundary has too many points")
     out = []
@@ -538,25 +561,34 @@ def _gpx(name: str, root: ElementTree.Element) -> list[dict]:
 
 # ---------------------------------------------------------------- documents ----
 
+_FLIP = Image.Transpose
+_TURNS = {2: _FLIP.FLIP_LEFT_RIGHT, 3: _FLIP.ROTATE_180, 4: _FLIP.FLIP_TOP_BOTTOM, 5: _FLIP.TRANSPOSE,
+          6: _FLIP.ROTATE_270, 7: _FLIP.TRANSVERSE, 8: _FLIP.ROTATE_90}      # EXIF orientation
+
+
 def clean_image(data: bytes) -> tuple[bytes, str]:
     """Re-encode a PNG or JPEG: pixels only, plus where and when the photograph was taken."""
     try:
         with Image.open(io.BytesIO(data), formats=["PNG", "JPEG"]) as image:
+            if image.width * image.height > MAX_PIXELS_STATED:
+                raise BadUpload("IMAGE_TOO_LARGE", "the image has too many pixels")
+            kind = "PNG" if image.format == "PNG" else "JPEG"          # a phone's MPO is a JPEG with extra pictures
+            if image.format != "PNG":
+                image.draft(None, (PHOTO_EDGE, PHOTO_EDGE))            # decodes at a half, a quarter or an eighth
             if image.width * image.height > MAX_PIXELS:
                 raise BadUpload("IMAGE_TOO_LARGE", "the image has too many pixels")
-            kind = image.format
             exif = image.getexif()
             gps = {k: v for k, v in exif.get_ifd(0x8825).items() if k in range(1, 8) or k == 29}
             taken, stamp = exif.get_ifd(0x8769).get(0x9003), exif.get(0x0132)
-            image.load()
-            upright = ImageOps.exif_transpose(image)
-            alpha = kind == "PNG" and ("A" in upright.getbands() or "transparency" in upright.info)
-            pixels = upright.convert("RGBA" if alpha else "RGB")
+            alpha = kind == "PNG" and ("A" in image.getbands() or "transparency" in image.info)
+            bare = image.convert("RGBA" if alpha else "RGB")
+            if turn := _TURNS.get(exif.get(0x0112)):
+                bare = bare.transpose(turn)
     except BadUpload:
         raise
     except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
         raise BadUpload("BAD_IMAGE", "not a PNG or JPEG image that can be read") from exc
-    bare = Image.frombytes(pixels.mode, pixels.size, pixels.tobytes())   # no comments, profiles or text chunks
+    bare.info = {}                                           # no comments, profiles or text chunks
     keep = Image.Exif()
     if gps:
         keep[0x8825] = gps
