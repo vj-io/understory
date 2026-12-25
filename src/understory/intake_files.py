@@ -113,7 +113,8 @@ def _rows(name: str, grid: list[tuple[int, list[str]]], skipped: list[str]) -> l
     widths = Counter(_filled(r) for _, r in grid if _filled(r) > 1)
     if not widths:
         raise BadUpload("UNSUPPORTED_FILE", "no table with a header row and at least two columns was found")
-    width = widths.most_common(1)[0][0]
+    # The header names every column, so it is as wide as the widest of the usual rows (not of a stray wide one).
+    width = min(max(_filled(r) for _, r in grid[:50]), widths.most_common(1)[0][0] + 1)
     need = max(2, math.ceil(width * 0.6))
     start = next((i for i, (_, r) in enumerate(grid)
                   if _filled(r) >= need and sum(map(_number_like, r)) < _filled(r) / 2), None)
@@ -175,8 +176,7 @@ def _join_vertices(name: str, header: list[str], rows: list[tuple[int, dict, str
         first, fields = group[0][0], dict(group[0][1])
         source, notes = f"{name} row {first}", []
         if len(group) > 1:
-            corners = [f"{r[cols['lat']]}, {r[cols['lon']]}" if "lat" in cols and "lon" in cols and cols["lat"] in r
-                       and cols["lon"] in r else r.get(cols.get("coordinates", ""), "") for _, r, _ in group]
+            corners = [_corner(r, cols) for _, r, _ in group]
             if all(corners):
                 for h in (cols.get("lat"), cols.get("lon"), cols.get("coordinates"), point):
                     fields.pop(h, None)
@@ -192,6 +192,17 @@ def _join_vertices(name: str, header: list[str], rows: list[tuple[int, dict, str
             sub["notes"] = notes
         subs.append(sub)
     return subs
+
+
+def _corner(fields: dict, cols: dict) -> str:
+    """One corner as text the coordinate parser reads, built from the cells as written; empty if incomplete."""
+    if "lat" not in cols or "lon" not in cols:
+        return fields.get(cols["coordinates"], "")
+    lat, lon = fields.get(cols["lat"]), fields.get(cols["lon"])
+    if not (lat and lon):
+        return ""
+    # With decimal commas a comma between the two cannot be told from a decimal point.
+    return f"{lat} {lon}" if "," in lat + lon else f"{lat}, {lon}"
 
 
 def _sub(source: str, fields: dict, problem: str | None = None) -> dict:
