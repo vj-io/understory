@@ -125,7 +125,7 @@ def survey(ctx, issues: list[dict], geometry: dict, declared_area_ha: float | No
     try:
         return _ask(ctx, "surveyor", "surveyor", content, RepairPlan,
                     lambda out: [p for text in out.ask_farmer for p in _loose("ask_farmer", text)])
-    except BudgetExhausted as exc:
+    except (BudgetExhausted, ModelOutputError) as exc:
         return _by_rules(ctx, "surveyor", str(exc), rules.survey(ctx, issues, geometry, declared_area_ha, tried))
 
 
@@ -151,7 +151,7 @@ def scout(ctx, view: dict) -> EvidencePlan:
                _tag("budget", {"rounds_left": view["rounds_left"], "tokens_left": budget_left(ctx.id)})]
     try:
         return _ask(ctx, "scout", "scout", content, EvidencePlan, check)
-    except BudgetExhausted as exc:
+    except (BudgetExhausted, ModelOutputError) as exc:
         return _by_rules(ctx, "scout", str(exc), rules.scout(ctx, view))
 
 
@@ -210,7 +210,7 @@ def _ungrounded(name: str, text: str, facts: dict[str, claims.Fact]) -> list[str
     try:
         claims.check(text, facts)
     except claims.UngroundedNarrative as exc:
-        return [f"{name}: {exc}. Write a figure as [[f:fact_id]], or without digits"]
+        return [f"{name}: {exc}. Cite the figure as [[f:fact_id]], or leave the quantity out"]
     return []
 
 

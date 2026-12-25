@@ -140,6 +140,16 @@ def test_scout_plan_that_repeats_or_misuses_a_tool_is_sent_back(ctx, api, view, 
     assert reason in sent(api.bodies[1])
 
 
+def test_a_scout_or_surveyor_that_cannot_keep_to_the_rules_is_replaced_by_code(ctx, api, db):  # noqa: F811
+    """A figure in a one-line reason must not cost the grower the plot."""
+    wordy = {"done": False, "requests": [{"tool": "landcover_context", "args": {}, "why": "Cover in 2020."}]}
+    api.script = [message(wordy)] * 2
+    assert model.scout(ctx, VIEW) == rules.scout(ctx, VIEW)
+    api.script = [message({"operations": [], "ask_farmer": ["Send 6 corners."], "rationale": "x"})] * 2
+    assert model.survey(ctx, [], {}, 1.0, []) == rules.survey(ctx, [], {}, 1.0, [])
+    assert [e["status"] for e in events(db, ctx)[-2:]] == ["rules used instead of the model"] * 2
+
+
 @pytest.mark.parametrize("good", [plan("s2_timeseries", widen_months=1), plan("s2_change_date"),
                                   plan("request_documents"), plan("request_documents", kinds=["registration"])])
 def test_scout_plan_within_the_rules_passes_at_once(ctx, api, good):  # noqa: F811
