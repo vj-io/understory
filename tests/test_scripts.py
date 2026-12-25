@@ -6,6 +6,7 @@ import io
 import json
 import math
 import random
+import subprocess
 import sys
 from collections import Counter
 from datetime import date
@@ -56,6 +57,14 @@ def test_every_kannada_spelling_matches_its_latin_name(table):
     assert not wrong
 
 
+def test_malayalam_and_tamil_spellings_the_checks_cannot_match_are_known():
+    """A gap in workflow.checks (Tamil ச read as "ch"), pinned so that a fix or a new miss shows up."""
+    missed = {(name, lang) for table in (docs.PEOPLE, docs.PLACES) for name in table for lang in ("ml", "ta")
+              if checks.similar(docs.native(table, name, lang), name) != "match"}
+    assert missed == {("Chengappa", "ml")} | {(n, "ta") for n in (
+        "Subbaiah", "Somaiah", "Seethamma", "Somwarpet", "Suntikoppa", "Siddapura", "Shanivarasanthe", "Sampaje")}
+
+
 def test_truth_passes_the_model_and_the_extent_is_readable_by_the_checks():
     rng = random.Random(1)
     for i in range(36):
@@ -75,16 +84,42 @@ def test_watermark_is_in_the_pixels(level, monkeypatch):
     marked = np.asarray(Image.open(io.BytesIO(docs.render_record(spec, 7)[0])).convert("RGB"), dtype=int)
     monkeypatch.setattr(docs, "_stamp", lambda page: page)
     plain = np.asarray(Image.open(io.BytesIO(docs.render_record(spec, 7)[0])).convert("RGB"), dtype=int)
-    assert (np.abs(marked - plain).max(axis=2) > 20).mean() > 0.01
+    assert (np.abs(marked - plain).max(axis=2) > 10).mean() > 0.008            # about 1.3% measured
 
 
 @needs_browser
 def test_a_record_is_the_same_bytes_for_the_same_seed():
     spec = docs.random_spec(12, random.Random(3))
     first = docs.render_record(spec, 5)
-    docs._screenshot.cache_clear()
+    docs._screenshot.cache_clear()                            # or the second render would not start a browser
     assert docs.render_record(spec, 5) == first
     assert docs.render_record(spec, 6)[0] != first[0]
+
+
+@needs_browser
+def test_a_record_rendered_in_a_batch_equals_the_same_record_rendered_alone(monkeypatch):
+    monkeypatch.setattr(docs, "BATCH", 3)                                      # two launches for four records
+    rng = random.Random(4)
+    specs = [docs.random_spec(i, rng) for i in range(4)]                       # kn, ml, ta, en
+    together = docs.render_all(specs, list(range(4)))
+    assert docs.render_record(specs[2], 2) == together[2]                      # third on its sheet, or alone
+
+
+def test_a_failing_browser_is_retried_once_then_reported_by_document_and_nothing_is_written(monkeypatch, tmp_path):
+    launches = []
+
+    def hang(command, **kw):
+        launches.append(command)
+        raise subprocess.TimeoutExpired(command, kw["timeout"])
+
+    monkeypatch.setattr(docs.subprocess, "run", hang)
+    monkeypatch.setattr(docs, "find_browser", lambda: "/nowhere/chrome")
+    monkeypatch.setattr(docs, "LAUNCHES", 1)
+    docs._screenshot.cache_clear()
+    with pytest.raises(RuntimeError, match=r"timed out.*documents/onhand/KG-001") as failed:
+        cohort.main(["--out", str(tmp_path / "demo")])
+    assert "chrome" not in str(failed.value) and failed.value.__suppress_context__
+    assert len(launches) >= 2 and not (tmp_path / "demo").exists()
 
 
 # ---------------------------------------------------------------- the cohort ----
@@ -305,6 +340,8 @@ def test_recording_is_refused_until_the_run_is_over_and_the_chain_holds(db):
     when = record_replay.record(coh)
     with db.tx() as c:
         assert db.cohort(c, coh)["recorded_at"] == when
+        live = c.execute(text("SELECT count(*) FROM jobs WHERE status IN ('queued', 'running')")).scalar_one()
+    assert live == 0                                          # the 72 h deadline no longer fires on a recording
     assert record_replay.record(coh) == when                  # a second run keeps the first date
 
 

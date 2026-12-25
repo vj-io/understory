@@ -32,6 +32,7 @@ FONTS = ROOT / "data" / "fonts"
 WATERMARK = "SYNTHETIC SAMPLE \u2014 NOT A GOVERNMENT RECORD"
 SIZE = (1000, 1400)
 LEVELS = ("clean", "phone", "hard")
+BATCH, LAUNCHES, LAUNCH_S = 10, 2, 180     # pages per browser launch, launches at once, seconds allowed per launch
 
 # Given names and places, written by hand in each script. tests/test_scripts.py checks every Kannada spelling against
 # workflow.checks.similar. They still need a native reader. Some Malayalam and Tamil spellings do not match there
@@ -176,19 +177,44 @@ def find_browser() -> str | None:
     return str(mac) if mac.is_file() else shutil.which("chromium") or shutil.which("google-chrome")
 
 
-@lru_cache(maxsize=64)
-def _screenshot(html: str) -> bytes:
+@lru_cache(maxsize=8)
+def _screenshot(pages: tuple[str, ...]) -> bytes:
+    """One browser launch for several pages: one tall PNG with page i starting at i * SIZE[1]."""
     browser = find_browser()
     if not browser:
         raise RuntimeError("no Chromium found: set UNDERSTORY_CHROME to a Chrome or headless-shell binary")
+    width, height = SIZE[0], SIZE[1] * len(pages)
     with tempfile.TemporaryDirectory() as tmp:
-        page, shot = Path(tmp, "page.html"), Path(tmp, "page.png")
-        page.write_text(html, encoding="utf-8")
+        frames = ""
+        for i, html in enumerate(pages):
+            Path(tmp, f"{i}.html").write_text(html, encoding="utf-8")
+            frames += f"<iframe src='{i}.html' scrolling='no'></iframe>"
+        sheet, shot = Path(tmp, "sheet.html"), Path(tmp, "sheet.png")
+        style = f"html,body{{margin:0;width:{width}px;height:{height}px;overflow:hidden}}" \
+                f"iframe{{display:block;border:0;width:{width}px;height:{SIZE[1]}px}}"
+        sheet.write_text(f"<!doctype html><style>{style}</style>{frames}", encoding="utf-8")
         subprocess.run([browser, "--headless", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
                         "--allow-file-access-from-files", f"--user-data-dir={tmp}/profile",
-                        f"--window-size={SIZE[0]},{SIZE[1]}", "--force-device-scale-factor=1",
-                        f"--screenshot={shot}", page.as_uri()], check=True, capture_output=True, timeout=90)
+                        f"--window-size={width},{height}", "--force-device-scale-factor=1",
+                        f"--screenshot={shot}", sheet.as_uri()], check=True, capture_output=True, timeout=LAUNCH_S)
         return shot.read_bytes()
+
+
+def _pages(pages: tuple[str, ...], names: list[str]) -> list[Image.Image]:
+    """The pages of one launch, cut apart. A launch that fails or hangs is tried once more."""
+    for attempt in (1, 2):
+        try:
+            sheet = Image.open(io.BytesIO(_screenshot(pages))).convert("RGB")
+            break
+        except (subprocess.SubprocessError, OSError) as exc:
+            if attempt == 2:
+                why = f"timed out after {LAUNCH_S} s" if isinstance(exc, subprocess.TimeoutExpired) \
+                    else type(exc).__name__
+                # "from None": the chained error would print the whole command line.
+                raise RuntimeError(f"the browser failed twice ({why}) on: {', '.join(names)}") from None
+    if sheet.size != (SIZE[0], SIZE[1] * len(pages)):
+        raise RuntimeError(f"the screenshot is {sheet.size}, too small for: {', '.join(names)}")
+    return [sheet.crop((0, i * SIZE[1], SIZE[0], (i + 1) * SIZE[1])) for i in range(len(pages))]
 
 
 def _watermark_font(size: int) -> ImageFont.FreeTypeFont:
@@ -234,18 +260,28 @@ def _damage(page: Image.Image, level: str, seed: int) -> Image.Image:
     return Image.fromarray(np.clip(px, 0, 255).astype(np.uint8))
 
 
+def render_all(specs: list[dict], seeds: list[int], names: list[str] | None = None) -> list[tuple[bytes, dict]]:
+    """render_record for many specs, with BATCH pages to a browser launch and LAUNCHES launches at a time."""
+    names = names or [f"record {i}" for i in range(len(specs))]
+
+    def shoot(start: int) -> list[Image.Image]:
+        part = range(start, min(start + BATCH, len(specs)))
+        return _pages(tuple(_page_html(specs[i]) for i in part), [names[i] for i in part])
+
+    def finish(i: int, page: Image.Image) -> tuple[bytes, dict]:
+        out = io.BytesIO()
+        _damage(_stamp(page), specs[i].get("level", "clean"), seeds[i]).save(out, "PNG")
+        return out.getvalue(), truth_for(specs[i])
+
+    # The damage costs more than the drawing, so it has its own threads and starts as each launch returns.
+    with ThreadPoolExecutor(LAUNCHES) as browsers, ThreadPoolExecutor(os.cpu_count()) as workers:
+        pages = (page for part in browsers.map(shoot, range(0, len(specs), BATCH)) for page in part)
+        return [job.result() for job in [workers.submit(finish, i, page) for i, page in enumerate(pages)]]
+
+
 def render_record(spec: dict, seed: int) -> tuple[bytes, dict]:
     """(PNG bytes, truth) for one synthetic record. The same spec and seed give the same bytes on one machine."""
-    page = Image.open(io.BytesIO(_screenshot(_page_html(spec)))).convert("RGB")
-    out = io.BytesIO()
-    _damage(_stamp(page), spec.get("level", "clean"), seed).save(out, "PNG")
-    return out.getvalue(), truth_for(spec)
-
-
-def render_all(specs: list[dict], seed: int) -> list[tuple[bytes, dict]]:
-    """render_record for many specs, record i with seed + i. Browsers run side by side."""
-    with ThreadPoolExecutor(6) as pool:
-        return list(pool.map(render_record, specs, range(seed, seed + len(specs))))
+    return render_all([spec], [seed])[0]
 
 
 def random_spec(i: int, rng: random.Random) -> dict:
@@ -271,11 +307,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=20261225)
     args = ap.parse_args(argv)
-    args.out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
     specs = [random_spec(i, rng) for i in range(args.n)]
-    for i, (spec, (png, truth)) in enumerate(zip(specs, render_all(specs, args.seed), strict=True)):
-        name = f"rec{i:04d}_{spec['kind']}_{truth['script']}_{spec['level']}"
+    names = [f"rec{i:04d}_{s['kind']}_{truth_for(s)['script']}_{s['level']}" for i, s in enumerate(specs)]
+    records = render_all(specs, list(range(args.seed, args.seed + args.n)), names)
+    args.out.mkdir(parents=True, exist_ok=True)                  # nothing is written unless every render worked
+    for name, (png, truth) in zip(names, records, strict=True):
         (args.out / f"{name}.png").write_bytes(png)
         (args.out / f"{name}.truth.json").write_text(json.dumps(truth, ensure_ascii=False, indent=1) + "\n",
                                                      encoding="utf-8")

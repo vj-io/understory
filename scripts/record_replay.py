@@ -52,6 +52,10 @@ def record(cohort_id: str):
         if problems:
             more = f" (and {len(problems) - 10} more)" if len(problems) > 10 else ""
             raise Refused("; ".join(problems[:10]) + more)
+        # Left queued, a reply deadline would fire days later and change the plot and its events under the replay.
+        c.execute(text("""UPDATE jobs SET status = 'done', last_error = 'cancelled: cohort recorded'
+                          WHERE status = 'queued' AND plot_id IN (SELECT id FROM plots WHERE cohort_id = :c)"""),
+                  {"c": cohort_id})
         return c.execute(text("UPDATE cohorts SET recorded_at = now() WHERE id = :c RETURNING recorded_at"),
                          {"c": cohort_id}).scalar_one()
 
