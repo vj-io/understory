@@ -1,0 +1,154 @@
+{
+  "region": "kodagu",
+  "bbox": [
+    75.35,
+    12.0,
+    76.2,
+    12.85
+  ],
+  "rasters": [
+    {
+      "id": "jrc_gfc2020_v3",
+      "file": "rasters/jrc_gfc2020_v3.tif",
+      "source_url": "https://tiles.globalforestwatch.org/jrc_global_forest_cover/v2020.3/dynamic/{z}/{x}/{y}.png?implementation=default",
+      "version": "GFC2020 V3 (Global Forest Watch v2020.3)",
+      "retrieved": "2026-12-25",
+      "bytes": 896799,
+      "sha256": "810ec427058fd357204d8f11d45c9084f22f2d84c6c0de5a9681e931cc00cff1",
+      "pixels_sha256": "2d6aef0d6798d7ff0f0a7b6a67b85450b760582f8eac0cec283cc494a22098d0",
+      "crs": "EPSG:3857",
+      "size_px": [
+        9984,
+        10240
+      ],
+      "share_of_counted_cells": 0.3744,
+      "attribution": "EU forest map: JRC Global Forest Cover 2020 V3, European Commission Joint Research Centre, via Global Forest Watch (CC BY 4.0)",
+      "tiles": 1560,
+      "zoom": 14
+    },
+    {
+      "id": "esa_worldcover_2020_tree",
+      "file": "rasters/esa_worldcover_2020.tif",
+      "source_url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v100/2020/map/ESA_WorldCover_10m_2020_v100_N12E075_Map.tif",
+      "version": "v100 (2020)",
+      "retrieved": "2026-12-25",
+      "bytes": 4306397,
+      "sha256": "e45aaea55dce47d15c16cb4d7e049728f933a99cf790cd703bb279570fd5e553",
+      "pixels_sha256": "388f722d4a62672cc82a1d7c8abc641d1547e895ba44cfdcbb80213872d15c6b",
+      "crs": "EPSG:4326",
+      "size_px": [
+        10440,
+        10320
+      ],
+      "share_of_counted_cells": 0.76,
+      "attribution": "Tree cover: © ESA WorldCover project 2020, contains modified Copernicus Sentinel data (2020) processed by the ESA WorldCover consortium (CC BY 4.0)"
+    },
+    {
+      "id": "umd_gfc_v1_13_lossyear",
+      "file": "rasters/umd_gfc_lossyear.tif",
+      "source_url": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_lossyear_20N_070E.tif",
+      "version": "GFC-2025 v1.13",
+      "retrieved": "2026-12-25",
+      "bytes": 352423,
+      "sha256": "a41a28588a9c568485aeddb34a2f8ee8d5676657d9593f15c622fbbdf4a10937",
+      "pixels_sha256": "d91b95b6da79d2ff18b999e6f705d2902eaafbffaba4ccd6a806f56e53bebebf",
+      "crs": "EPSG:4326",
+      "size_px": [
+        3480,
+        3480
+      ],
+      "share_of_counted_cells": 0.0092,
+      "attribution": "Tree cover loss: Hansen/UMD/Google/USGS/NASA, Global Forest Change v1.13 (CC BY 4.0)"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "jrc_gfc2020_v3",
+      "label": "EU forest map 2020 (JRC GFC2020 V3)",
+      "bounds": [
+        75.35,
+        12.0,
+        76.2,
+        12.85
+      ],
+      "file": "overlays/jrc_gfc2020_v3.png",
+      "rgba": [
+        22,
+        120,
+        60,
+        165
+      ],
+      "size_px": [
+        2000,
+        2048
+      ],
+      "bytes": 121941
+    },
+    {
+      "id": "esa_worldcover_2020_tree",
+      "label": "Tree cover 2020 (ESA WorldCover)",
+      "bounds": [
+        75.35,
+        12.0,
+        76.2,
+        12.85
+      ],
+      "file": "overlays/esa_worldcover_2020_tree.png",
+      "rgba": [
+        150,
+        205,
+        110,
+        150
+      ],
+      "size_px": [
+        2000,
+        2048
+      ],
+      "bytes": 172111
+    },
+    {
+      "id": "umd_gfc_v1_13_lossyear",
+      "label": "Tree cover loss after 2020 (UMD GFC v1.13)",
+      "bounds": [
+        75.35,
+        12.0,
+        76.2,
+        12.85
+      ],
+      "file": "overlays/umd_gfc_v1_13_lossyear.png",
+      "rgba": [
+        214,
+        32,
+        32,
+        215
+      ],
+      "size_px": [
+        2000,
+        2048
+      ],
+      "bytes": 53228
+    }
+  ],
+  "basemap": {
+    "tiles": "basemap/{z}/{x}/{y}.jpg",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 563,
+    "bytes": 7162122,
+    "date": "2026-02-04",
+    "gamma": 0.7,
+    "scene_ids": [
+      "S2B_43PEP_20260204_0_L2A",
+      "S2B_43PEQ_20260204_0_L2A",
+      "S2B_43PFP_20260204_0_L2A",
+      "S2B_43PFQ_20260204_0_L2A"
+    ],
+    "attribution": "Basemap: contains modified Copernicus Sentinel data (2026)"
+  },
+  "attribution": [
+    "EU forest map: JRC Global Forest Cover 2020 V3, European Commission Joint Research Centre, via Global Forest Watch (CC BY 4.0)",
+    "Tree cover: © ESA WorldCover project 2020, contains modified Copernicus Sentinel data (2020) processed by the ESA WorldCover consortium (CC BY 4.0)",
+    "Tree cover loss: Hansen/UMD/Google/USGS/NASA, Global Forest Change v1.13 (CC BY 4.0)",
+    "Basemap: contains modified Copernicus Sentinel data (2026)"
+  ]
+}
