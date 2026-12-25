@@ -10,6 +10,7 @@ import unicodedata
 from datetime import date
 from difflib import SequenceMatcher
 
+from ..config import settings
 from ..domain.models import FactModel, LandRecordExtraction, PhotoAssessment
 from ..geo.units import ACRE_HA, parse_acre_gunta
 from ..geo.validate import as_polygon, geodesic_area_ha
@@ -213,6 +214,8 @@ def summarise(plot: dict, evidence: list[dict], policy: dict, reused_blobs: set[
             rec = LandRecordExtraction(**p["extraction"])
             doc, found, detail = check_record(rec, plot, cutoff)
             row["contradictions"] += found
+            if rec.is_marked_synthetic and not settings().demo_mode:
+                row["contradictions"].append("RECORD_IS_A_SAMPLE")
             row |= detail | {"synthetic": rec.is_marked_synthetic}
             counted = doc is not None and doc.on_or_before_cutoff and not row["contradictions"]
             row["counted"] = counted

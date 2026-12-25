@@ -171,7 +171,7 @@ def test_records_and_replies_do_what_their_case_says(built):
         doc, found, detail = checks.check_record(LandRecordExtraction(**entry["record"]), plot, date(2020, 12, 31))
         case = entry["case"]
         seen[case] += 1
-        if case == "match":
+        if case in ("match", "other_survey"):
             assert not found and doc.on_or_before_cutoff and doc.kind == "land_record_crop_entry", (path, found)
         elif case == "larger_area":
             assert found == ["AREA_EXCEEDS_RECORD"]
@@ -182,7 +182,16 @@ def test_records_and_replies_do_what_their_case_says(built):
         else:
             assert case == "receipt_only" and not found and doc.kind == "dated_sales_record"
             assert doc.on_or_before_cutoff
-    assert set(seen) == {"match", "larger_area", "other_holder", "post_2020_only", "receipt_only"}
+    assert set(seen) == {"match", "larger_area", "other_holder", "post_2020_only", "receipt_only", "other_survey"}
+    assert seen["other_survey"] == 1
+    parcels: dict[str, set] = {}
+    for path, entry in truth["documents"].items():
+        member = Path(path).name.split("_")[0]
+        parcels.setdefault(member, set()).add((entry["record"]["survey_number"], entry["record"]["extent_text"]))
+    held_twice = {m for m, v in truth["members"].items() if v["document_on_hand"] and v["replies"] != []}
+    assert len(held_twice) == 5
+    assert {m for m in held_twice if len(parcels[m]) > 1} == \
+        {m for m, v in truth["members"].items() if "other_survey" in v["replies"]}
     assert set(truth["documents"]) == set(documents)
     assert {p for r in replies.values() for m in r for p in m.get("attachments", [])} <= set(documents)
 

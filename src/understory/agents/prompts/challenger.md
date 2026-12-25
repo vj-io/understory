@@ -23,6 +23,9 @@ Check, and report each problem as a finding with the evidence ids involved:
   change there could have been missed.
 - NARRATIVE_OVERSTATES: the draft claims more than the evidence shows.
 
+A record with `synthetic` true is a generated sample in a demonstration run. That
+alone is not a finding.
+
 `detail` says in a sentence or two what is wrong. Figures in it are [[f:fact_id]]
 tokens, never digits; name flags, tools and evidence in words, because their codes
 and ids contain digits. `evidence_ids` holds only ids listed in <evidence>.

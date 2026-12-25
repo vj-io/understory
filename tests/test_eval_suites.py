@@ -147,3 +147,24 @@ def test_e7_draws_loss_patches_by_size_and_farms_without_loss(tmp_path, monkeypa
     assert got["properties"]["loss_patches_to_draw_from"] == 1            # one is too small, one too large, one too old
     assert [(f["properties"]["group"], f["properties"]["umd_year"]) for f in got["features"]] == \
         [("loss", 2022), ("farm", None), ("farm", None)]                  # the farm over the 2022 patch is left out
+
+
+def test_e7_measures_a_site_and_waits_out_a_failed_read(monkeypatch):
+    change = {"material_persistent_loss": True, "baseline_valid": True, "post_seasons_valid": 6,
+              "persistent_loss_ha": 1.234, "first_loss_season": 2023, "canopy_frac_baseline": 0.9}
+    answers = [e7_canopy.ToolUnavailable("timed out"), SimpleNamespace(payload={
+        "change": change, "contradictions": [], "opened_then_greened_ha": 0.0})]
+
+    def series_tool(ctx, args):
+        got = answers.pop(0)
+        if isinstance(got, Exception):
+            raise got
+        return got
+    monkeypatch.setattr(e7_canopy, "s2_timeseries", series_tool)
+    monkeypatch.setattr(e7_canopy.time, "sleep", lambda s: None)
+    site = {"geometry": mapping(box(75.7, 12.4, 75.702, 12.402)),
+            "properties": {"id": "loss-01", "group": "loss", "umd_year": 2022}}
+    row = e7_canopy.measure(site, "kodagu")
+    assert (row["outcome"], row["persistent_loss_ha"], row["first_loss_season"]) == ("flag stands", 1.23, 2023)
+    answers[:] = [e7_canopy.ToolUnavailable("down")] * 6
+    assert e7_canopy.measure(site, "kodagu")["outcome"] == "not read"

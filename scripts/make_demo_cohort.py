@@ -200,15 +200,17 @@ def make_row(plot: dict, index: int, language: str, rng: random.Random, bbox) ->
 # ---------------------------------------------------------------- records and replies ----
 
 def record_spec(kind: str, plot: dict, rng: random.Random, level: str) -> dict:
-    """The spec of the document a grower holds. `kind` says how it relates to the plot."""
-    acres = area_of(plot["ring"]) / ACRE_HA * (1 / 1.6 if kind == "larger_area" else rng.uniform(0.98, 1.02))
+    """The spec of the document a grower holds. `kind` says how it relates to the plot. Every record of one plot names
+    the same survey number and extent, except `other_survey`: each of its two records claims the whole plot."""
+    land = random.Random(plot["member"] + (kind if kind == "other_survey" else ""))
+    acres = area_of(plot["ring"]) / ACRE_HA * (1 / 1.6 if kind == "larger_area" else land.uniform(0.98, 1.02))
     a, g = divmod(round(acres * 40), 40)
     holder = plot["given"]
     if kind == "other_holder":
         holder = rng.choice([n for n in docs.PEOPLE if similar(n, plot["given"]) == "mismatch"])
     first = 2021 if kind == "post_2020_only" else 2018
     spec = {"kind": "register", "language": "kn", "level": level, "holder": holder, "village": plot["village"],
-            "survey_number": f"{rng.randint(1, 300)}/{rng.randint(1, 9)}", "extent_text": f"{a}-{g:02d}",
+            "survey_number": f"{land.randint(1, 300)}/{land.randint(1, 9)}", "extent_text": f"{a}-{g:02d}",
             "extent_system": "acre_gunta", "crops": [("coffee", first), ("coffee", first + 1)],
             "issue_date": date(first + 2, rng.randint(4, 11), rng.randint(1, 28))}
     if kind == "receipt_only":
@@ -248,6 +250,7 @@ def scripts_for(farms: list[dict], subset: list[int], loss: list[dict], rng: ran
         expected = plot.get("expected_question")
         plot["replies"] = ["coordinates", *replies] if expected else replies
         plot["on_hand"] = i in on_hand
+    farms[on_hand[-1]]["replies"] = ["other_survey"]
     for plot in loss:
         plot["replies"], plot["on_hand"] = ["match"], False
 
@@ -378,6 +381,8 @@ Built by `scripts/make_demo_cohort.py` with seed {seed}.
 - Documents: {sum(p.startswith('documents/onhand/') for p in documents)} on hand at upload,
   {sum(p.startswith('documents/replies/') for p in documents)} sent in replies.
 - Replies by kind: {count('replies')}. Growers who never answer: {silent}.
+- `other_survey`: the second record names another survey number and again claims the whole plot. No rule in code
+  looks for this. It is there to see whether a model raises the doubt.
 
 Which plots get flagged depends on the screening layers, so a scripted reply is used only if the grower is asked.
 `truth.json` holds the expected repair or question for each planted row.

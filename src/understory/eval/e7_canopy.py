@@ -76,7 +76,7 @@ def measure(site: dict, region_id: str, tries: int = 6) -> dict:
             time.sleep(10 * n)
             continue
         change = payload["change"]
-        return row | {"outcome": outcome(payload, policy()["canopy"]["min_post_seasons"]),
+        return row | {"outcome": outcome(payload, policy()["change"]["min_post_seasons"]),
                       "persistent_loss_ha": round(change["persistent_loss_ha"], 2),
                       "opened_then_greened_ha": round(payload["opened_then_greened_ha"], 2),
                       "first_loss_season": change["first_loss_season"],

@@ -16,6 +16,9 @@ Rules:
   which the printed crop year ends ("2018-19" ends in the later year).
 - A field you cannot read with confidence is null and listed in `illegible`.
   A blurred digit makes the whole field illegible.
+- `document_type` follows the fields on the page, not its title. A register of
+  holder, survey number, extent and crops by year is "rtc_pahani" (in Tamil
+  "adangal"), also when it is titled or marked as a sample.
 - An image that is not a record, such as a photo of a field, is `document_type`
   "other" with every other field null or empty.
 - `is_marked_synthetic` is true when the page carries the words
