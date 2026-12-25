@@ -25,6 +25,7 @@ from .checks import summarise
 from .context import Outcome, StepContext, ToolUnavailable
 
 MAX_ASKS = 3                                      # messages to one grower before a person takes over
+OPTIONAL_WAITS = 3                                # for pictures and context; the policy needs only the canopy series
 NARRATIVE_FIELDS = ("opinion_reason", "summary", "canopy_assessment", "documentary_assessment")
 
 
@@ -252,8 +253,10 @@ def evidence(ctx: StepContext) -> Outcome:
                                          "round": view["round"], "done": plan.done, "requests": shown})
     else:
         requests = []
-    if "s2_timeseries" not in view["tools_done"] and not any(r[0] == "s2_timeseries" for r in requests):
-        requests.insert(0, ("s2_timeseries", {}, {}, "the policy cannot decide without a canopy series"))
+    for tool, why in (("s2_chips", "the reviewer needs to see the land"),
+                      ("s2_timeseries", "the policy cannot decide without a canopy series")):
+        if tool not in view["tools_done"] and not any(r[0] == tool for r in requests):
+            requests.insert(0, (tool, {}, {}, why))
     for tool, args, raw, why in requests:
         if tool in ("request_documents", "request_photos"):
             kinds = raw.get("kinds") or ["land_record"]
@@ -264,8 +267,8 @@ def evidence(ctx: StepContext) -> Outcome:
         try:
             ctx.run_tool(tool, args, actor="scout" if tool.startswith("s2") else "lens", why=why[:200])
         except ToolUnavailable:
-            if tool == "s2_timeseries":
-                raise                              # nothing can be decided without it: retry the step
+            if tool == "s2_timeseries" or ctx.job["waits"] < OPTIONAL_WAITS:
+                raise                              # come back later: what was measured so far is stored
             failed.append(tool)
     return Outcome(path=[] if ctx.plot["state"] == st.EVIDENCE_READY else [st.EVIDENCE_READY],
                    fields={"evidence_rounds": ctx.plot["evidence_rounds"] + 1,

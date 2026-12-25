@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   priority     integer NOT NULL DEFAULT 100,
   attempts     integer NOT NULL DEFAULT 0,
   max_attempts integer NOT NULL DEFAULT 4,
+  waits        integer NOT NULL DEFAULT 0,           -- times an outside source was down: not counted as attempts
   run_after    timestamptz NOT NULL DEFAULT now(),
   locked_by    text,
   locked_at    timestamptz,

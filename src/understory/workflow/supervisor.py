@@ -27,11 +27,13 @@ class Deferred(RuntimeError):
         self.delay_s = delay_s
 
 
+MAX_WAITS = 30          # for a source that is down: about three hours, then the plot fails where people can see it
+
+
 def backoff_s(attempt: int, exc: Exception | None = None) -> float:
-    """Exponential backoff with jitter. A data source that is down gets longer waits: at least 15, 30 and 60 s, so
-    an outage of a minute and a half never uses up a job's attempts."""
+    """Exponential backoff with jitter. A data source that is down gets longer waits, from 15 s to 10 minutes."""
     if isinstance(exc, ToolUnavailable):
-        return random.uniform(1, 2) * 15 * 2 ** (attempt - 1)
+        return random.uniform(1, 2) * min(300, 15 * 2 ** (attempt - 1))
     return random.uniform(0.5, min(60, 2 * 2 ** attempt))
 
 
@@ -86,13 +88,15 @@ def fail(job: dict, plot: dict, exc: Exception) -> None:
         if isinstance(exc, Deferred):
             store.reschedule(c, job["id"], exc.delay_s, error, refund_attempt=True)
             return
-        dead = job["attempts"] >= job["max_attempts"]
-        delay = getattr(exc, "retry_after", None) or backoff_s(job["attempts"], exc)
+        down = isinstance(exc, ToolUnavailable)    # nothing is wrong with the job: waiting costs it no attempt
+        count, most = (job["waits"] + 1, MAX_WAITS) if down else (job["attempts"], job["max_attempts"])
+        dead = count >= most
+        delay = getattr(exc, "retry_after", None) or backoff_s(count, exc)
         store.append_event(c, plot["id"], "ERROR", "supervisor",
-                           {"step": job["step"], "attempt": job["attempts"], "error": error[:500],
+                           {"step": job["step"], "wait" if down else "attempt": count, "error": error[:500],
                             "outcome": "dead-lettered" if dead else f"retrying in {delay:.0f} s"})
         if not dead:
-            store.reschedule(c, job["id"], delay, error)
+            store.reschedule(c, job["id"], delay, error, refund_attempt=down, waited=down)
             return
         store.bury(c, job["id"], error)
         now = store.plot(c, plot["id"], lock=True)
