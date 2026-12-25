@@ -33,8 +33,9 @@ WATERMARK = "SYNTHETIC SAMPLE \u2014 NOT A GOVERNMENT RECORD"
 SIZE = (1000, 1400)
 LEVELS = ("clean", "phone", "hard")
 
-# Given names and places, written by hand in each script. tests/test_scripts.py checks every spelling against
-# workflow.checks.similar. They still need a native reader.
+# Given names and places, written by hand in each script. tests/test_scripts.py checks every Kannada spelling against
+# workflow.checks.similar. They still need a native reader. Some Malayalam and Tamil spellings do not match there
+# (its romanisation reads Tamil ச as "ch"); the demo cohort writes Kannada only.
 PEOPLE = {
     "Ponnappa": ("ಪೊನ್ನಪ್ಪ", "പൊന്നപ്പ", "பொன்னப்பா"), "Cariappa": ("ಕಾರ್ಯಪ್ಪ", "കാര്യപ്പ", "காரியப்பா"),
     "Muthanna": ("ಮುತ್ತಣ್ಣ", "മുത്തണ്ണ", "முத்தண்ணா"), "Appaiah": ("ಅಪ್ಪಯ್ಯ", "അപ്പയ്യ", "அப்பய்யா"),
@@ -206,7 +207,7 @@ def _stamp(page: Image.Image) -> Image.Image:
     size = int(100 * page.width * 1.35 / font.getlength(WATERMARK))        # most of the diagonal
     font = _watermark_font(size)
     layer = Image.new("RGBA", (int(font.getlength(WATERMARK)) + 20, size * 2))
-    ImageDraw.Draw(layer).text((10, size), WATERMARK, font=font, fill=(190, 20, 20, 105), anchor="lm")
+    ImageDraw.Draw(layer).text((10, size), WATERMARK, font=font, fill=(190, 20, 20, 130), anchor="lm")
     layer = layer.rotate(np.degrees(np.arctan2(page.height, page.width)), expand=True, resample=Image.BICUBIC)
     out = page.convert("RGBA")
     out.alpha_composite(layer, ((out.width - layer.width) // 2, (out.height - layer.height) // 2))
