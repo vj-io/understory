@@ -38,6 +38,19 @@ The recorded run and the model-backed evaluation suites reached these models thr
 | Noto Sans, Noto Sans Kannada, Malayalam and Tamil | SIL Open Font License 1.1, texts in `data/fonts/` | Generated land records |
 | Hind Mysuru, Fira Mono, Noto Sans Malayalam and Tamil | SIL Open Font License 1.1, through the `@fontsource` packages | Web client |
 
+## The film
+
+The [film](https://vj-io.github.io/understory/film/) is a web page drawn frame by frame. Every figure in it is read from the recording or from `evaluation/results/`. The kill scene replays the published failure run at a higher speed. The application windows are captures of the two deployed sites.
+
+| Item | Source | Licence or terms |
+|---|---|---|
+| Satellite scenes | Contains modified Copernicus Sentinel data 2019 to 2026 | As above |
+| Globe | NASA Blue Marble, NASA Earth Observatory | Free to use with credit to NASA |
+| Narration | Generated voice, Kokoro-82M | Apache-2.0 |
+| Music and sounds | Made in code for this film | None needed |
+| Look | "Satellite briefing" style of Lemo-Opuscar, by Lemomo | Code MIT; style notes CC BY-NC 4.0 with a permission for own films |
+| Barlow Condensed, IBM Plex Mono, Hind Mysuru | Google Fonts, Fontsource | SIL Open Font License 1.1 |
+
 ## Libraries
 
 Python packages declared in `pyproject.toml`. Versions and licences are those installed in the project environment on 25 December 2026, read with `importlib.metadata`. Only direct dependencies are listed.

@@ -4,7 +4,7 @@
 
 Other tools raise the deforestation flag on a shade-grown farm. Understory answers it, and upholds it when the evidence says so.
 
-**[Watch a recorded run](https://vj-io.github.io/understory/)** (always on) · **[Use the live desk](https://understory-desk.onrender.com)** (may take a minute to wake) · Built for the Zyrelyx Global AI Hackathon, December 2026
+**[Watch the film](https://vj-io.github.io/understory/film/)** (under three minutes, captioned) · **[Open a recorded run](https://vj-io.github.io/understory/)** (always on) · **[Use the live desk](https://understory-desk.onrender.com)** (may take a minute to wake) · Built for the Zyrelyx Global AI Hackathon, December 2026
 
 ![The same farms on two maps: which map a buyer picks decides who gets flagged](docs/images/cohort.jpg)
 
