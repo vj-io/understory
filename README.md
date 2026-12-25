@@ -4,7 +4,7 @@
 
 Other tools raise the deforestation flag on a shade-grown farm. Understory answers it, and upholds it when the evidence says so.
 
-**[Watch the film](https://vj-io.github.io/understory/film/)** (under three minutes, captioned) · **[Open a recorded run](https://vj-io.github.io/understory/)** (always on) · **[Use the live desk](https://understory-desk.onrender.com)** (may take a minute to wake) · Built for the Zyrelyx Global AI Hackathon, December 2026
+**[Watch the film](https://vj-io.github.io/understory/film/)** (under three minutes, captioned) · **[Open a recorded run](https://vj-io.github.io/understory/)** (always on) · **[Use the live desk](https://vj-io.github.io/understory/desk/)** (may take a minute to wake) · Built for the Zyrelyx Global AI Hackathon, December 2026
 
 ![The same farms on two maps: which map a buyer picks decides who gets flagged](docs/images/cohort.jpg)
 
@@ -12,7 +12,7 @@ Other tools raise the deforestation flag on a shade-grown farm. Understory answe
 
 1. [Open the recording](https://vj-io.github.io/understory/) and press **Start here: a flagged plot**. It walks through one farm from flag to signed dossier.
 2. [Open a plot where the flag stands](https://vj-io.github.io/understory/#/plots/plt_b0f42686eafe?tab=evidence). The canopy went in 2024. Some of the land is green again, but more than half is not, so no document can clear it.
-3. [Try to break it](https://understory-desk.onrender.com/lab) on the live desk: play a model that wants a farm cleared, or slip in a number of your own.
+3. [Try to break it](https://vj-io.github.io/understory/desk/?to=/lab) on the live desk: play a model that wants a farm cleared, or slip in a number of your own.
 
 The hosted desk has no model key, so new runs on it use the rules alone and say so. The recording shows all seven agents at work.
 

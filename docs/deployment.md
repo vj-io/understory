@@ -62,8 +62,9 @@ The live desk's database was loaded from the recording's, without its job queue.
 ## The static copy
 
 ```
-cd web && VITE_SNAPSHOT_BASE=./snapshot VITE_LIVE_DESK=https://understory-desk.onrender.com npm run build
+cd web && VITE_SNAPSHOT_BASE=./snapshot VITE_LIVE_DESK=https://vj-io.github.io/understory/desk/ npm run build
 ```
 
 `web/dist-snapshot/` with the exported folder beside it as `snapshot/` is the whole site. It is published from the
-`gh-pages` branch.
+`gh-pages` branch. The same branch holds the film (`film/`) and a page that wakes the live desk and opens it
+(`desk/`): the free server sleeps after 15 minutes, and may answer 502 while it starts.
