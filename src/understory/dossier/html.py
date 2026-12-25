@@ -27,7 +27,7 @@ table.data{border-collapse:collapse;width:100%;font-size:9.5pt;margin:2mm 0}
 .data th,.data td{border-bottom:1px solid var(--rule);padding:1mm 2mm;text-align:left;vertical-align:top}
 .data th{font-weight:600}
 .grid{display:flex;flex-wrap:wrap;gap:3mm}
-figure{margin:0;width:43mm;break-inside:avoid}figure.wide{width:88mm}
+figure{margin:0;width:42.5mm;break-inside:avoid}figure.wide{width:88mm}
 figure svg,figure img{width:100%;height:auto;display:block;border:1px solid var(--rule);background:#fff}
 figure img.pixels{image-rendering:pixelated}
 figcaption{font-size:8.5pt;color:var(--quiet)}
@@ -53,6 +53,16 @@ def e(value) -> str:
 
 def words(code) -> str:
     return e(str(code).replace("_", " ").lower() if code else None)
+
+
+# As in web/src/lib/status.ts. An id without a name here is shown as it is.
+_LAYERS = {"jrc_gfc2020_v3": "EU forest map 2020 (JRC GFC2020, version 3)",
+           "esa_worldcover_2020_tree": "Tree cover 2020 (ESA WorldCover, version 100)",
+           "umd_gfc_v1_13_lossyear": "Tree-cover loss by year (UMD Global Forest Change, version 1.13)"}
+
+
+def _layer(layer_id) -> str:
+    return e(_LAYERS.get(layer_id, layer_id))
 
 
 def _num(value, digits: int = 2) -> str:
@@ -90,7 +100,7 @@ def _outline(geometry: dict) -> str:
 
 
 def _chip(chip: dict) -> str:
-    caption = f"{e(chip.get('season'))} · {e(chip.get('date'))} · cloud {_num(chip.get('cloud_pct'), 0)}%"
+    caption = f"{e(chip.get('date'))} · cloud {_num(chip.get('cloud_pct'), 0)}%"
     if not chip.get("image") or not chip.get("size_px"):
         return f"<figure><figcaption>{caption}: image not available</figcaption></figure>"
     w, h = (float(v) for v in chip["size_px"])
@@ -223,13 +233,12 @@ def render_html(d: dict) -> str:
                     ["Mapped area (ha)", _num(p["mapped_area_ha"])], ["Boundary revision", e(p["revision"])]]),
         _outline(p["geometry"]),
         "<h2>Flags</h2>",
-        f"<p>Screened against the <code>{e(scr.get('forest_layer'))}</code> forest map (profile "
-        f"<code>{e(scr.get('profile') or d['cohort']['profile'])}</code>)"
-        + (". This is a tree-cover map, not a forest map." if "worldcover" in str(scr.get("forest_layer")) else ".")
+        f"<p>Screened against this map: {_layer(scr.get('forest_layer'))}"
+        + (". It shows tree cover, not forest." if "worldcover" in str(scr.get("forest_layer")) else ".")
         + "</p>",
         f"<p>{e(scr['note'])}</p>" if scr.get("note") else "",
         _table(["Forest or tree-cover layer", "Share of plot covered"], [
-            [f"<code>{e(k)}</code>", f"{v * 100:.0f}%" if isinstance(v, (int, float)) else "—"]
+            [_layer(k), f"{v * 100:.0f}%" if isinstance(v, (int, float)) else "—"]
             for k, v in (scr.get("forest_frac") or {}).items()]) if scr.get("forest_frac") else "",
         f"<p>Tree-cover loss dated after the cutoff: {_num(scr['loss_after_cutoff_ha'])} ha.</p>"
         if isinstance(scr.get("loss_after_cutoff_ha"), (int, float)) else "",
@@ -262,7 +271,7 @@ def render_html(d: dict) -> str:
         f"<p>Policy version {e(m['policy_version'])}. The verdict comes from a fixed policy applied by code; a model "
         "can only add doubt.</p>",
         _table(["Tool and version", "Data source"], [[f"<code>{e(t)}</code>", e(src)] for t, src in m["tools"]]),
-        "<p>Map layers: " + (", ".join(f"<code>{e(x)}</code>" for x in m["layers"]) or "—")
+        "<p>Map layers: " + (", ".join(f"{_layer(x)} (<code>{e(x)}</code>)" for x in m["layers"]) or "—")
         + (f". Sentinel-2 tile <code>{e(m['tile'])}</code>." if m["tile"] else ".") + "</p>",
         "<h3>Satellite scene ids</h3>",
         '<p class="mono">' + (", ".join(e(x) for x in m["scene_ids"]) or "none") + "</p>",
