@@ -1,7 +1,6 @@
 """The routes of docs/openapi.yaml. Plain functions, because the database driver is synchronous."""
 from __future__ import annotations
 
-import os
 import re
 from dataclasses import asdict
 from pathlib import Path
@@ -14,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from .. import intake_files
-from ..config import policy, region_pack, settings
+from ..config import Settings, policy, region_pack, settings
 from ..db import store
 from ..dossier import build as dossier_build
 from ..dossier import claims
@@ -103,9 +102,8 @@ def _breakers() -> dict[str, str] | None:
 
 @router.get("/healthz")
 def healthz() -> dict:
-    # As before the API existed (tests/test_api_health.py pins it): without DATABASE_URL in the environment the
-    # service reports no database, whatever a .env file or the built-in default points at.
-    configured = bool(os.environ.get("DATABASE_URL"))
+    # A database nobody configured counts as down, whatever the built-in default points at.
+    configured = "database_url" in Settings().model_fields_set
     out = {"status": "degraded", "db": False, "queue_depth": 0, "region": settings().region,
            "policy_version": policy()["version"]}
     if not configured:
