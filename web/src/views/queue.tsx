@@ -33,7 +33,7 @@ export function QueueView() {
     <div className="px-4 py-6 sm:px-6">
       <h1 className="text-[1.75rem]">Waiting for a person</h1>
       <p className="max-w-[68ch] text-soft">A plot leaves this list only when someone signs a decision. Plots where the flag stands come first. Press J and K to move, Enter to open.</p>
-      {plots.error ? <div className="mt-5"><Trouble error={plots.error} retry={plots.reload} /></div> : cohorts.data?.length === 0 ? <p className="mt-6 text-lg">There is no cohort yet. <Link to="/upload" className="link">Upload a grower list</Link></p>
+      {plots.error ? <div className="mt-5"><Trouble error={plots.error} retry={plots.reload} /></div> : !cohort && cohorts.data?.length === 0 ? <p className="mt-6 text-lg">There is no cohort yet. <Link to="/upload" className="link">Upload a grower list</Link></p>
         : !plots.data ? <Waiting>Fetching the queue…</Waiting>
         : rows.length === 0 ? <p className="mt-6 text-lg">Nothing is waiting for a decision. <Link to="/" className="link">Back to the cohort</Link></p> : (
           <ul className="mt-5 border-t-[1.5px] border-ink">
