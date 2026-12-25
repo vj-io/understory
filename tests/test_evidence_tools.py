@@ -20,6 +20,7 @@ from rasterio.transform import Affine, from_origin
 from shapely.geometry import box, mapping
 from tenacity import wait_none
 
+from understory.config import settings
 from understory.eo import evidence, sources
 from understory.eo.change import ChangeParams, classify_change
 from understory.policy.engine import load_policy
@@ -37,7 +38,7 @@ PLOT = mapping(sources.project(box(*(GRID * (40, 70)), *(GRID * (70, 40))), CRS,
 
 @pytest.fixture(autouse=True)
 def no_waiting(monkeypatch):
-    monkeypatch.delenv("IMAGERY_CACHE_DIR", raising=False)
+    monkeypatch.setattr(settings(), "imagery_cache_dir", None)
     for fn in (sources._ask_catalogue, sources._read, sources.read_visual):
         monkeypatch.setattr(fn.retry, "wait", wait_none())
     monkeypatch.setattr(evidence, "date", type("Today", (date,), {"today": classmethod(lambda c: date(2026, 12, 25))}))
@@ -244,7 +245,7 @@ def test_windows_are_read_once_when_a_cache_folder_is_set(archive, monkeypatch, 
         results.append((evidence.s2_timeseries(ctx(), {}), evidence.s2_chips(ctx(), {})))
     assert opens_during(monkeypatch, both) == opens_during(monkeypatch, both) > 0      # unset: every read is a read
     cache = tmp_path / "cache"
-    monkeypatch.setenv("IMAGERY_CACHE_DIR", str(cache))
+    monkeypatch.setattr(settings(), "imagery_cache_dir", cache)
     assert opens_during(monkeypatch, both) > 0 and opens_during(monkeypatch, both) == 0
     assert all(r == results[0] for r in results[1:])                                   # same answer either way
     files = sorted(cache.iterdir())
@@ -259,7 +260,7 @@ def test_windows_are_read_once_when_a_cache_folder_is_set(archive, monkeypatch, 
 
 def test_a_failed_read_is_not_cached(archive, monkeypatch, tmp_path):
     sid = archive.add("2024-02-05", readable=False)
-    monkeypatch.setenv("IMAGERY_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setattr(settings(), "imagery_cache_dir", tmp_path / "cache")
     with pytest.raises(ToolUnavailable):
         evidence.s2_timeseries(ctx(), {})
     assert not list((tmp_path / "cache").glob("*"))

@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import hashlib
 import logging
-import os
 import time
 import warnings
 import zipfile
@@ -39,7 +38,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 from itertools import islice
-from pathlib import Path
 from uuid import uuid4
 
 import numpy as np
@@ -58,6 +56,7 @@ from rasterio.windows import transform as window_transform
 from shapely.geometry import mapping, shape
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter
 
+from ..config import settings
 from ..workflow.context import ToolUnavailable
 
 log = logging.getLogger(__name__)
@@ -72,7 +71,7 @@ GDAL_ENV = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "CPL_VSIL_CURL_ALLOWED_
             # Neighbouring plots share 1024 px source blocks: keep them in memory between reads.
             "CPL_VSIL_CURL_CACHE_SIZE": str(256 * 1024 * 1024)}
 # One pool for the whole process, so the limit on imagery requests holds across worker threads.
-_POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("STAC_MAX_CONCURRENCY", "16")), thread_name_prefix="stac")
+_POOL = ThreadPoolExecutor(max_workers=settings().stac_max_concurrency, thread_name_prefix="stac")
 
 
 class Budget:
@@ -162,12 +161,12 @@ def _tile_of(item) -> str:
 
 
 def _cached(key: tuple, read: Callable[[], np.ndarray]) -> np.ndarray:
-    """The array `read` returns, kept in IMAGERY_CACHE_DIR when that is set. Scenes never change, so nothing expires.
+    """The array `read` returns, kept in `imagery_cache_dir` when that is set. Scenes never change, so nothing expires.
     Written under a temporary name and renamed: another thread or process sees a whole file or none."""
-    folder = os.environ.get("IMAGERY_CACHE_DIR")
+    folder = settings().imagery_cache_dir
     if not folder:
         return read()
-    path = Path(folder) / f"{hashlib.sha256(repr(key).encode()).hexdigest()}.npz"
+    path = folder / f"{hashlib.sha256(repr(key).encode()).hexdigest()}.npz"
     try:
         with np.load(path) as f:
             return f["a"]
