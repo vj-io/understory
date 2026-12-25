@@ -19,20 +19,28 @@ Design notes that matter for correctness:
   * Cloud, shadow and cirrus are masked with the scene classification layer
     (SCL); masked pixels become NaN and count against `min_valid_frac`.
   * A scene that cannot be read is replaced by the next clearest one of its
-    season and named in `scenes_failed`. When nothing can be read, or the
-    search stays down, `ToolUnavailable` tells the Supervisor to come back.
+    season and named in `scenes_failed`. A failed download is never treated as
+    cloud: when a season stays unseen because its scenes could not be read, the
+    loss may be in that season, so `ToolUnavailable` asks the Supervisor to
+    come back instead of storing a series that would clear the plot.
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
+import time
 import warnings
+import zipfile
+import zlib
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 from itertools import islice
+from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import rasterio
@@ -57,16 +65,33 @@ log = logging.getLogger(__name__)
 SCL_MASKED = (0, 1, 3, 8, 9, 10, 11)  # no data, saturated, shadow, cloud medium/high, cirrus, snow
 PAD_M = 30.0
 CHIP_MARGIN_M = 300.0     # ground shown around a plot in pictures; also the room a plot needs inside its tile
-GDAL_ENV = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "3", "GDAL_HTTP_RETRY_DELAY": "1",
-            "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
-            # Give up on a stalled transfer, not on a slow one: a poor line needs a minute for a 1 to 2 MB block.
-            "GDAL_HTTP_CONNECTTIMEOUT": "10", "GDAL_HTTP_LOW_SPEED_LIMIT": "1000", "GDAL_HTTP_LOW_SPEED_TIME": "20",
-            "GDAL_HTTP_TIMEOUT": "120",
+GDAL_ENV = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
+            # Drop a stalled transfer after 10 s below 1 kB/s; let a slow one that still delivers finish.
+            "GDAL_HTTP_CONNECTTIMEOUT": "10", "GDAL_HTTP_LOW_SPEED_LIMIT": "1000", "GDAL_HTTP_LOW_SPEED_TIME": "10",
+            "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_MAX_RETRY": "1", "GDAL_HTTP_RETRY_DELAY": "1",
             # Neighbouring plots share 1024 px source blocks: keep them in memory between reads.
             "CPL_VSIL_CURL_CACHE_SIZE": str(256 * 1024 * 1024)}
 # One pool for the whole process, so the limit on imagery requests holds across worker threads.
 _POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("STAC_MAX_CONCURRENCY", "16")), thread_name_prefix="stac")
-DEADLINE_S = 270          # for one batch of reads. A step must finish inside the queue's visibility timeout (600 s)
+
+
+class Budget:
+    """What one tool call may spend on imagery. The queue takes a job from its worker after 600 s without a sign of
+    life, so a call gives up well before that, and early when the source is clearly not answering."""
+
+    def __init__(self, seconds: float = 420, failures: int = 10):
+        self.until, self.most, self.failed = time.monotonic() + seconds, failures, []
+
+    def check(self) -> None:
+        if len(self.failed) >= self.most:
+            raise ToolUnavailable(f"{len(self.failed)} Sentinel-2 scenes could not be read")
+        if time.monotonic() > self.until:
+            raise ToolUnavailable("imagery did not arrive in time")
+
+    def failure(self, scene_id: str, exc: Exception) -> None:
+        log.warning("scene %s could not be read: %s", scene_id, exc.__cause__ or exc)
+        self.failed.append(scene_id)
+        self.check()
 
 
 @dataclass
@@ -136,13 +161,40 @@ def _tile_of(item) -> str:
     return p.get("s2:mgrs_tile") or f"{p.get('mgrs:utm_zone')}{p.get('mgrs:latitude_band')}{p.get('mgrs:grid_square')}"
 
 
+def _cached(key: tuple, read: Callable[[], np.ndarray]) -> np.ndarray:
+    """The array `read` returns, kept in IMAGERY_CACHE_DIR when that is set. Scenes never change, so nothing expires.
+    Written under a temporary name and renamed: another thread or process sees a whole file or none."""
+    folder = os.environ.get("IMAGERY_CACHE_DIR")
+    if not folder:
+        return read()
+    path = Path(folder) / f"{hashlib.sha256(repr(key).encode()).hexdigest()}.npz"
+    try:
+        with np.load(path) as f:
+            return f["a"]
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, zlib.error):
+        pass                                      # absent or damaged: read it from the source
+    data = read()
+    tmp = path.with_suffix(f".{uuid4().hex}.tmp")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(tmp, "wb") as fh:
+            np.savez_compressed(fh, a=data)
+        tmp.replace(path)
+    except OSError as exc:                        # a full disk must not cost the evidence
+        log.warning("imagery cache not written: %s", exc)
+        tmp.unlink(missing_ok=True)
+    return data
+
+
 @retry(stop=stop_after_attempt(2), wait=wait_exponential_jitter(initial=1, max=3), reraise=True)
 def _read(href: str, window: Window, out_shape: tuple[int, int] | None = None) -> np.ndarray:
-    with rasterio.Env(**GDAL_ENV), rasterio.open(href) as src:
-        kwargs = {"window": window, "boundless": True, "fill_value": 0}
-        if out_shape is not None:
-            kwargs.update(out_shape=out_shape, resampling=Resampling.nearest)
-        return src.read(1, **kwargs).astype("float32")
+    def read() -> np.ndarray:
+        with rasterio.Env(**GDAL_ENV), rasterio.open(href) as src:
+            kwargs = {"window": window, "boundless": True, "fill_value": 0}
+            if out_shape is not None:
+                kwargs.update(out_shape=out_shape, resampling=Resampling.nearest)
+            return src.read(1, **kwargs)
+    return _cached((href, window.flatten(), out_shape), read).astype("float32")
 
 
 def _room_m(geom, item) -> float:
@@ -183,16 +235,19 @@ def plot_grid(geom, item, pad_m: float = PAD_M) -> Grid:
     return Grid(crs, full.a, window, transform, inside)
 
 
-def scene_ndvi(item, grid: Grid) -> np.ndarray | None:
+def scene_ndvi(item, grid: Grid, budget: Budget) -> np.ndarray | None:
     """NDVI on the grid, NaN where masked. None when the scene cannot be read."""
-    off, w = _offset(item), grid.window
+    off, bands = _offset(item), {}
     try:
-        red = _read(item.assets["red"].href, w) + off
-        nir = _read(item.assets["nir"].href, w) + off
+        for name in ("red", "nir"):
+            budget.check()
+            bands[name] = _read(item.assets[name].href, grid.window) + off
+        budget.check()
         scl = scene_classes(item, grid)
     except (RasterioError, OSError) as exc:  # one bad scene must not sink the season
-        log.warning("scene %s skipped: %s", item.id, exc)
+        budget.failure(item.id, exc)
         return None
+    red, nir = bands["red"], bands["nir"]
     with np.errstate(divide="ignore", invalid="ignore"):
         ndvi = (nir - red) / (nir + red)
     ndvi[np.isin(scl, SCL_MASKED) | (red <= 0) | (nir <= 0)] = np.nan
@@ -209,19 +264,24 @@ def scene_classes(item, grid: Grid) -> np.ndarray:
 @retry(stop=stop_after_attempt(2), wait=wait_exponential_jitter(initial=1, max=3), reraise=True)
 def read_visual(item, transform: Affine, size: tuple[int, int]) -> np.ndarray:
     """True colour on an EPSG:4326 grid, [H, W, 3]. Smooth when enlarging: blocks of 10 m would read as detail."""
-    with rasterio.Env(**GDAL_ENV), rasterio.open(item.assets["visual"].href) as src, \
-            WarpedVRT(src, crs="EPSG:4326", transform=transform, width=size[0], height=size[1],
-                      resampling=Resampling.cubic) as vrt:
-        return vrt.read().transpose(1, 2, 0)
+    href = item.assets["visual"].href
+
+    def read() -> np.ndarray:
+        with rasterio.Env(**GDAL_ENV), rasterio.open(href) as src, \
+                WarpedVRT(src, crs="EPSG:4326", transform=transform, width=size[0], height=size[1],
+                          resampling=Resampling.cubic) as vrt:
+            return vrt.read().transpose(1, 2, 0)
+    return _cached((href, tuple(transform)[:6], size), read)
 
 
-def season_items(geom, seasons: list[int], region: dict, widen_months: int = 0) -> dict[int, list]:
+def season_items(geom, seasons: list[int], region: dict, budget: Budget, widen_months: int = 0) -> dict[int, list]:
     """Clear scenes per season, one per acquisition, clearest first, all from the plot's main tile."""
     dry = region["dry_season"]
     # The window only widens at its end: earlier would cross into the previous calendar year.
     end_month = min(12, dry["end_month"] + widen_months)
+    most_cloud = region["sentinel2"]["max_cloud_cover"]
     found = parallel(lambda y: _search(region, mapping(geom.centroid), f"{y}-{dry['start_month']:02d}-01",
-                                       f"{y}-{end_month:02d}-28", region["sentinel2"]["max_cloud_cover"]), seasons)
+                                       f"{y}-{end_month:02d}-28", most_cloud), seasons, budget)
     by_season = dict(zip(seasons, found, strict=True))
     scenes = [i for items in by_season.values() for i in items]
     if not scenes:
@@ -232,24 +292,27 @@ def season_items(geom, seasons: list[int], region: dict, widen_months: int = 0) 
             for y, items in by_season.items()}
 
 
-def scenes_between(geom, start: str, end: str, region: dict, tile: str, max_cloud: float) -> list:
+def scenes_between(geom, start: str, end: str, region: dict, tile: str, max_cloud: float, budget: Budget) -> list:
     """Every scene of one tile in a period, in order of date."""
-    [found] = parallel(lambda g: _search(region, g, start, end, max_cloud), [mapping(geom.centroid)])
+    [found] = parallel(lambda g: _search(region, g, start, end, max_cloud), [mapping(geom.centroid)], budget)
     return sorted((i for i in found if _tile_of(i) == tile), key=lambda i: i.properties["datetime"])
 
 
-def parallel(fn: Callable, items: list) -> list:
-    """Run `fn` over the items inside the shared request limit. `fn` must not call this itself."""
+def parallel(fn: Callable, items: list, budget: Budget) -> list:
+    """Run `fn` over the items inside the shared request limit and the time left. `fn` must not call this itself."""
     try:
-        return list(_POOL.map(fn, items, timeout=DEADLINE_S))
+        return list(_POOL.map(fn, items, timeout=max(0, budget.until - time.monotonic())))
     except TimeoutError as exc:
-        raise ToolUnavailable(f"imagery did not arrive within {DEADLINE_S} s") from exc
+        raise ToolUnavailable("imagery did not arrive in time") from exc
 
 
-def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_months: int = 0) -> SeasonStack:
-    """Dry-season median NDVI for each season label, on one common 10 m grid."""
-    geom = shape(plot_geometry)
-    items = season_items(geom, seasons, region, widen_months)
+def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_months: int = 0,
+                 min_valid_frac: float = 0.6, budget: Budget | None = None) -> SeasonStack:
+    """Dry-season median NDVI for each season label, on one common 10 m grid.
+
+    `min_valid_frac` is the policy's: the share of the plot a season must show to count."""
+    geom, budget = shape(plot_geometry), budget or Budget()
+    items = season_items(geom, seasons, region, budget, widen_months)
     ref = next(i for found in items.values() for i in found)
     grid = plot_grid(geom, ref)
 
@@ -257,18 +320,20 @@ def season_stack(plot_geometry: dict, seasons: list[int], region: dict, widen_mo
     waiting = {y: iter(items[y]) for y in seasons}
     read: dict[int, list[np.ndarray]] = {y: [] for y in seasons}
     used: dict[int, list[str]] = {y: [] for y in seasons}
-    failed: list[str] = []
+    unread: set[int] = set()
     while batch := [(y, i) for y in seasons for i in islice(waiting[y], per_season - len(read[y]))]:
-        for (y, item), ndvi in zip(batch, parallel(lambda b: scene_ndvi(b[1], grid), batch), strict=True):
+        results = parallel(lambda b: scene_ndvi(b[1], grid, budget), batch, budget)
+        for (y, item), ndvi in zip(batch, results, strict=True):
             if ndvi is None:
-                failed.append(item.id)
+                unread.add(y)
             else:
                 read[y].append(ndvi)
                 used[y].append(item.id)
-        if not any(read.values()):
-            raise ToolUnavailable(f"none of {len(batch)} Sentinel-2 scenes could be read")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)       # pixels masked in every scene stay NaN
         layers = [np.nanmedian(np.stack(read[y]), axis=0) if read[y] else np.full(grid.shape, np.nan) for y in seasons]
+    for y, layer in zip(seasons, layers, strict=True):
+        if y in unread and np.isfinite(layer[grid.inside]).mean() < min_valid_frac:
+            raise ToolUnavailable(f"season {y} was not seen: its scenes could not be read")
     return SeasonStack(np.stack(layers), list(seasons), grid.inside, grid.res ** 2 / 10_000.0, used, _tile_of(ref),
-                       grid.crs, tuple(grid.transform)[:6], failed)
+                       grid.crs, tuple(grid.transform)[:6], budget.failed)

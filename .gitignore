@@ -10,5 +10,6 @@ regions/*/rasters/*.tif
 regions/*/rasters/.tiles/
 data/uploads/
 data/demo/
+data/cache/
 *.egg-info/
 .DS_Store

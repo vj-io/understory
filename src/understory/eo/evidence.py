@@ -25,6 +25,7 @@ from .lens import footprint
 from .sources import (
     CHIP_MARGIN_M,
     SCL_MASKED,
+    Budget,
     SeasonStack,
     latest_season,
     parallel,
@@ -132,7 +133,8 @@ def _mean(layer: np.ndarray, inside: np.ndarray) -> float | None:
 
 def s2_timeseries(ctx: StepContext, args: dict) -> ToolResult:
     params, fp = ChangeParams.from_policy(ctx.policy), footprint(ctx.plot)
-    stack = season_stack(mapping(fp.geom), _seasons(ctx, params), ctx.region, args.get("widen_months", 0))
+    stack = season_stack(mapping(fp.geom), _seasons(ctx, params), ctx.region, args.get("widen_months", 0),
+                         params.min_valid_frac)
     r = classify_change(stack.ndvi, stack.seasons, stack.inside, stack.pixel_area_ha, params)
     baseline = canopy_baseline(stack, params)
     greened = opened_then_greened(stack, baseline, r.persistent_mask, params)
@@ -181,25 +183,27 @@ def chip_grid(geom) -> tuple[Affine, tuple[int, int]]:
 
 def s2_chips(ctx: StepContext, args: dict) -> ToolResult:
     params, fp = ChangeParams.from_policy(ctx.policy), footprint(ctx.plot)
-    seasons = _seasons(ctx, params)
-    items = season_items(fp.geom, seasons, ctx.region)
+    seasons, budget = _seasons(ctx, params), Budget()
+    items = season_items(fp.geom, seasons, ctx.region, budget)
     grid = plot_grid(fp.geom, next(i for found in items.values() for i in found))
     transform, size = chip_grid(fp.geom)
-    unread: list[str] = []
+    unread: set[int] = set()
 
     def clearest(season: int) -> tuple | None:
         for item in islice(items[season], CHIP_TRIES):
+            budget.check()
             try:
                 cloud = float(np.isin(scene_classes(item, grid)[grid.inside], SCL_MASKED).mean())
                 if cloud <= CHIP_MAX_CLOUD:
                     return season, item, cloud, read_visual(item, transform, size)
-            except (RasterioError, OSError):
-                unread.append(item.id)
+            except (RasterioError, OSError) as exc:
+                unread.add(season)
+                budget.failure(item.id, exc)
         return None
 
-    found = [c for c in parallel(clearest, seasons) if c]
+    found = [c for c in parallel(clearest, seasons, budget) if c]
     if not found and unread:
-        raise ToolUnavailable(f"none of {len(unread)} Sentinel-2 scenes could be read")
+        raise ToolUnavailable("no picture: the scenes could not be read")
     chips, blobs = [], []
     for season, item, cloud, rgb in found:
         out = io.BytesIO()
@@ -212,7 +216,9 @@ def s2_chips(ctx: StepContext, args: dict) -> ToolResult:
     west, north = transform * (0, 0)
     east, south = transform * (w, h)
     return ToolResult("s2_chips", {"chips": chips, "bounds": [west, south, east, north],
-                                   "outline_px": outline_px(fp.geom, transform), "size_px": [w, h]},
+                                   "outline_px": outline_px(fp.geom, transform), "size_px": [w, h],
+                                   # Without a picture because downloads failed, which is not the same as cloud.
+                                   "seasons_unread": sorted(unread - {c[0] for c in found})},
                       [(f"s2.chip.{c['season']}.scene_date", c["date"]) for c in chips], blobs,
                       source="earth-search sentinel-2-l2a")
 
@@ -238,13 +244,16 @@ def date_change(scenes: list[tuple[date, float]], baseline: float, cutoff: date,
 
 
 def s2_change_date(ctx: StepContext, args: dict) -> ToolResult:
+    """A scene that could not be read may show canopy after the cutoff. When the answer could turn on one, there is no
+    answer: `ToolUnavailable` leaves the change undated, which keeps the plot inconclusive, and is asked again."""
     params, fp = ChangeParams.from_policy(ctx.policy), footprint(ctx.plot)
     cutoff, dry_end = date.fromisoformat(ctx.policy["cutoff_date"]), ctx.region["dry_season"]["end_month"]
     straddling = cutoff.year + 1
     # The same series the policy read: the widest window tried so far.
     widen = max((e["payload"]["args"].get("widen_months", 0) for e in ctx.evidence() if e["kind"] == "s2_timeseries"),
                 default=0)
-    stack = season_stack(mapping(fp.geom), _seasons(ctx, params), ctx.region, widen)
+    budget = Budget()
+    stack = season_stack(mapping(fp.geom), _seasons(ctx, params), ctx.region, widen, params.min_valid_frac, budget)
     r = classify_change(stack.ndvi, stack.seasons, stack.inside, stack.pixel_area_ha, params)
     baseline = canopy_baseline(stack, params)
     lost_in = stack.ndvi[stack.seasons.index(straddling)] <= baseline - params.drop
@@ -252,21 +261,25 @@ def s2_change_date(ctx: StepContext, args: dict) -> ToolResult:
     # Loss that opened in a later season is after the cutoff whatever the scenes below say about this patch.
     lost_later = material_patches(r.persistent_mask & ~lost_in, stack.pixel_area_ha, params.min_patch_ha).any()
 
-    scenes, items = [], []
+    scenes, items, unread = [], [], []
     if patch.any():
         last = monthrange(straddling, dry_end)[1]
         found = scenes_between(fp.geom, f"{cutoff.year}-{dry_end + 1:02d}-01", f"{straddling}-{dry_end:02d}-{last}",
-                               ctx.region, stack.tile, DATING_MAX_CLOUD)
+                               ctx.region, stack.tile, DATING_MAX_CLOUD, budget)
         if found:
             grid = plot_grid(fp.geom, found[0])
-            layers = parallel(lambda i: scene_ndvi(i, grid), found)
-            if all(layer is None for layer in layers):
-                raise ToolUnavailable(f"none of {len(found)} Sentinel-2 scenes could be read")
+            layers = parallel(lambda i: scene_ndvi(i, grid, budget), found, budget)
             for item, layer in zip(found, layers, strict=True):
-                if layer is not None and np.isfinite(layer[patch]).mean() >= params.min_valid_frac:
+                if layer is None:
+                    unread.append(item.properties["datetime"][:10])
+                elif np.isfinite(layer[patch]).mean() >= params.min_valid_frac:
                     items.append(item)
                     scenes.append((date.fromisoformat(item.properties["datetime"][:10]), _mean(layer, patch)))
     verdict, before, after = date_change(scenes, _mean(baseline, patch) or 0.0, cutoff, params)
+    # Scenes older than the last one with canopy cannot change the answer, and canopy after the cutoff settles it.
+    open_days = [d for d in unread if before is None or d > scenes[before][0].isoformat()]
+    if open_days and verdict != "post_cutoff":
+        raise ToolUnavailable(f"the change cannot be dated: no scene could be read for {', '.join(open_days)}")
     note = None
     if verdict == "pre_cutoff" and lost_later:
         verdict, note = "unresolved", "Part of the loss was first seen in a later season, after the cutoff."
