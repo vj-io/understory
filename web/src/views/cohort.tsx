@@ -78,9 +78,9 @@ function Counts({ cohort, plots, board }: { cohort: Cohort; plots: PlotFeature[]
   const [trouble, setTrouble] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const runs = plots.map((p) => board[p.properties.id]);
-  const items: [number, string][] = [
-    [plots.length || cohort.plots, "plots"], [runs.filter((r) => r?.everFlagged).length, "flagged"],
-    [runs.filter((r) => r?.verdict === "REBUTTAL_READY").length, "rebuttals ready"], [runs.filter((r) => r?.verdict === "FLAG_UPHELD").length, "flags stand"],
+  const items: [number, string, string?][] = [
+    [plots.length || cohort.plots, "plots", "plot"], [runs.filter((r) => r?.everFlagged).length, "flagged"],
+    [runs.filter((r) => r?.verdict === "REBUTTAL_READY").length, "rebuttals ready", "rebuttal ready"], [runs.filter((r) => r?.verdict === "FLAG_UPHELD").length, "flags stand", "flag stands"],
     [runs.filter((r) => r?.state === "AWAITING_FARMER").length, "with grower"],
   ];
   const attempt = async (what: () => Promise<void>) => {
@@ -102,7 +102,7 @@ function Counts({ cohort, plots, board }: { cohort: Cohort; plots: PlotFeature[]
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-sheet px-4 py-2 sm:px-6">
       <h2 className="sr-only">{cohort.name}</h2>
       <ul aria-label="Counts at this point in the run" className="flex flex-wrap gap-x-5">
-        {items.map(([n, what]) => <li key={what} className={n && (what === "flagged" || what === "flags stand") ? "text-cherry" : ""}><b className="font-semibold tabular-nums">{n}</b> {what}</li>)}
+        {items.map(([n, what, one]) => <li key={what} className={n && (what === "flagged" || what === "flags stand") ? "text-cherry" : ""}><b className="font-semibold tabular-nums">{n}</b> {n === 1 ? one ?? what : what}</li>)}
       </ul>
       <div className="flex flex-wrap gap-2 lg:ml-auto">
         <StartHere plots={plots} />
