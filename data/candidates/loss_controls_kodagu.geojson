@@ -1,0 +1,446 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss23_75.9370_12.2366_26.76",
+    "expected": "persistent_loss",
+    "mean_ndvi_2019_2026": [
+     0.74,
+     0.76,
+     0.77,
+     0.79,
+     0.77,
+     0.71,
+     0.47,
+     0.46
+    ],
+    "persistent_loss_ha": 2.48,
+    "largest_patch_ha": 2.48,
+    "transient_ha": 0.02,
+    "first_loss_season": 2024,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       75.9378,
+       12.235825
+      ],
+      [
+       75.9378,
+       12.237425
+      ],
+      [
+       75.9362,
+       12.237425
+      ],
+      [
+       75.9362,
+       12.235825
+      ],
+      [
+       75.9378,
+       12.235825
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss24_75.4121_12.4977_13.68",
+    "expected": "persistent_loss",
+    "mean_ndvi_2019_2026": [
+     0.82,
+     0.86,
+     0.88,
+     0.84,
+     0.84,
+     0.7,
+     0.65,
+     0.64
+    ],
+    "persistent_loss_ha": 1.58,
+    "largest_patch_ha": 1.26,
+    "transient_ha": 0.15,
+    "first_loss_season": 2024,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       75.412925,
+       12.49695
+      ],
+      [
+       75.412925,
+       12.49855
+      ],
+      [
+       75.411325,
+       12.49855
+      ],
+      [
+       75.411325,
+       12.49695
+      ],
+      [
+       75.412925,
+       12.49695
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss22_75.4382_12.7216_10.22",
+    "expected": "cleared_then_greened",
+    "mean_ndvi_2019_2026": [
+     0.78,
+     0.78,
+     0.78,
+     0.58,
+     0.45,
+     0.64,
+     0.76,
+     0.7
+    ],
+    "persistent_loss_ha": 0.04,
+    "largest_patch_ha": 0.01,
+    "transient_ha": 2.58,
+    "first_loss_season": null,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       75.43905,
+       12.720825
+      ],
+      [
+       75.43905,
+       12.722425
+      ],
+      [
+       75.43745,
+       12.722425
+      ],
+      [
+       75.43745,
+       12.720825
+      ],
+      [
+       75.43905,
+       12.720825
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss24_76.0095_12.4501_25.03",
+    "expected": "persistent_loss",
+    "mean_ndvi_2019_2026": [
+     0.78,
+     0.8,
+     0.68,
+     0.76,
+     0.7,
+     0.25,
+     0.56,
+     0.61
+    ],
+    "persistent_loss_ha": 1.77,
+    "largest_patch_ha": 1.67,
+    "transient_ha": 0.4,
+    "first_loss_season": 2023,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.0103,
+       12.449325
+      ],
+      [
+       76.0103,
+       12.450925
+      ],
+      [
+       76.0087,
+       12.450925
+      ],
+      [
+       76.0087,
+       12.449325
+      ],
+      [
+       76.0103,
+       12.449325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss24_75.8490_12.4264_14.66",
+    "expected": "persistent_loss",
+    "mean_ndvi_2019_2026": [
+     0.8,
+     0.84,
+     0.84,
+     0.84,
+     0.82,
+     0.37,
+     0.48,
+     0.65
+    ],
+    "persistent_loss_ha": 1.73,
+    "largest_patch_ha": 1.72,
+    "transient_ha": 0.84,
+    "first_loss_season": 2024,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       75.84979999999999,
+       12.425575
+      ],
+      [
+       75.84979999999999,
+       12.427175
+      ],
+      [
+       75.84819999999999,
+       12.427175
+      ],
+      [
+       75.84819999999999,
+       12.425575
+      ],
+      [
+       75.84979999999999,
+       12.425575
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss22_75.9467_12.2415_12.02",
+    "expected": "persistent_loss",
+    "mean_ndvi_2019_2026": [
+     0.71,
+     0.77,
+     0.75,
+     0.49,
+     0.51,
+     0.6,
+     0.66,
+     0.63
+    ],
+    "persistent_loss_ha": 0.6,
+    "largest_patch_ha": 0.46,
+    "transient_ha": 0.53,
+    "first_loss_season": 2022,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       75.94754999999999,
+       12.240699999999999
+      ],
+      [
+       75.94754999999999,
+       12.242299999999998
+      ],
+      [
+       75.94595,
+       12.242299999999998
+      ],
+      [
+       75.94595,
+       12.240699999999999
+      ],
+      [
+       75.94754999999999,
+       12.240699999999999
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss22_75.5455_12.0714_11.35",
+    "expected": "cleared_then_greened",
+    "mean_ndvi_2019_2026": [
+     0.79,
+     0.88,
+     0.87,
+     0.75,
+     0.36,
+     0.68,
+     0.76,
+     0.73
+    ],
+    "persistent_loss_ha": 0.26,
+    "largest_patch_ha": 0.15,
+    "transient_ha": 2.06,
+    "first_loss_season": 2023,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       75.54629999999999,
+       12.070575
+      ],
+      [
+       75.54629999999999,
+       12.072175
+      ],
+      [
+       75.54469999999999,
+       12.072175
+      ],
+      [
+       75.54469999999999,
+       12.070575
+      ],
+      [
+       75.54629999999999,
+       12.070575
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss24_76.0078_12.3954_10.22",
+    "expected": "persistent_loss",
+    "mean_ndvi_2019_2026": [
+     0.68,
+     0.76,
+     0.68,
+     0.73,
+     0.69,
+     0.34,
+     0.65,
+     0.34
+    ],
+    "persistent_loss_ha": 0.98,
+    "largest_patch_ha": 0.77,
+    "transient_ha": 1.29,
+    "first_loss_season": 2024,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.00854999999999,
+       12.394575
+      ],
+      [
+       76.00854999999999,
+       12.396175
+      ],
+      [
+       76.00694999999999,
+       12.396175
+      ],
+      [
+       76.00694999999999,
+       12.394575
+      ],
+      [
+       76.00854999999999,
+       12.394575
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "site": "loss23_75.9439_12.2379_10.22",
+    "expected": "persistent_loss",
+    "mean_ndvi_2019_2026": [
+     0.73,
+     0.77,
+     0.78,
+     0.78,
+     0.75,
+     0.49,
+     0.54,
+     0.54
+    ],
+    "persistent_loss_ha": 1.87,
+    "largest_patch_ha": 1.69,
+    "transient_ha": 0.26,
+    "first_loss_season": 2024,
+    "selection": "Box of about 3 ha inside a UMD GFC v1.13 loss patch dated 2022-2024. Not a mapped farm."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       75.94467499999999,
+       12.237074999999999
+      ],
+      [
+       75.94467499999999,
+       12.238674999999999
+      ],
+      [
+       75.943075,
+       12.238674999999999
+      ],
+      [
+       75.943075,
+       12.237074999999999
+      ],
+      [
+       75.94467499999999,
+       12.237074999999999
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

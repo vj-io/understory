@@ -28,12 +28,18 @@ sentinel2:
 # read locally at run time, so a judge's click never waits on a third-party server.
 screening_layers:
   forest_2020:
-    primary:  {id: jrc_gfc2020_v4, file: rasters/jrc_gfc2020_v4.tif, forest_values: [1]}
+    primary:  {id: jrc_gfc2020_v3, file: rasters/jrc_gfc2020_v3.tif, forest_values: [1]}
     fallback: {id: esa_worldcover_2020_tree, file: rasters/esa_worldcover_2020.tif, forest_values: [10]}
   tree_cover_loss:
     primary:  {id: umd_gfc_v1_13_lossyear, file: rasters/umd_gfc_lossyear.tif, first_year_code: 21}
 
-sources:                                   # where build_region_pack.py fetches from; verify in spike S1
-  jrc_gfc2020: https://forobs.jrc.ec.europa.eu/GFC
+# Which forest-2020 layer decides the flag. Both are always measured and shown.
+screening_profiles:
+  eu_map: jrc_gfc2020_v3
+  tree_cover: esa_worldcover_2020_tree
+
+sources:                                   # where build_region_pack.py fetches from; checked in docs/spikes.md
+  # Version 3, from Global Forest Watch: zoom-14 PNG tiles, alpha above zero means forest.
+  jrc_gfc2020: https://tiles.globalforestwatch.org/jrc_global_forest_cover/v2020.3/dynamic/{z}/{x}/{y}.png?implementation=default
   esa_worldcover_2020: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v100/2020/map/ESA_WorldCover_10m_2020_v100_N12E075_Map.tif
   umd_gfc: https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_lossyear_20N_070E.tif
