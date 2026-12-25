@@ -388,7 +388,8 @@ def answers(**edits):
             "Archivist agent, land records": [RECORD],
             "Adjudicator agent": [NARRATIVE | {"cited_evidence": [], "documentary_assessment":
                                   "A land record lists coffee for [[f:doc.1.latest_crop_year_on_or_before_cutoff]].",
-                                  "limitations": ["The entry for [[f:doc.1.latest_crop_year_on_or_before_cutoff]] is one record."]}],
+                                  "limitations": [
+                                  "The entry for [[f:doc.1.latest_crop_year_on_or_before_cutoff]] is one record."]}],
             "Challenger agent": [{"findings": [], "stands": True}]} | edits
 
 
