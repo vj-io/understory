@@ -67,3 +67,8 @@
 .scrub::-webkit-slider-thumb { appearance: none; width: 12px; height: 100%; background: linear-gradient(var(--color-ink), var(--color-ink)) center / 2.5px 100% no-repeat; }
 .scrub::-moz-range-track { height: 100%; background: transparent; }
 .scrub::-moz-range-thumb { width: 12px; height: 100%; border: 0; border-radius: 0; background: linear-gradient(var(--color-ink), var(--color-ink)) center / 2.5px 100% no-repeat; }
+
+/* The model's push in the lab is drawn once each time it is made. */
+.push path:first-child { stroke-dasharray: 1; animation: push .45s ease-out both; }
+@keyframes push { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .push path:first-child { animation: none; } }

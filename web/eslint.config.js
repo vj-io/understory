@@ -15,5 +15,5 @@ export default tseslint.config(
       }],
     },
   },
-  { files: ["mock/**", "fixtures/**"], languageOptions: { globals: { process: "readonly", console: "readonly", Buffer: "readonly", URL: "readonly", setTimeout: "readonly", setInterval: "readonly", clearInterval: "readonly" } } },
+  { files: ["mock/**", "fixtures/**"], rules: { "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }] }, languageOptions: { globals: { document: "readonly", process: "readonly", console: "readonly", Buffer: "readonly", URL: "readonly", setTimeout: "readonly", setInterval: "readonly", clearInterval: "readonly" } } },
 );

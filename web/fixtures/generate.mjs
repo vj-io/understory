@@ -16,7 +16,6 @@ rmSync(out, { recursive: true, force: true });
 
 let seed = 20261225;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
-const pick = (a) => a[Math.floor(rnd() * a.length)];
 const sha = (x) => createHash("sha256").update(x).digest("hex");
 const id = (prefix, n) => `${prefix}_${sha(prefix + n).slice(0, 12)}`;
 const canonical = (x) => Array.isArray(x) ? `[${x.map(canonical).join(",")}]`
