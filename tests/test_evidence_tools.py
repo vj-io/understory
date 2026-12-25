@@ -258,6 +258,34 @@ def test_windows_are_read_once_when_a_cache_folder_is_set(archive, monkeypatch, 
     assert opens_during(monkeypatch, both) == 0                                        # and repaired
 
 
+def test_the_catalogue_is_asked_once_about_a_season_that_is_over(monkeypatch, tmp_path):
+    a = Archive(tmp_path)
+    a.add("2023-02-05")
+    asked = []
+
+    class Catalogue:
+        def search(self, **query):
+            asked.append(query["datetime"])
+            year = query["datetime"][:4]
+            return type("Found", (), {"items": lambda _: [i for i in a.items if i.id[10:14] == year]})()
+    monkeypatch.setattr(Client, "open", lambda *_, **__: Catalogue())
+
+    def ask(year):
+        return sources._ask_catalogue(REGION, {"type": "Point", "coordinates": (75.7, 12.4)}, f"{year}-01-01",
+                                      f"{year}-03-28", 40)
+    ask(2023), ask(2023)
+    assert len(asked) == 2                                     # no folder set: nothing is kept
+    monkeypatch.setattr(settings(), "imagery_cache_dir", tmp_path / "cache")
+    first, again = ask(2023), ask(2023)
+    assert len(asked) == 3 and first[0].id == again[0].id == a.items[0].id
+    assert again[0].assets["nir"].href == a.items[0].assets["nir"].href and sources._tile_of(again[0]) == "43PEP"
+    ask(2022), ask(2022)
+    assert len(asked) == 5                                     # an empty answer is not kept
+    year = date.today().year
+    ask(year + 1), ask(year + 1)
+    assert len(asked) == 7                                     # nor one about a season that may still get scenes
+
+
 def test_a_failed_read_is_not_cached(archive, monkeypatch, tmp_path):
     sid = archive.add("2024-02-05", readable=False)
     monkeypatch.setattr(settings(), "imagery_cache_dir", tmp_path / "cache")

@@ -296,10 +296,12 @@ def cancel(c: Connection, plot_id: str, step: str) -> None:
                    "WHERE plot_id = :p AND step = :s AND status = 'queued'"), {"p": plot_id, "s": step})
 
 
-def reschedule(c: Connection, job_id: int, delay_s: float, error: str, refund_attempt: bool = False) -> None:
+def reschedule(c: Connection, job_id: int, delay_s: float, error: str, refund_attempt: bool = False,
+               waited: bool = False) -> None:
     c.execute(text("""UPDATE jobs SET status = 'queued', run_after = now() + make_interval(secs => :d),
-                      last_error = :e, locked_by = NULL, attempts = attempts - :r WHERE id = :i"""),
-              {"i": job_id, "d": delay_s, "e": error[:2000], "r": int(refund_attempt)})
+                      last_error = :e, locked_by = NULL, attempts = attempts - :r, waits = waits + :w
+                      WHERE id = :i"""),
+              {"i": job_id, "d": delay_s, "e": error[:2000], "r": int(refund_attempt), "w": int(waited)})
 
 
 def bury(c: Connection, job_id: int, error: str) -> None:

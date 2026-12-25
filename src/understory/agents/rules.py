@@ -111,12 +111,13 @@ def scout(ctx, view: dict) -> EvidencePlan:
         return EvidenceRequest(tool=tool, args=args, why=why)
 
     done, change = set(view["tools_done"]), view["change"]
-    if "s2_timeseries" not in done:
-        return EvidencePlan(requests=[
-            req("s2_timeseries", "canopy series before and after the cutoff"),
-            req("s2_chips", "images for the reviewer"),
-            req("landcover_context", "what other maps say about this plot"),
-            req("neighbour_consistency", "how adjoining plots were assessed")])
+    basics = [r for r in (req("s2_timeseries", "canopy series before and after the cutoff"),
+                          req("s2_chips", "images for the reviewer"),
+                          req("landcover_context", "what other maps say about this plot"),
+                          req("neighbour_consistency", "how adjoining plots were assessed")) if r.tool not in done]
+    # A round that a failed download cut short is finished first. A new boundary starts from nothing in any round.
+    if basics and (view["round"] == 1 or change is None):
+        return EvidencePlan(requests=basics)
     if change["material_persistent_loss"] and change["first_loss_season"] == view["straddling_season"] \
             and "s2_change_date" not in done:
         return EvidencePlan(requests=[req("s2_change_date", "the loss was first seen in the season across the cutoff")])

@@ -430,20 +430,20 @@ def queued(db, pid):
                               "WHERE plot_id = :p AND status = 'queued'"), {"p": pid}).one()
 
 
-def test_supervisor_waits_as_long_as_the_api_asks_and_an_open_breaker_costs_no_attempt(db, api):  # noqa: F811
+def test_supervisor_waits_as_long_as_the_api_asks_and_waiting_costs_no_attempt(db, api):  # noqa: F811
     bench = model_bench()
     _, [pid] = submit(db)
     api.script = [error(429, "rate_limit_error", "quota of PRIVATE-ORG", retry_after="300")]
     assert supervisor.run_once("w1", bench.tools())
     job = queued(db, pid)
-    assert job.attempts == 1 and 240 < job.wait <= 300
+    assert job.attempts == 0 and 240 < job.wait <= 300
     assert "PRIVATE-ORG" not in json.dumps(get(db, pid)[1], default=str)
     with db.tx() as c:
         c.execute(text("UPDATE jobs SET run_after = now()"))
     client._failures, client._open_until = 5, client.time.monotonic() + 60
     assert supervisor.run_once("w1", bench.tools())
     job = queued(db, pid)
-    assert job.attempts == 1 and 30 < job.wait <= 60 and len(api.bodies) == 1
+    assert job.attempts == 0 and 30 < job.wait <= 60 and len(api.bodies) == 1
 
 
 def test_every_agent_of_the_rules_exists_here_with_the_same_arguments():

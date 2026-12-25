@@ -212,14 +212,40 @@ def test_transient_failure_retries_and_reuses_cached_evidence(db, bench):
     assert len([e for e in ev if e["type"] == "ERROR"]) == 2 and db.verify_chain(ev)
 
 
-def test_a_data_source_may_be_down_for_ninety_seconds():
+def test_waits_for_a_source_that_is_down_grow_to_ten_minutes():
     down = ToolUnavailable("no answer")
-    assert all(sum(supervisor.backoff_s(n, down) for n in (1, 2, 3)) >= 90 for _ in range(200))
+    assert all(15 <= supervisor.backoff_s(1, down) <= 30 for _ in range(200))
+    assert all(300 <= supervisor.backoff_s(n, down) <= 600 for n in range(6, 31) for _ in range(20))
     assert all(0.5 <= supervisor.backoff_s(n) <= 60 for n in range(1, 9) for _ in range(50))
 
 
+def test_a_long_outage_costs_no_attempt(db, bench):
+    """Twelve failures in a row, three times the attempt limit; then an ordinary fault still has its own attempts."""
+    bench.fail = {"s2_timeseries": 12}
+    _, [pid] = submit(db)
+    drain(db, bench)
+    p, ev = get(db, pid)
+    assert p["state"] == "AWAITING_FARMER" and db.verify_chain(ev)
+    assert [e["payload"]["wait"] for e in ev if e["type"] == "ERROR"] == list(range(1, 13))
+    with db.tx() as c:
+        job = db._row(c, "SELECT attempts, waits FROM jobs WHERE plot_id = :p AND step = 'evidence'", p=pid)
+    assert job == {"attempts": 1, "waits": 12}
+
+
+@pytest.mark.parametrize("times, pictures", [(3, True), (4, False)])
+def test_pictures_are_waited_for_and_then_done_without(db, bench, times, pictures):
+    bench.fail = {"s2_chips": times}
+    _, [pid] = submit(db)
+    drain(db, bench)
+    p, _ = get(db, pid)
+    with db.tx() as c:
+        kinds = {e["kind"] for e in db.evidence(c, pid)}
+    assert p["state"] == "AWAITING_FARMER" and ("s2_chips" in kinds) is pictures
+    assert bench.calls.count("s2_timeseries") == 1             # what was measured is not measured again
+
+
 def test_permanent_failure_dead_letters_and_can_be_retried(db, bench):
-    bench.fail = {"s2_timeseries": 4}
+    bench.fail = {"s2_timeseries": supervisor.MAX_WAITS}
     _, [pid] = submit(db)
     drain(db, bench)
     assert get(db, pid)[0]["state"] == "FAILED"
