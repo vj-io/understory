@@ -13,7 +13,7 @@ import sqlalchemy.exc
 from ..config import policy, region_pack, settings
 from ..db import store
 from . import states as st
-from .context import Outcome, StepContext, Tool
+from .context import Outcome, StepContext, Tool, ToolUnavailable
 from .steps import STEPS
 
 log = logging.getLogger("understory.supervisor")
@@ -27,9 +27,12 @@ class Deferred(RuntimeError):
         self.delay_s = delay_s
 
 
-def backoff_s(attempt: int, base: float = 2, cap: float = 60) -> float:
-    """Exponential backoff with full jitter."""
-    return random.uniform(0.5, min(cap, base * 2 ** attempt))
+def backoff_s(attempt: int, exc: Exception | None = None) -> float:
+    """Exponential backoff with jitter. A data source that is down gets longer waits: at least 15, 30 and 60 s, so
+    an outage of a minute and a half never uses up a job's attempts."""
+    if isinstance(exc, ToolUnavailable):
+        return random.uniform(1, 2) * 15 * 2 ** (attempt - 1)
+    return random.uniform(0.5, min(60, 2 * 2 ** attempt))
 
 
 def commit(job: dict, plot: dict, out: Outcome) -> bool:
@@ -84,7 +87,7 @@ def fail(job: dict, plot: dict, exc: Exception) -> None:
             store.reschedule(c, job["id"], exc.delay_s, error, refund_attempt=True)
             return
         dead = job["attempts"] >= job["max_attempts"]
-        delay = getattr(exc, "retry_after", None) or backoff_s(job["attempts"])
+        delay = getattr(exc, "retry_after", None) or backoff_s(job["attempts"], exc)
         store.append_event(c, plot["id"], "ERROR", "supervisor",
                            {"step": job["step"], "attempt": job["attempts"], "error": error[:500],
                             "outcome": "dead-lettered" if dead else f"retrying in {delay:.0f} s"})

@@ -198,6 +198,12 @@ def test_transient_failure_retries_and_reuses_cached_evidence(db, bench):
     assert len([e for e in ev if e["type"] == "ERROR"]) == 2 and db.verify_chain(ev)
 
 
+def test_a_data_source_may_be_down_for_ninety_seconds():
+    down = ToolUnavailable("no answer")
+    assert all(sum(supervisor.backoff_s(n, down) for n in (1, 2, 3)) >= 90 for _ in range(200))
+    assert all(0.5 <= supervisor.backoff_s(n) <= 60 for n in range(1, 9) for _ in range(50))
+
+
 def test_permanent_failure_dead_letters_and_can_be_retried(db, bench):
     bench.fail = {"s2_timeseries": 4}
     _, [pid] = submit(db)

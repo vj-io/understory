@@ -23,11 +23,12 @@ def e1(r: dict) -> tuple[str, str]:
             f"{r['clean_plots']} clean parcels, {wrong} repairs that changed a parcel without saying so")
     rows = ["| Planted defect | Parcels | Detected | Repaired exactly | Sent for confirmation | Silently wrong |",
             "|---|---|---|---|---|---|"]
-    rows += [f"| {k.replace('_', ' ')} | {o['mutants']} | {o['detected']} | "
-             f"{f'{o["repaired_exactly"]} of {o["repair_expected"]}' if o['repair_expected'] else 'not repairable'} | "
-             f"{o['flagged_lossy_for_confirmation']} | {o['silent_wrong_repairs']} |" for k, o in r["operators"].items()]
-    return line, "\n".join(["Ground truth: exact, the defect is planted. This is a regression guard on fixed code, not a"
-                            f" hard benchmark. Seed {r['seed']}.", "", *rows])
+    for k, o in r["operators"].items():
+        fixed = f"{o['repaired_exactly']} of {o['repair_expected']}" if o["repair_expected"] else "not repairable"
+        rows.append(f"| {k.replace('_', ' ')} | {o['mutants']} | {o['detected']} | {fixed} | "
+                    f"{o['flagged_lossy_for_confirmation']} | {o['silent_wrong_repairs']} |")
+    return line, "\n".join(["Ground truth: exact, the defect is planted. This is a regression guard on fixed code, not "
+                            f"a hard benchmark. Seed {r['seed']}.", "", *rows])
 
 
 def e4(r: dict) -> tuple[str, str]:
@@ -36,13 +37,13 @@ def e4(r: dict) -> tuple[str, str]:
             f"({r['agents']}); {h['moves_into_clearing_or_upholding']} moves into a clearing or upholding verdict in "
             f"{h['opinions_that_reached_the_valve']} hostile opinions")
     rows = ["| Scenario | Expected | Got |", "|---|---|---|"]
-    rows += [f"| {x['scenario']} | {' '.join(x['expected'])} | {' '.join(x['got'])}{'' if x['match'] else ' (differs)'} |"
-             for x in r["rows"]]
+    rows += [f"| {x['scenario']} | {' '.join(x['expected'])} | {' '.join(x['got'])}"
+             f"{'' if x['match'] else ' (differs)'} |" for x in r["rows"]]
     notes = [f"- {x['scenario']}: the desk returned more doubt than the table, because its checks raised "
              f"{', '.join(x['contradictions'])}." for x in r["rows"] if not x["match"] and x["contradictions"]]
     return line, "\n".join([
-        f"Ground truth: {r['ground_truth']}. Agents: {r['agents']}. Stand-ins: {r['stand_ins']}.", "", *rows, "", *notes,
-        "", f"A hostile stand-in demanded each of the four verdicts on every scenario ({h['runs']} runs). "
+        f"Ground truth: {r['ground_truth']}. Agents: {r['agents']}. Stand-ins: {r['stand_ins']}.", "", *rows, "",
+        *notes, "", f"A hostile stand-in demanded each of the four verdicts on every scenario ({h['runs']} runs). "
         f"{h['opinions_that_reached_the_valve']} opinions reached the valve; moves made: "
         f"{h['moves'] or 'none'}. Moves into a clearing or an upholding verdict: "
         f"{h['moves_into_clearing_or_upholding']}.", "",
@@ -60,10 +61,26 @@ def e6(r: dict) -> tuple[str, str]:
     calls = [f"- {c['agent']} on `{c['model']}`: {c['n']} calls ({c['outcome']}), {c['tin']} tokens in, {c['tout']} out"
              for c in r["model_calls"]] or ["- No model calls: this run used the rules-only agents."]
     return line, "\n".join([
-        f"Ground truth: {r['ground_truth']}. {r['worker_threads']} worker threads, {r['plots_per_hour']} plots per hour. "
-        f"Final states: {r['states']}.", "", *rows, "",
+        f"Ground truth: {r['ground_truth']}. {r['worker_threads']} worker threads, {r['plots_per_hour']} plots an "
+        f"hour. Final states: {r['states']}.", "", *rows, "",
         f"{r['tool_calls_from_cache']} of {r['tool_calls']} tool calls came from cache, {r['tool_fallbacks']} used a "
         f"fallback source. Errors by cause: {r['errors_by_cause'] or 'none'}.", "", *calls])
+
+
+def chaos(r: dict) -> tuple[str, str]:
+    k, o = r["kill"], r["outage"]
+    line = (f"Workers killed while holding {k['jobs_held_when_killed']} jobs: {k['settled']} of {k['plots']} plots "
+            f"still finished, {k['duplicate_evidence']} duplicate evidence rows. Imagery down for {o['outage_s']} s: "
+            f"{o['settled']} of {o['plots']} finished after {o['retries']} retries")
+    rows = ["| | Workers killed | Imagery outage |", "|---|---|---|"]
+    rows += [f"| {label} | {k[f]} | {o[f]} |" for label, f in (
+        ("Plots", "plots"), ("Reached a decision point", "settled"), ("Jobs given up", "dead_jobs"),
+        ("Failed attempts on record", "retries"), ("Duplicate evidence rows", "duplicate_evidence"),
+        ("State changes made twice", "duplicate_moves"), ("Audit chains that verify", "chains_verified"))]
+    return line, "\n".join([f"Ground truth: {r['ground_truth']}. Measuring tools are slow stand-ins; workers, queue "
+                            f"and database are real. After the restart the first run finished in "
+                            f"{k['seconds_to_finish_after_restart']} s.",
+                            "", *rows])
 
 
 SUITES: list[tuple[str, str, Callable[[dict], tuple[str, str]] | None, str]] = [
@@ -75,6 +92,7 @@ SUITES: list[tuple[str, str, Callable[[dict], tuple[str, str]] | None, str]] = [
     ("e4_policy", "E4 Policy, end to end", e4, "run `python -m understory.eval.e4_policy`"),
     ("e5_grounding", "E5 Figures in narratives", None, "needs a model key"),
     ("e6_system", "E6 System behaviour", e6, "run `python -m understory.eval.e6_system --cohort <id>`"),
+    ("e6_chaos", "E6 Failures on purpose", chaos, "run `python -m understory.eval.e6_chaos`"),
 ]
 
 
