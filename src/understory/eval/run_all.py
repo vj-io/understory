@@ -47,6 +47,24 @@ def e1b(r: dict) -> tuple[str, str]:
         f"Seed {r['seed']}.", "", *rows])
 
 
+def e3(r: dict) -> tuple[str, str]:
+    kinds = ["right", "right, other spelling", "left empty", "wrong"]
+    o = r["outcomes"]
+    line = (f"{r['records']} generated records, {r['fields']} fields: {o.get('right', 0)} read exactly, "
+            f"{o.get('right, other spelling', 0)} in another spelling, {o.get('left empty', 0)} left empty, "
+            f"{o.get('wrong', 0)} wrong; {r['wrongly_counted']} records counted as evidence that should not have been")
+    rows = [f"| Fields | {' | '.join(k.capitalize() for k in kinds)} |", "|---" * (len(kinds) + 1) + "|"]
+    for group, label in (("by_field", ""), ("by_language", "language: "), ("by_level", "image: ")):
+        rows += [f"| {label}{name.replace('_', ' ')} | {' | '.join(str(n.get(k, 0)) for k in kinds)} |"
+                 for name, n in r[group].items()]
+    return line, "\n".join([
+        f"Ground truth: {r['ground_truth']}. Generated pages are easier to read than photographs of real records, so "
+        "this says nothing about those.", "", *rows, "",
+        f"{r['should_count']} of the records should count for the plot they belong to; {r['lost']} of them were lost "
+        f"through a reading error, which costs the grower another question. {r['unusable_answers']} answers were "
+        "unusable after one repair."])
+
+
 def e4(r: dict) -> tuple[str, str]:
     h, k = r["hostile_stand_in"], r["control_without_the_valve"]
     line = (f"{r['matching']} of {r['scenarios']} policy scenarios reach the documented verdict end to end "
@@ -65,6 +83,17 @@ def e4(r: dict) -> tuple[str, str]:
         f"{h['moves_into_clearing_or_upholding']}.", "",
         f"Control: with the valve taken out, the same runs made {k['moves_into_clearing_or_upholding']} such moves, so "
         "the suite can see them."])
+
+
+def e5(r: dict) -> tuple[str, str]:
+    line = (f"{r['figures_shown']} figures in {r['narratives']} narratives, {len(r['ungrounded_figures_shipped'])} "
+            f"without a measured fact behind them; {r['first_drafts_accepted']} of {r['first_drafts']} first drafts "
+            "accepted")
+    return line, "\n".join([
+        f"Ground truth: {r['ground_truth']}. {r['plots']} plots. {r['repaired']} drafts passed after one repair, "
+        f"{r['given_up']} were given up and the dossier shows the fact table instead. A first draft can also be "
+        "refused for a forbidden word or an unknown evidence id.", "",
+        f"Plots without a narrative: {r['without_a_narrative'] or 'none'}."])
 
 
 def e6(r: dict) -> tuple[str, str]:
@@ -104,9 +133,9 @@ SUITES: list[tuple[str, str, Callable[[dict], tuple[str, str]] | None, str]] = [
     ("e1b_intake", "E1b Messy spreadsheets", e1b, "run `python -m understory.eval.e1b_intake`"),
     ("e2_change", "E2 Canopy change against human labels", None,
      "needs two people to label the sites; no labels exist, so there is no accuracy figure"),
-    ("e3_records", "E3 Reading land records", None, "needs a model key"),
+    ("e3_records", "E3 Reading land records", e3, "needs a model key"),
     ("e4_policy", "E4 Policy, end to end", e4, "run `python -m understory.eval.e4_policy`"),
-    ("e5_grounding", "E5 Figures in narratives", None, "needs a model key"),
+    ("e5_grounding", "E5 Figures in narratives", e5, "needs a model key"),
     ("e6_system", "E6 System behaviour", e6, "run `python -m understory.eval.e6_system --cohort <id>`"),
     ("e6_chaos", "E6 Failures on purpose", chaos, "run `python -m understory.eval.e6_chaos`"),
 ]
