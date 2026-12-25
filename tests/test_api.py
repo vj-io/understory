@@ -16,6 +16,7 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 from PIL import Image
+from pydantic import SecretStr
 from sqlalchemy import text
 from test_supervisor import CORNERS, Bench, drain
 
@@ -143,7 +144,8 @@ def test_upload_to_export_follows_the_contract(client, db, monkeypatch):
 
     assert check(client.get("/api/cohorts"), "/cohorts") == []      # a visitor's upload is not listed for others
     monkeypatch.setattr(settings(), "demo_mode", False)
-    assert check(client.get("/api/cohorts"), "/cohorts")[0]["by_state"] == {"PACKAGED": 2}
+    monkeypatch.setattr(settings(), "reviewer_token", SecretStr("test-token"))
+    assert check(client.get("/api/cohorts", auth=("me", "test-token")), "/cohorts")[0]["by_state"] == {"PACKAGED": 2}
     monkeypatch.setattr(settings(), "demo_mode", True)
     check(client.get(f"/api/cohorts/{cohort}"), "/cohorts/{cohortId}")
     collection = client.get(f"/api/cohorts/{cohort}/plots")
@@ -270,15 +272,12 @@ def test_review_in_demo_mode_and_the_read_only_recording(client, db):
 
 
 def test_review_needs_the_token_outside_demo_mode(client, db, monkeypatch):
-    from pydantic import SecretStr
     _, plot_id = in_review(client, db)
     url = f"/api/plots/{plot_id}/review"
     monkeypatch.setattr(settings(), "demo_mode", False)
-    problem(client.post(url, json=GOOD), 401, "REVIEWER_TOKEN_REQUIRED")
-    problem(client.post(url, json=GOOD, headers={"X-Reviewer-Token": ""}), 401, "REVIEWER_TOKEN_REQUIRED")
     monkeypatch.setattr(settings(), "reviewer_token", SecretStr("test-token"))
-    problem(client.post(url, json=GOOD, headers={"X-Reviewer-Token": "test-tokem"}), 401, "REVIEWER_TOKEN_REQUIRED")
-    assert client.post(url, json=GOOD, headers={"X-Reviewer-Token": "test-token"}).status_code == 200
+    problem(client.post(url, json=GOOD, headers={"X-Reviewer-Token": "test-tokem"}), 401, "SIGN_IN_REQUIRED")
+    assert client.post(url, json=GOOD, auth=("asha", "test-token")).status_code == 200
 
 
 def test_demo_mode_does_not_open_a_cohort_nobody_marked(client, db):
@@ -309,10 +308,33 @@ def test_grower_reply(client, db):
     assert "content-disposition" not in blob.headers and "sandbox" in blob.headers["content-security-policy"]
 
 
-def test_grower_replies_need_no_token_outside_demo_mode(client, db, monkeypatch):
-    plot_id = upload(client).json()["rows"][0]["plot_id"]
+def test_outside_demo_mode_nothing_but_health_answers_without_sign_in(client, db, monkeypatch):
+    body = upload(client).json()
+    plot_id = body["rows"][0]["plot_id"]
+    paths = [f"/api/cohorts/{body['id']}", f"/api/plots/{plot_id}", f"/api/cohorts/{body['id']}/stream", "/api/cohorts",
+             "/api/metrics", "/", "/api/HEALTHZ", "/api/healthz/", "/api//healthz"]
     monkeypatch.setattr(settings(), "demo_mode", False)
-    problem(client.post(f"/api/plots/{plot_id}/messages", data={"body": "hello"}), 409, "PLOT_NOT_WAITING")
+    for token in (None, SecretStr("test-token")):                      # with no token configured nobody gets in
+        monkeypatch.setattr(settings(), "reviewer_token", token)
+        for path in paths:
+            for auth in (None, ("me", ""), ("me", "test-tokem"), ("test-token", "")):
+                problem(client.get(path, auth=auth), 401, "SIGN_IN_REQUIRED")
+        problem(client.post(f"/api/plots/{plot_id}/messages", data={"body": "hello"}), 401, "SIGN_IN_REQUIRED")
+        assert client.get("/api/healthz").status_code == 200
+    for broken in ("Basic", "Basic %%%", "Basic dGVzdA==", "Bearer test-token"):
+        problem(client.get("/api/cohorts", headers={"Authorization": broken}), 401, "SIGN_IN_REQUIRED")
+    assert "Basic" in client.get("/api/cohorts").headers["www-authenticate"]
+    assert client.get(paths[0], auth=("me", "test-token")).json()["id"] == body["id"]
+    assert client.get(paths[0], headers={"X-Reviewer-Token": "test-token"}).status_code == 200
+
+
+def test_another_site_cannot_write_through_a_visitors_browser(client, db):
+    plot_id = upload(client).json()["rows"][0]["plot_id"]
+    url = f"/api/plots/{plot_id}/messages"
+    problem(client.post(url, data={"body": "x"}, headers={"Sec-Fetch-Site": "cross-site"}), 403, "CROSS_SITE")
+    problem(client.post("/api/demo/live-run", headers={"Sec-Fetch-Site": "cross-site"}), 403, "CROSS_SITE")
+    problem(client.post(url, data={"body": "x"}, headers={"Sec-Fetch-Site": "same-origin"}), 409, "PLOT_NOT_WAITING")
+    assert client.get("/api/cohorts", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 200
 
 
 def test_other_blob_types_are_downloads(client, db):

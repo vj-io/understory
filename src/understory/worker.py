@@ -12,7 +12,7 @@ STOP_WITHIN_S = 25          # inside the 30 s a container runtime allows; an unf
 
 
 def start_pool() -> Pool:
-    from .tools import TOOLS                      # here, not above: it loads the raster libraries
+    from .tools import TOOLS  # here, not above: it loads the raster libraries
     return Pool(TOOLS).start()
 
 

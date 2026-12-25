@@ -1,8 +1,13 @@
-"""Security headers and the body size limit, as plain ASGI so client disconnects still reach the stream."""
+"""Security headers, sign-in outside demo mode and the body size limit, as plain ASGI so client disconnects still
+reach the stream."""
 from __future__ import annotations
 
+import base64
+import binascii
+import hmac
 import logging
 
+from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException
 
 from ..config import settings
@@ -28,6 +33,33 @@ class TooLarge(HTTPException):
 def too_large():
     return problems.response(413, "PAYLOAD_TOO_LARGE", "The request is too large",
                              f"the limit is {settings().max_upload_mb} MB")
+
+
+def signed_in(headers: Headers) -> bool:
+    """The reviewer token, as X-Reviewer-Token or as the password of HTTP Basic, which a browser also sends with
+    images and live streams. Nobody is signed in while no token is configured."""
+    token = settings().reviewer_token
+    expected = token.get_secret_value().encode() if token else b""
+    given = headers.get("x-reviewer-token", "").encode()
+    scheme, _, value = headers.get("authorization", "").partition(" ")
+    if not given and scheme.lower() == "basic":
+        try:
+            given = base64.b64decode(value, validate=True).partition(b":")[2]
+        except (binascii.Error, ValueError):
+            pass
+    return bool(expected) and hmac.compare_digest(given, expected)
+
+
+def refusal(scope):
+    """Why this request may not pass, as a response; None when it may."""
+    headers = Headers(scope=scope)
+    if scope["method"] not in ("GET", "HEAD", "OPTIONS") and headers.get("sec-fetch-site") == "cross-site":
+        return problems.response(403, "CROSS_SITE", "Another site may not send this request")
+    if settings().demo_mode or scope["path"] == "/api/healthz" or signed_in(headers):
+        return None
+    return problems.response(401, "SIGN_IN_REQUIRED", "Sign in with the reviewer token as the password",
+                             None if settings().reviewer_token else "no REVIEWER_TOKEN is configured on the server",
+                             headers={"WWW-Authenticate": 'Basic realm="Understory", charset="UTF-8"'})
 
 
 class Guard:
@@ -57,6 +89,8 @@ class Guard:
                 message = {**message, "headers": [*message["headers"], *extra]}
             await send(message)
 
+        if refused := refusal(scope):
+            return await refused(scope, receive, headed)
         declared = dict(scope["headers"]).get(b"content-length", b"")
         if declared.isdigit() and int(declared) > limit:
             return await too_large()(scope, receive, headed)

@@ -11,6 +11,7 @@ from sqlalchemy import Connection
 from ..config import settings
 from . import queries
 from .problems import Problem
+from .security import signed_in
 
 
 def client_address(request: Request) -> str:
@@ -67,7 +68,5 @@ def require_writer(c: Connection, request: Request, cohort: dict) -> None:
     s = settings()
     if s.demo_mode and (cohort["is_demo"] or queries.visitor_cohort(c, cohort["id"])):
         return
-    expected = s.reviewer_token.get_secret_value() if s.reviewer_token else ""
-    given = request.headers.get("x-reviewer-token", "")
-    if not expected or not hmac.compare_digest(given.encode(), expected.encode()):
+    if not signed_in(request.headers):
         raise Problem(401, "REVIEWER_TOKEN_REQUIRED", "A valid X-Reviewer-Token header is required")
