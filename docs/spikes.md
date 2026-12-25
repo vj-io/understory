@@ -53,7 +53,7 @@ and not about the quality of WorldCover. We have no evidence on which layer any 
 series on boxes of about 3 ha inside 18 of the largest. Selected because they were flagged, so they
 say nothing about flag rates. Those kept are in `data/candidates/loss_controls_kodagu.geojson`.
 
-- **Persistent loss confirmed** at six sites (0.46 to 2.48 ha connected, first seen 2022 to 2024).
+- **Persistent loss confirmed** at seven sites (0.46 to 2.48 ha connected, first seen 2022 to 2024).
 - **Cleared, then green again.** At several sites NDVI fell to bare-ground values and returned within
   two or three years (for example 0.87, 0.75, 0.36, 0.68, 0.76, 0.73). Policy version 1 calls this a
   "transient dip" and would let a rebuttal through. Replanting after clearing looks the same, so the

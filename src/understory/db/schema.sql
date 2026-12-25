@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS cohorts (
   commodity     text NOT NULL,
   is_demo       boolean NOT NULL DEFAULT false,
   policy_version integer NOT NULL,
+  screening_profile text NOT NULL DEFAULT 'eu_map',   -- key of screening_profiles in the region pack
+  recorded_at   timestamptz,                         -- set by scripts/record_replay.py: this run is the demo recording
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 
@@ -31,6 +33,10 @@ CREATE TABLE IF NOT EXISTS plots (
   verdict          text,
   decision         jsonb,                            -- policy Decision: rule, reasons, actions, score, policy_version
   revision         integer NOT NULL DEFAULT 1,
+  narrative        jsonb,                            -- rendered AdjudicationNarrative
+  challenge        jsonb,                            -- ChallengeReport
+  submission       jsonb NOT NULL DEFAULT '{}',      -- the raw row or placemark as received (untrusted)
+  open_requests    jsonb NOT NULL DEFAULT '[]',      -- what the grower is being asked for
   evidence_rounds  integer NOT NULL DEFAULT 0,       -- bounded: see MAX_EVIDENCE_ROUNDS
   updated_at       timestamptz NOT NULL DEFAULT now()
 );
@@ -62,6 +68,17 @@ CREATE TABLE IF NOT EXISTS events (
   PRIMARY KEY (plot_id, seq)
 );
 CREATE INDEX IF NOT EXISTS events_created ON events (created_at);
+
+-- The database itself refuses to rewrite history (TRUNCATE by an owner is still possible in a test database).
+CREATE OR REPLACE FUNCTION events_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' AND pg_trigger_depth() > 1 THEN
+    RETURN OLD;                                       -- cascade from deleting a whole cohort
+  END IF;
+  RAISE EXCEPTION 'events is append-only';
+END $$;
+CREATE OR REPLACE TRIGGER events_no_rewrite BEFORE UPDATE OR DELETE ON events
+  FOR EACH ROW EXECUTE FUNCTION events_append_only();
 
 CREATE TABLE IF NOT EXISTS blobs (
   id          text PRIMARY KEY,                      -- sha256 of content
@@ -101,7 +118,7 @@ CREATE TABLE IF NOT EXISTS facts (
 CREATE TABLE IF NOT EXISTS jobs (
   id           bigserial PRIMARY KEY,
   plot_id      text NOT NULL REFERENCES plots(id) ON DELETE CASCADE,
-  step         text NOT NULL,                        -- intake | geo | screen | evidence | adjudicate | challenge | outreach | package
+  step         text NOT NULL,                        -- intake | geo | screen | evidence | adjudicate | outreach | reply | timeout | package
   status       text NOT NULL DEFAULT 'queued',       -- queued | running | done | dead
   priority     integer NOT NULL DEFAULT 100,
   attempts     integer NOT NULL DEFAULT 0,
@@ -125,6 +142,7 @@ CREATE TABLE IF NOT EXISTS messages (
   body        text NOT NULL,
   english_gloss text,
   blob_ids    text[] NOT NULL DEFAULT '{}',
+  processed   boolean NOT NULL DEFAULT false,        -- inbound only: set once the reply step has read it
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
@@ -162,6 +180,15 @@ CREATE TABLE IF NOT EXISTS llm_calls (
   outcome       text NOT NULL,                       -- ok | schema_repair | schema_fail | rate_limited | error
   created_at    timestamptz NOT NULL DEFAULT now()
 );
+
+-- Live runs started by visitors, for the daily and per-visitor caps. The address is stored only as a salted hash.
+CREATE TABLE IF NOT EXISTS live_runs (
+  id          bigserial PRIMARY KEY,
+  visitor     text NOT NULL,
+  plots       integer NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS live_runs_created ON live_runs (created_at);
 
 CREATE TABLE IF NOT EXISTS tool_calls (
   id          bigserial PRIMARY KEY,
