@@ -96,7 +96,8 @@ def similar(a: str | None, b: str | None) -> str:
 
 
 def extent_ha(rec: LandRecordExtraction) -> float | None:
-    text = (rec.extent_text or "").strip()
+    # The unit is often printed beside the figure, "18-38 (acre-gunta)". Brackets that hold a figure stay: not a unit.
+    text = re.sub(r"\([^()\d]*\)", "", rec.extent_text or "").strip()
     try:
         if rec.extent_system == "acre_gunta":
             return parse_acre_gunta(text)

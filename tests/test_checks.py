@@ -197,3 +197,15 @@ def test_only_a_located_photo_of_mature_plants_supports(evidence, kept):
 
 def test_a_reused_photo_supports_nothing():
     assert summed(series(), photo(), reused=["p1"])[0].docs == ()
+
+
+@pytest.mark.parametrize("text, system, ha", [
+    ("18-38 (ಎಕರೆ-ಗುಂಟೆ)", "acre_gunta", 7.669),       # as Sonnet 5.6 copied it from a sample record
+    ("(acre-gunta) 18-38", "acre_gunta", 7.669),
+    ("2.15 (acre-cent)", "acre_cent", 0.870),
+    ("(ha) 2.15", "hectare", 2.15),
+    ("18-38 (0-20 kharab)", "acre_gunta", None),        # a second area in the brackets: not ours to drop
+])
+def test_a_unit_printed_beside_the_extent_does_not_hide_it(text, system, ha):
+    got = extent_ha(rec(extent_text=text, extent_system=system))
+    assert got == (None if ha is None else pytest.approx(ha, abs=0.002))
