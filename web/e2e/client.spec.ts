@@ -16,7 +16,8 @@ test("the replay moves every plot from intake to where the events leave it", asy
   const flagged = plots.filter((p) => p.properties.ever_flagged).length, review = plots.filter((p) => p.properties.state === "IN_REVIEW").length;
   expect(flagged).toBeGreaterThan(0);
   await expect(counts).toContainText(`${flagged} flagged`);
-  await expect(page.getByRole("region", { name: `Review, ${review + 1}` })).toBeVisible();      // and the one stopped by an error
+  await expect(page.getByRole("region", { name: `Review, ${review}` })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Stopped, 1" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Intake, 0" })).toBeVisible();
 });
 
@@ -170,12 +171,28 @@ test("errors say what happened and what to do", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Upload a cohort to see which plots");
 });
 
+test("a cohort that is not listed opens by its address, and one that does not exist says so", async ({ page }) => {
+  await page.route("**/api/cohorts", (r) => r.fulfill({ json: [] }));
+  await page.goto("/c/coh_fixture_eu");
+  await expect(page.getByRole("slider", { name: "Position in the run" })).toBeVisible();
+  await page.getByRole("link", { name: "Review queue" }).click();
+  await expect(page.getByRole("row").nth(1)).toBeVisible();                     // the desk keeps it on the next page
+  await page.goto("/c/coh_none");
+  await expect(page.getByRole("alert")).toContainText("No such cohort");
+});
+
+test("a refusal to sign in is shown as the service words it", async ({ page }) => {
+  await page.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/problem+json", json: { code: "SIGN_IN_REQUIRED", title: "Sign in to use this desk" } }));
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText("Sign in to use this desk");
+});
+
 test("a name from an upload is shown as text", async ({ page }) => {
   const p = json(`plots/${REBUTTAL}`);
   p.card.producer_name = '<img src=x onerror="window.planted=1"><b>Bold</b>';
   await page.route(`**/api/plots/${REBUTTAL}`, (r) => r.fulfill({ json: p }));
   await page.goto(`/plots/${REBUTTAL}`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(p.card.producer_name);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${p.card.producer_name} (synthetic)`);
   expect(await page.evaluate(() => "planted" in window)).toBe(false);
 });
 
