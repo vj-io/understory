@@ -4,6 +4,7 @@ The items carry the property and asset fields of a live Earth Search answer (che
 """
 import io
 import time
+from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 
@@ -218,13 +219,40 @@ def test_a_call_that_runs_out_of_time_is_unavailable():
         sources.Budget(seconds=-1).check()
 
 
-def test_the_log_names_the_cause_of_a_failed_read(caplog):
+def test_the_log_names_the_first_cause_of_a_failed_read(caplog):
     budget = sources.Budget()
+    first, middle = OSError("got 67221 bytes, expected 1614789"), OSError("IReadBlock failed")
+    middle.__cause__ = first
     try:
-        raise RasterioIOError("Read failed. See previous exception for details.") from OSError("HTTP 503")
+        raise RasterioIOError("Read failed. See previous exception for details.") from middle
     except RasterioIOError as exc:
         budget.failure("S2A_X", exc)
-    assert "HTTP 503" in caplog.text and "previous exception" not in caplog.text and budget.failed == ["S2A_X"]
+    assert "got 67221 bytes" in caplog.text and "IReadBlock" not in caplog.text and budget.failed == ["S2A_X"]
+
+
+def test_an_address_that_failed_is_asked_for_under_a_new_name(monkeypatch):
+    """GDAL answers from memory once a transfer was cut, seen live on 25 December 2026: the same name fails in 0.01 s
+    until the process ends. The part after # reaches GDAL only behind /vsicurl/, and never reaches the server."""
+    url, names = "https://bucket.example/scene/B04.tif", []
+
+    def gdal(name):
+        names.append(name)
+        if name == url:
+            raise RasterioIOError("cut")
+        return rasterio.MemoryFile(_tiny_tif()).open()
+    monkeypatch.setattr(sources, "_FAILED", Counter())
+    monkeypatch.setattr(sources.rasterio, "open", gdal)
+    window = rasterio.windows.Window(0, 0, 2, 2)
+    assert sources._read(url, window).tolist() == [[7, 7], [7, 7]]       # the built-in second try already recovers
+    assert sources._read(url, window).tolist() == [[7, 7], [7, 7]]
+    assert names == [url, f"/vsicurl/{url}#1.tif", f"/vsicurl/{url}#1.tif"]
+
+
+def _tiny_tif() -> bytes:
+    with rasterio.MemoryFile() as mem:
+        with mem.open(driver="GTiff", width=4, height=4, count=1, dtype="uint16", crs=CRS, transform=GRID) as dst:
+            dst.write(np.full((1, 4, 4), 7, "uint16"))
+        return mem.read()
 
 
 # ---------------------------------------------------------------- disk cache ----
