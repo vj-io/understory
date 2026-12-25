@@ -5,7 +5,7 @@
     python scripts/record_replay.py --cohort <id> --export web/dist/snapshot --api http://localhost:8080
 
 Recording needs the database (DATABASE_URL); export reads a running API and writes static files: `/api/x/y?q`
-becomes `<dir>/x/y.json`, blobs and overlays keep a file extension.
+becomes `<dir>/x/y.json`; blobs keep the name the client asks for, so the host must send them as `image/*`.
 """
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ from understory.workflow import states as st
 
 _ID = re.compile(r"^[A-Za-z0-9_-]+$")                     # ids become file names
 _BLOB_URL = re.compile(r"blobs/([0-9a-f]{64})")
-_EXT = {"image/png": ".png", "image/jpeg": ".jpg"}
 
 
 class Refused(RuntimeError):
@@ -56,8 +55,9 @@ def record(cohort_id: str):
         c.execute(text("""UPDATE jobs SET status = 'done', last_error = 'cancelled: cohort recorded'
                           WHERE status = 'queued' AND plot_id IN (SELECT id FROM plots WHERE cohort_id = :c)"""),
                   {"c": cohort_id})
-        return c.execute(text("UPDATE cohorts SET recorded_at = now() WHERE id = :c RETURNING recorded_at"),
-                         {"c": cohort_id}).scalar_one()
+        # In demo mode the public list holds only cohorts marked as demo.
+        return c.execute(text("UPDATE cohorts SET recorded_at = now(), is_demo = true WHERE id = :c "
+                              "RETURNING recorded_at"), {"c": cohort_id}).scalar_one()
 
 
 def export(client: httpx.Client, cohort_id: str, out: Path) -> int:
@@ -127,9 +127,7 @@ def export(client: httpx.Client, cohort_id: str, out: Path) -> int:
         blobs |= set(_BLOB_URL.findall(json.dumps(detail)))
         blobs |= {d["blob_id"] for d in (detail.get("decision") or {}).get("documents", [])}
     for blob in sorted(blobs):
-        r = get(f"blobs/{safe(blob)}")
-        media = r.headers.get("content-type", "").split(";")[0]
-        save(f"blobs/{blob}{_EXT.get(media, '.bin')}", r.content)
+        save(f"blobs/{safe(blob)}", get(f"blobs/{blob}").content)
     return len(written)
 
 

@@ -50,19 +50,19 @@ def same_corners(got: list, truth: list) -> bool:
 
 # ---------------------------------------------------------------- records ----
 
+@pytest.mark.parametrize("lang", ["kn", "ml", "ta"])
 @pytest.mark.parametrize("table", [docs.PEOPLE, docs.PLACES])
-def test_every_kannada_spelling_matches_its_latin_name(table):
-    """Kannada is what the demo cohort's records are written in: a miss here would void a grower's record."""
-    wrong = [name for name in table if checks.similar(docs.native(table, name, "kn"), name) != "match"]
-    assert not wrong
+def test_every_native_spelling_matches_its_latin_name(table, lang):
+    """A miss here would void a grower's record."""
+    assert not [name for name in table if checks.similar(docs.native(table, name, lang), name) != "match"]
 
 
-def test_malayalam_and_tamil_spellings_the_checks_cannot_match_are_known():
-    """A gap in workflow.checks (Tamil ச read as "ch"), pinned so that a fix or a new miss shows up."""
-    missed = {(name, lang) for table in (docs.PEOPLE, docs.PLACES) for name in table for lang in ("ml", "ta")
-              if checks.similar(docs.native(table, name, lang), name) != "match"}
-    assert missed == {("Chengappa", "ml")} | {(n, "ta") for n in (
-        "Subbaiah", "Somaiah", "Seethamma", "Somwarpet", "Suntikoppa", "Siddapura", "Shanivarasanthe", "Sampaje")}
+@pytest.mark.parametrize("lang", ["kn", "ml", "ta"])
+@pytest.mark.parametrize("table", [docs.PEOPLE, docs.PLACES])
+def test_no_native_spelling_matches_another_name(table, lang):
+    """A wrong match would let a stranger's record count: Appaiah is not Aiyappa."""
+    assert not [(a, b) for a in table for b in table
+                if a != b and checks.similar(docs.native(table, b, lang), a) == "match"]
 
 
 def test_truth_passes_the_model_and_the_extent_is_readable_by_the_checks():
@@ -388,7 +388,7 @@ def test_export_writes_every_response_under_the_path_the_static_client_reads(tmp
     record_replay.export(client, "coh_1", tmp_path)
     got = {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file()}
     assert got == {f"{k}.json" for k in answers} | {
-        "cohorts.json", "cohorts/coh_1/events.json", f"blobs/{blob}.png", "regions/kodagu/overlays/forest.png"}
+        "cohorts.json", "cohorts/coh_1/events.json", f"blobs/{blob}", "regions/kodagu/overlays/forest.png"}
     assert json.loads((tmp_path / "cohorts/coh_1/events.json").read_text())["events"] == [{"seq": 1}, {"seq": 2}]
 
 
