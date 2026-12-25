@@ -1,7 +1,7 @@
 import type { FeatureCollection, Point } from "geojson";
 import * as maplibregl from "maplibre-gl";
 import type { LngLatBoundsLike, StyleSpecification } from "maplibre-gl";
-import workerFile from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import workerFile from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { locate } from "../lib/api";
@@ -16,9 +16,7 @@ import type { PlotFeature, PlotGeometry, Region } from "../lib/types";
 import { StatusLabel } from "./bits";
 import { asForest, type Lens, type Under } from "./two-maps";
 
-// The service's policy lets workers start from blob: addresses only, so the worker file is fetched and wrapped once.
-const worker = fetch(workerFile).then((r) => r.blob()).then((b) =>
-  maplibregl.setWorkerUrl(URL.createObjectURL(new Blob([b], { type: "text/javascript" }))));
+maplibregl.setWorkerUrl(workerFile);
 
 const COLOUR: Record<Status, string> = {
   clear: "#4f9168", working: "#8b948c", grower: "#c98a1b", review: "#17211b", packaged: "#35654a", stands: "#a3142e", failed: "#17211b",
@@ -106,31 +104,29 @@ function PlotMap({ region, plots, board, lens, under }: {
   const outside = focus ? spots.length - focus.inside : 0;
 
   useEffect(() => {
-    let made: maplibregl.Map | null = null, gone = false;
-    const watch = new ResizeObserver(() => made?.resize());
-    worker.then(() => {
-      if (gone || !box.current) return;
-      try {
-        made = new maplibregl.Map({
-          container: box.current, style: style(region), bounds: region.bbox as LngLatBoundsLike, attributionControl: false, dragRotate: false,
-          pitchWithRotate: false, cooperativeGestures: matchMedia("(pointer: coarse)").matches, fadeDuration: 0, maxZoom: 16.5,
-        });
-      } catch { setBroken(true); return; }
-      made.touchZoomRotate.disableRotation();
-      made.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-      made.on("load", () => {
-        if (gone || !made) return;
-        for (const s of Object.keys(COLOUR) as Status[]) made.addImage(s, icon(s, false), { pixelRatio: 2 });
-        made.addImage("review-flagged", icon("review", true), { pixelRatio: 2 });
-        made.addImage("hatch", hatch(), { pixelRatio: 2 });
-        setMap(made);
+    let made: maplibregl.Map;
+    if (!box.current) return;
+    try {
+      made = new maplibregl.Map({
+        container: box.current, style: style(region), bounds: region.bbox as LngLatBoundsLike, attributionControl: false, dragRotate: false,
+        pitchWithRotate: false, cooperativeGestures: matchMedia("(pointer: coarse)").matches, fadeDuration: 0, maxZoom: 16.5,
       });
-      made.on("mousemove", "touch", (e) => { const f = e.features?.[0]; if (f && made) { made.getCanvas().style.cursor = "pointer"; setNear({ id: f.properties.id as string, x: e.point.x, y: e.point.y, most: made.getContainer().clientWidth - 230 }); } });
-      made.on("mouseleave", "touch", () => { if (made) made.getCanvas().style.cursor = ""; setNear(null); });
-      made.on("click", "touch", (e) => { const f = e.features?.[0]; if (f) go(`/plots/${f.properties.id as string}`); });
-      watch.observe(box.current);
-    }, () => setBroken(true));
-    return () => { gone = true; watch.disconnect(); made?.remove(); setMap(null); };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a browser without WebGL is only found out by trying
+    } catch { setBroken(true); return; }
+    made.touchZoomRotate.disableRotation();
+    made.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    made.on("load", () => {
+      for (const s of Object.keys(COLOUR) as Status[]) made.addImage(s, icon(s, false), { pixelRatio: 2 });
+      made.addImage("review-flagged", icon("review", true), { pixelRatio: 2 });
+      made.addImage("hatch", hatch(), { pixelRatio: 2 });
+      setMap(made);
+    });
+    made.on("mousemove", "touch", (e) => { const f = e.features?.[0]; if (f) { made.getCanvas().style.cursor = "pointer"; setNear({ id: f.properties.id as string, x: e.point.x, y: e.point.y, most: made.getContainer().clientWidth - 230 }); } });
+    made.on("mouseleave", "touch", () => { made.getCanvas().style.cursor = ""; setNear(null); });
+    made.on("click", "touch", (e) => { const f = e.features?.[0]; if (f) go(`/plots/${f.properties.id as string}`); });
+    const watch = new ResizeObserver(() => made.resize());
+    watch.observe(box.current);
+    return () => { watch.disconnect(); made.remove(); setMap(null); };
   }, [region]);
 
   useEffect(() => {
@@ -172,7 +168,7 @@ function PlotMap({ region, plots, board, lens, under }: {
   const lossLayer = region.overlays.find((o) => !Object.values(region.profiles).includes(o.id));
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ul aria-label="Signs on the map" className="flex flex-wrap gap-x-5 gap-y-0.5 border-b border-line bg-sheet px-4 pt-1.5 pb-1 text-[.92rem] sm:px-6">
+      <ul aria-label="Signs on the map" className="flex flex-wrap gap-x-5 gap-y-0.5 border-b border-line bg-sheet px-4 py-1.5 text-[.92rem] sm:px-6">
         {lens === "run" ? (["clear", "working", "grower", "review", "packaged", "stands"] as const).map((s) => <li key={s}><StatusLabel plot={KEY[s]} name={s === "packaged" ? "Packaged" : STATUS_LABEL[s]} /></li>)
           : <><li className="font-medium">{region.overlays.find((o) => o.id === region.profiles[lens])?.label ?? "Forest map"}, shaded:</li>
             <li><StatusLabel plot={KEY.stands} name="flags the plot as forest" /></li><li><StatusLabel plot={KEY.clear} name="does not" /></li><li><StatusLabel plot={KEY.working} name="not screened" /></li></>}
@@ -181,13 +177,13 @@ function PlotMap({ region, plots, board, lens, under }: {
       {/* MapLibre's own stylesheet sets the position of its box, so the box is sized by a parent. */}
       <div className="absolute inset-0"><div ref={box} className="size-full" role="region" aria-label={`Map of ${region.name} with ${spots.length} plots. The board lists the same plots.`} /></div>
       {broken && <p role="status" className="absolute inset-0 grid place-items-center p-8 text-center">This browser cannot draw the map. The board lists the same plots.</p>}
-      {lossLayer && <label className="absolute top-3 left-3 flex cursor-pointer items-center gap-2 rounded-md bg-sheet px-3 pt-1.5 pb-1 text-[.9rem] outline-1 outline-rule hover:outline-ink"><input type="checkbox" checked={loss} onChange={(e) => setLoss(e.target.checked)} className="size-4 accent-ink" />{lossLayer.label}</label>}
+      {lossLayer && <label className="absolute top-3 left-3 flex cursor-pointer items-center gap-2 rounded-md bg-sheet px-3 py-1.5 text-[.9rem] outline-1 outline-rule hover:outline-ink"><input type="checkbox" checked={loss} onChange={(e) => setLoss(e.target.checked)} className="size-4 accent-ink" />{lossLayer.label}</label>}
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 p-2 text-[.82rem]">
-        {outside > 0 ? <button type="button" className="rounded-md bg-sheet px-3 pt-1.5 pb-1 text-[.9rem] font-medium outline-1 outline-rule hover:outline-ink" onClick={() => setWide(!wide)}>{wide ? "Back to the main group" : `${outside} more ${outside === 1 ? "plot" : "plots"} outside this view: show all`}</button> : <span />}
-        <span className="bg-sheet/90 px-1.5 pt-0.5">{region.attribution.join(". ")}</span>
+        {outside > 0 ? <button type="button" className="rounded-md bg-sheet px-3 py-1.5 text-[.9rem] font-medium outline-1 outline-rule hover:outline-ink" onClick={() => setWide(!wide)}>{wide ? "Back to the main group" : `${outside} more ${outside === 1 ? "plot" : "plots"} outside this view: show all`}</button> : <span />}
+        <span className="bg-sheet/90 px-1.5 py-0.5">{region.attribution.join(". ")}</span>
       </div>
       {hovered && near && (
-        <div className="pointer-events-none absolute z-10 rounded-md bg-sheet px-3 pt-1.5 pb-1 text-[.9rem] outline-1 outline-ink" style={{ left: Math.min(near.x + 14, near.most), top: Math.max(4, near.y - 58) }}>
+        <div className="pointer-events-none absolute z-10 rounded-md bg-sheet px-3 py-1.5 text-[.9rem] outline-1 outline-ink" style={{ left: Math.min(near.x + 14, near.most), top: Math.max(4, near.y - 58) }}>
           <b className="font-medium">{person(hovered.properties.producer_name).name}</b>, {hectares(hovered.properties.declared_area_ha)}<br />
           {lens === "run" ? label(board[hovered.properties.id] ?? START) : asForest(under[hovered.properties.id], lens) ? "Flagged as forest by this map" : under[hovered.properties.id] ? "Not flagged by this map" : "Not screened"}
         </div>

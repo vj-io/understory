@@ -63,7 +63,7 @@ function Desk({ cohort }: { cohort: Cohort }) {
       </div>
       {recorded && feed.events.length > 0 && <ReplayBar player={player} events={feed.events} plots={list} recordedAt={cohort.recorded_at as string} />}
       {!recorded && !SNAPSHOT && (
-        <section aria-label="Live run" className="sticky bottom-0 z-20 flex flex-wrap items-center gap-x-6 gap-y-1 border-t-[1.5px] border-ink bg-sheet px-4 pt-3 pb-2.5 sm:px-6">
+        <section aria-label="Live run" className="sticky bottom-0 z-20 flex flex-wrap items-center gap-x-6 gap-y-1 border-t-[1.5px] border-ink bg-sheet px-4 py-3 sm:px-6">
           <p role="status" className="font-medium">{feed.link === "open" ? "Live: the board moves as the desk works." : feed.link === "lost" ? "The live connection dropped. Reconnecting; nothing is lost." : "Connecting to the live run…"}</p>
           <p className="mono min-w-0 truncate">{lastTold(feed.events, feed.events.length, list)}</p>
         </section>

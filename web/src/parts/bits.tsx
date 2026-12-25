@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { type ApiError, locate, SNAPSHOT } from "../lib/api";
+import { type ApiError, locate } from "../lib/api";
 import { person } from "../lib/format";
+import { useSession } from "../lib/session";
 import { FLAG, label, type Standing, statusOf } from "../lib/status";
 import { Sign } from "./glyph";
 
@@ -19,9 +20,10 @@ export function Trouble({ error, retry, children }: { error: ApiError; retry?: (
 export const Waiting = ({ children }: { children: ReactNode }) =>
   <p role="status" className="py-6 text-soft">{children}</p>;
 
+/** Growers in the demo are made up. The dossier marks every plot of a demo so, and this follows the same rule. */
 export function Person({ name }: { name: string }) {
-  const p = person(name);
-  return <>{p.name}{p.synthetic && <span className="ml-1.5 text-[.82em] font-normal text-soft">synthetic</span>}</>;
+  const { health, cohort } = useSession(), p = person(name);
+  return <>{p.name}{(p.synthetic || health?.demo_mode || cohort?.is_demo) && <span className="ml-1.5 text-[.82em] font-normal text-soft">(synthetic)</span>}</>;
 }
 
 const TONE = { clear: "text-leaf", working: "text-soft", grower: "text-amber", review: "text-ink", packaged: "text-leaf", stands: "text-cherry", failed: "text-ink" };
@@ -49,16 +51,10 @@ export const Flags = ({ codes }: { codes: string[] }) => codes.length === 0 ? nu
   </ul>
 );
 
-/**
- * An image kept by its content hash. A recording saves it with an extension that the address does not give, so there
- * each likely name is tried before the picture is called missing.
- */
-export function Picture({ url, alt, className, onMissing }: { url: string; alt: string; className?: string; onMissing?: () => void }) {
-  const at = locate(url), names = SNAPSHOT && !/\.\w+$/.test(at) ? [`${at}.jpg`, `${at}.png`, at] : [at];
-  const [state, setState] = useState({ url, miss: 0 });
-  const miss = state.url === url ? state.miss : 0, src = names[miss];
-  if (!src) return <div role="img" aria-label={`${alt} (not available)`} className={`grid place-items-center bg-line/60 p-4 text-center text-soft ${className ?? ""}`}>This image is not available.</div>;
-  return <img src={src} alt={alt} className={className} draggable={false} onError={() => { setState({ url, miss: miss + 1 }); if (miss + 1 >= names.length) onMissing?.(); }} />;
+export function Picture({ url, alt, className }: { url: string; alt: string; className?: string }) {
+  const [missing, setMissing] = useState<string | null>(null);
+  if (!url || missing === url) return <div role="img" aria-label={`${alt} (not available)`} className={`grid place-items-center bg-line/60 p-4 text-center text-soft ${className ?? ""}`}>This image is not available.</div>;
+  return <img src={locate(url)} alt={alt} className={className} draggable={false} onError={() => setMissing(url)} />;
 }
 
 export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {

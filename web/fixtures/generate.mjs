@@ -58,7 +58,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
 await page.setContent("<canvas></canvas>");
 const font = readFileSync(join(here, "../node_modules/@fontsource/hind-mysuru/files/hind-mysuru-kannada-400-normal.woff2")).toString("base64");
-const blob = (bytes, ext) => { const h = sha(bytes); write(`blobs/${h}.${ext}`, bytes); return h; };
+const blob = (bytes) => { const h = sha(bytes); write(`blobs/${h}`, bytes); return h; };
 
 /** Draws ground that looks roughly like shade coffee from above. `bare` is a list of polygons without canopy. */
 const picture = async (o) => Buffer.from((await page.evaluate((a) => {
@@ -106,7 +106,7 @@ async function record(plot, name, village, extent) {
   await page.evaluate(() => document.fonts.ready);
   const png = await page.screenshot({ clip: { x: 0, y: 0, width: 640, height: 820 }, type: "jpeg", quality: 60 });
   await page.setContent("<canvas></canvas>");
-  return blob(png, "jpg");
+  return blob(png);
 }
 
 // ---------------------------------------------------------------- one plot ----
@@ -224,14 +224,14 @@ async function build(p, n) {
       change: { baseline_valid: true, post_seasons_valid: 6, valid_frac_by_season: Object.fromEntries(SEASONS.map((s, i) => [s, valid[i]])), canopy_frac_baseline: 0.99, persistent_loss_ha: loss, largest_persistent_patch_ha: loss, material_persistent_loss: !!first, first_loss_season: first, transient_dip_ha: dip, unconfirmed_loss_ha: 0.03, plot_area_ha: ha },
       seasons: SEASONS, mean_ndvi: Object.fromEntries(SEASONS.map((s, i) => [s, series[i]])), opened_then_greened_ha: p.story === "contra" ? 0.47 : 0, contradictions: p.story === "contra" ? ["CANOPY_OPENED_THEN_GREENED"] : [], low_pixel_warning: false,
       scene_ids: Object.fromEntries(SEASONS.map((s) => [s, [`S2A_43PEP_${s}0118_0_L2A`, `S2B_43PEP_${s}0212_0_L2A`]])), scenes_failed: [], tile: "43PEP", bounds: f.bounds, outline_px: [px.map(([x, y]) => [+(x / SIZE * cells).toFixed(2), +(y / SIZE * cells).toFixed(2)])], size_px: [cells, cells],
-    }, facts2, [blob(change, "png")], 9000 + rnd() * 26000);
-    const shown = SEASONS.filter((s) => !(s === 2023 && p.story === "packaged")), chips = [], ids = [];
+    }, facts2, [blob(change)], 9000 + rnd() * 26000);
+    const shown = SEASONS.filter((s) => !(s === 2023 && p.story === "packaged") && !(s === 2022 && p.story === "straddle")), chips = [], ids = [];
     for (const s of shown) {
       const i = SEASONS.indexOf(s), opened = first ? s >= first : p.story === "contra" && s >= 2023 && s <= 2024;
-      ids.push(blob(await picture({ size: SIZE, seed: 1000 + n, dry: (0.88 - (first || p.story === "contra" ? 0.83 : ndvi[i])) * 3, bare: opened ? [patch] : [], bareness: p.story === "contra" && s === 2024 ? 0.35 : 0.9, lines: [[[0, 60 + n % 40], [120, 90], [SIZE, 40]], [[210, 0], [230, 120], [200, SIZE]]] }), "jpg"));
+      ids.push(blob(await picture({ size: SIZE, seed: 1000 + n, dry: (0.88 - (first || p.story === "contra" ? 0.83 : ndvi[i])) * 3, bare: opened ? [patch] : [], bareness: p.story === "contra" && s === 2024 ? 0.35 : 0.9, lines: [[[0, 60 + n % 40], [120, 90], [SIZE, 40]], [[210, 0], [230, 120], [200, SIZE]]] })));
       chips.push({ season: s, scene_id: `S2B_43PEP_${s}0212_0_L2A`, date: `${s}-0${1 + i % 3}-1${i}`, cloud_pct: +(rnd() * 3).toFixed(1) });
     }
-    tool("s2_chips", "s2_chips", "scout", "images for the reviewer", { chips, bounds: f.bounds, outline_px: [px], size_px: [SIZE, SIZE] }, chips.map((c) => [`s2.chip.${c.season}.scene_date`, c.date]), ids, 3000 + rnd() * 5000);
+    tool("s2_chips", "s2_chips", "scout", "images for the reviewer", { chips, bounds: f.bounds, outline_px: [px], size_px: [SIZE, SIZE], seasons_unread: p.story === "straddle" ? [2022] : [] }, chips.map((c) => [`s2.chip.${c.season}.scene_date`, c.date]), ids, 3000 + rnd() * 5000);
     tool("landcover_context", "landcover", "lens", "what other maps say about this plot", { worldcover: { "tree cover": 0.97, cropland: 0.03 }, mapped_landuse_nearby: "orchard" }, [["ctx.worldcover_tree_pct", 97, "%", 1]], [], 200);
     tool("neighbour_consistency", "neighbours", "lens", "how adjoining plots were assessed", { neighbours: [{ plot_id: id("plt", 9), distance_m: 140, flagged: false, verdict: null }] }, [["ctx.neighbours_flagged", 0], ["ctx.neighbours_rebutted", 0]], [], 90);
     done(); move("EVIDENCE_READY", { round: 1, unavailable: [] }, "scout");

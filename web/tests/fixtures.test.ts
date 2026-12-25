@@ -74,7 +74,7 @@ test("every chain holds, every image exists and every underlined figure is the f
     expect((await checkChain(links, id)).head).toBe(p.chain_head);
     for (const u of [...p.evidence, ...p.messages].flatMap((x) => x.blob_urls ?? [])) {
       const at = join(root, u.replace("/api/", ""));
-      expect(existsSync(`${at}.jpg`) || existsSync(`${at}.png`)).toBe(true);
+      expect(existsSync(at)).toBe(true);
       images++;
     }
     for (const [k, spans] of Object.entries(p.narrative?.spans ?? {})) {

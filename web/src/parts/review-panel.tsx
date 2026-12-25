@@ -48,7 +48,7 @@ export function ReviewPanel({ plot, recorded, onDone }: { plot: PlotDetail; reco
             <textarea className="field mt-1 min-h-28" required minLength={LEAST} maxLength={2000} value={why} onChange={(e) => setWhy(e.target.value)} aria-describedby="least" />
             <span id="least" className="block text-[.92rem] text-soft">{short > 0 ? `${short} more ${short === 1 ? "character" : "characters"} needed. This is kept in the history and printed on the dossier.` : "Kept in the history and printed on the dossier."}</span></label>
           <label className="block"><span className="font-medium">Your name</span><input className="field mt-1" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="reviewer" /></label>
-          {!health?.demo_mode && <label className="block"><span className="font-medium">Reviewer token</span><input className="field mt-1" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="off" /></label>}
+          {(!health?.demo_mode || error?.status === 401) && <label className="block"><span className="font-medium">Reviewer token</span><input className="field mt-1" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="off" /></label>}
           {error && <Trouble error={error} />}
           <div className="flex flex-col gap-2">
             {upheld ? <>

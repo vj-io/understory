@@ -71,7 +71,7 @@ const SENTENCES: Record<string, string> = {
   INSUFFICIENT_CLEAR_OBSERVATIONS: "Too few cloud-free seasons to judge",
   CHANGE_DATE_STRADDLES_CUTOFF: "The change may have happened just before or just after the cutoff",
   CANOPY_CHANGE_PREDATES_CUTOFF: "The canopy change happened before the cutoff",
-  CANOPY_OPENED_THEN_GREENED: "Canopy fell to bare ground, then grew back: this can be replanting after clearing",
+  CANOPY_OPENED_THEN_GREENED: "The canopy was gone for at least one season and the land is green again, so a person should look",
   IMAGERY_GAP_AT_CUTOFF: "No clear image in the seasons on either side of the cutoff",
   GEOMETRY_CHANGED_AFTER_FLAG: "The boundary was changed after the plot had been flagged",
   HOLDER_NAME_MISMATCH: "The name on the record is not the grower's",
@@ -99,7 +99,20 @@ const DOCUMENTS: Record<string, string> = {
   land_record_crop_entry: "Land record with crop entry", commodity_board_registration: "Commodity board registration",
   certification_audit: "Certification audit", dated_sales_record: "Dated sales record",
   field_photo_mature_crop: "Field photo", neighbour_consistency: "Neighbouring plots", landuse_map_agreement: "Land-use map",
-  unread: "Document that could not be read", rtc_pahani: "Land record (RTC, Pahani)", adangal: "Land record (Adangal)",
+  unread_document: "Document that could not be read", land_record: "Land record", corner_coordinates: "Location of each corner", photo: "Field photo", photos: "Photos", rtc_pahani: "Land record (RTC, Pahani)", adangal: "Land record (Adangal)",
   tax_receipt: "Tax receipt", registration_certificate: "Registration certificate", sales_record: "Sales record", other: "Other document",
 };
 export const documentName = (kind: string) => DOCUMENTS[kind] ?? words(kind);
+
+const STEPS: Record<string, string> = {
+  intake: "Reading the submission", geo: "Checking the boundary", screen: "Screening", evidence: "Gathering evidence",
+  adjudicate: "Assessing", outreach: "Writing to the grower", reply: "Reading the grower's reply", package: "Packaging",
+};
+export const stepName = (step: string) => STEPS[step] ?? words(step);
+
+const ARRIVED: Record<string, string> = {
+  NORMALIZED: "Submission put into the desk's own form", GEO_VALID: "Boundary is usable", GEO_INVALID: "Boundary has a problem",
+  SCREENED_CLEAR: "No flag raised", EVIDENCE_READY: "Evidence gathered", ADJUDICATED: "Assessed by the rules", AWAITING_FARMER: "Waiting for the grower",
+  APPROVED: "Approved", REJECTED: "Rejected: the flag stands", FAILED: "Stopped by an error",
+};
+export const arrived = (state: string) => ARRIVED[state] ?? words(state);

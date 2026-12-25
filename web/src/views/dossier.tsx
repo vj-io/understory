@@ -26,7 +26,7 @@ export function DossierView({ id, plot }: { id: string; plot: Loaded<PlotDetail>
         <div className="flex gap-2"><Link to={`/plots/${id}`} className="button">Back to the plot</Link>
           <button type="button" className="button button-main" disabled={!ready || !!ready.error} onClick={() => frame.current?.contentWindow?.print()}>Print or save as PDF</button></div>
       </div>
-      {!ready ? <Waiting>Fetching the dossier…</Waiting> : ready.error ? <div className="mt-5"><Trouble error={ready.error}>{ready.error.status === 409 && <p className="mt-2">Only plots that were flagged and assessed have a dossier.</p>}</Trouble></div> : (
+      {!ready ? <Waiting>Fetching the dossier…</Waiting> : ready.error ? <div className="mt-5"><Trouble error={ready.error} /></div> : (
         // No scripts run in the frame. It is same-origin so that its height can be read and it can be printed.
         <iframe ref={frame} src={locate(url)} title="Evidence dossier" sandbox="allow-same-origin allow-modals" style={{ height: tall }}
           onLoad={() => setTall(Math.max(600, (frame.current?.contentDocument?.documentElement.scrollHeight ?? 1200) + 8))}

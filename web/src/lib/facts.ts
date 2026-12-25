@@ -23,6 +23,6 @@ export function factName(id: string): string {
 const KINDS: Record<string, string> = {
   screening: "Screening against the forest maps", s2_timeseries: "Sentinel-2 season series", s2_chips: "Sentinel-2 images",
   s2_change_date: "Dating the change, scene by scene", landcover: "Other land-cover maps", neighbours: "Neighbouring plots",
-  land_record: "Document, read from a photo",
+  land_record: "Document, read from a photo", unread_document: "Document that could not be read", photo: "Field photo",
 };
 export const evidenceName = (kind: string) => KINDS[kind] ?? words(kind);

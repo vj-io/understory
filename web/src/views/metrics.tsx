@@ -8,6 +8,7 @@ interface Metrics {
   tool_outcomes?: Record<string, number>; cache_hit_rate?: number; retries?: number; dead_jobs?: number; models_enabled?: boolean;
 }
 
+const TOKENS: Record<string, string> = { plots: "plots_counted", mean: "average", p50: "half_need_at_most", max: "most" };
 const NOT = <span className="text-soft">not measured</span>;
 const pick = (o: Record<string, number>, ...keys: string[]) => keys.map((k) => o[k]).find((v) => typeof v === "number");
 
@@ -15,7 +16,7 @@ function Rows({ title, of, unit = "" }: { title: string; of: Record<string, numb
   const rows = Object.entries(of ?? {});
   return (
     <section><h2 className="text-lg">{title}</h2>
-      {rows.length ? <table className="table mt-1"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row" className="border-b! border-line! pt-2! font-normal">{words(k)}</th><td className="text-right tabular-nums">{v.toLocaleString("en")}{unit}</td></tr>)}</tbody></table> : <p className="mt-1">{NOT}</p>}
+      {rows.length ? <table className="table mt-1"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row" className="border-b! border-line! align-top! font-normal">{words(k)}</th><td className="text-right tabular-nums">{v.toLocaleString("en")}{unit}</td></tr>)}</tbody></table> : <p className="mt-1">{NOT}</p>}
     </section>
   );
 }
@@ -46,7 +47,7 @@ export function MetricsView() {
                   <td className="text-right whitespace-nowrap tabular-nums">{s.p50 !== undefined ? duration(s.p50) : NOT}</td><td className="text-right whitespace-nowrap tabular-nums">{s.p95 !== undefined ? duration(s.p95) : NOT}</td><td className="text-right tabular-nums">{s.n ?? NOT}</td></tr>)}</tbody></table>
             ) : <p>{NOT}</p>}
           </section>
-          <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-3"><Rows title="Tokens a plot, by agent" of={m.tokens_per_plot} /><Rows title="How model calls ended" of={m.llm_outcomes} /><Rows title="How tool calls ended" of={m.tool_outcomes} /></div>
+          <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-3"><Rows title="Tokens a plot" of={m.tokens_per_plot?.plots ? Object.fromEntries(Object.entries(m.tokens_per_plot).map(([k, v]) => [TOKENS[k] ?? k, Math.round(v)])) : undefined} /><Rows title="How model calls ended" of={m.llm_outcomes} /><Rows title="How tool calls ended" of={m.tool_outcomes} /></div>
         </div>
       )}
     </div>

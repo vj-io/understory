@@ -53,7 +53,7 @@ export function ReplayBar({ player, events, plots, recordedAt }: { player: Playe
   const step = Math.max(1, Math.round(total / 400)), seek = (t: number) => player.seek(t + step > total ? total : t);
   const upTo = (player.t / Math.max(1, total)) * BINS, ended = player.t >= total;
   return (
-    <section aria-label="Replay" className="sticky bottom-0 z-20 border-t-[1.5px] border-ink bg-sheet px-4 pt-2.5 pb-2 sm:px-6">
+    <section aria-label="Replay" className="sticky bottom-0 z-20 border-t-[1.5px] border-ink bg-sheet px-4 py-2.5 sm:px-6">
       <div className="grid grid-cols-1 items-center gap-x-5 gap-y-1.5 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
         <button type="button" className="button button-main min-w-32" onClick={player.toggle}>
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="currentColor">{player.playing ? <path d="M1 0h3.6v12H1zM7.4 0H11v12H7.4z" /> : <path d="M1.5 0 11.5 6l-10 6z" />}</svg>

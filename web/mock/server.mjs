@@ -10,7 +10,7 @@ import { narrative, verdict } from "./rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url)), api = join(here, "../fixtures/api");
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; "
-  + "connect-src 'self'; worker-src blob:; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
+  + "connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json" };
 const RECORDED = "coh_fixture_eu", LIVE = "coh_fixture_live";
 const read = (p) => { const f = join(api, p); return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null; };
@@ -64,8 +64,8 @@ export function serve(port, { tick = 350 } = {}) {
         if (p === "lab/narrative") return send(200, narrative(body().text, read("lab/narrative.json").facts));
         if (p === "demo/live-run" || p === "cohorts") { out = 5; decided.clear(); return send(202, read(`cohorts/${LIVE}.json`)); }
         const plot = parts[0] === "plots" && read(`plots/${original(parts[1])}.json`);
-        if (!plot) return problem(404, "PLOT_NOT_FOUND", "There is no such plot");
-        if (original(parts[1]) === parts[1]) return problem(409, "COHORT_IS_RECORDED", "This cohort is a recording", "decisions and replies are switched off");
+        if (!plot) return problem(404, "PLOT_NOT_FOUND", "No such plot");
+        if (original(parts[1]) === parts[1]) return problem(409, "COHORT_READ_ONLY", "This cohort is the recorded run and cannot be changed");
         if (parts[2] === "messages" || parts[2] === "retry") return send(202, "");
         const state = { approve: "APPROVED", reject: "REJECTED", request_evidence: "EVIDENCE_READY" }[body().decision];
         decided.set(parts[1], state);
@@ -91,18 +91,19 @@ export function serve(port, { tick = 350 } = {}) {
     if (p === `cohorts/${LIVE}/events`) return send(200, { events: events.slice(0, out), next: null });
     if (/basemap/.test(p)) return send(200, readFileSync(join(api, `regions/kodagu/basemap/tile-${(Number(parts[4]) + parseInt(parts[5])) % 4}.jpg`)), "image/jpeg");
     if (parts[0] === "blobs") {
-      const ext = [".jpg", ".png"].find((x) => existsSync(join(api, p + x)));
-      return ext ? send(200, readFileSync(join(api, p + ext)), TYPES[ext]) : problem(404, "BLOB_NOT_FOUND", "There is no such image");
+      if (!existsSync(join(api, p))) return problem(404, "BLOB_NOT_FOUND", "No such blob");
+      const bytes = readFileSync(join(api, p));
+      return send(200, bytes, bytes[0] === 0x89 ? "image/png" : "image/jpeg");
     }
     if (p.endsWith(".png") && existsSync(join(api, p))) return send(200, readFileSync(join(api, p)), "image/png");
     if (parts[0] === "plots") {
       const id = parts[1], from = original(id);
       if (parts[2] === "dossier") {
         const f = join(api, `plots/${from}/dossier.html`);
-        return existsSync(f) ? send(200, readFileSync(f), "text/html; charset=utf-8") : problem(409, "NO_DOSSIER", "There is no dossier for this plot", "Only plots that were flagged and assessed have one.");
+        return existsSync(f) ? send(200, readFileSync(f), "text/html; charset=utf-8") : problem(409, "DOSSIER_NOT_READY", "There is no dossier for this plot yet", "the plot has not been screened on its current boundary");
       }
       const raw = read(`plots/${from}${parts[2] === "chain" ? "/chain" : ""}.json`);
-      if (!raw) return problem(404, "PLOT_NOT_FOUND", "There is no such plot");
+      if (!raw) return problem(404, "PLOT_NOT_FOUND", "No such plot");
       if (id === from) return send(200, raw);
       const copy = JSON.parse(JSON.stringify(raw).replaceAll(from, id));
       if (parts[2] === "chain") { let prev = "0".repeat(64); for (const l of copy.links) { l.prev_hash = prev; prev = l.hash = sha(prev + l.body); } return send(200, copy); }

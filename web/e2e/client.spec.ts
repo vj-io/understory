@@ -98,6 +98,12 @@ test("the slider goes through the seasons and names a missing one", async ({ pag
   await expect(slider).toHaveAttribute("aria-valuetext", "2019, before the cutoff");
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
   await expect(page.getByText("No clear image in the 2023 dry season.")).toBeVisible();
+  // A season that could not be downloaded is not a clouded one.
+  await page.goto(`/plots/${plots.find((p) => p.properties.verdict === "INCONCLUSIVE" && json(`plots/${p.properties.id}`).card.rule === "R-DATE")?.properties.id}`);
+  await slider.focus(); await page.keyboard.press("Home");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("Download failed in the 2022 dry season.")).toBeVisible();
+  await page.goto(`/plots/${plot("PACKAGED", "REBUTTAL_READY")}`);
   await page.getByLabel("Compare before and after").check();
   await expect(page.getByRole("slider", { name: "Wipe between 2020 and 2026" })).toBeAttached();
 });
@@ -150,9 +156,9 @@ test("rules-only mode says so, and a missing summary is explained", async ({ pag
 
 test("errors say what happened and what to do", async ({ page }) => {
   await page.goto("/plots/plt_nothing");
-  await expect(page.getByRole("alert")).toContainText("There is no such plot");
+  await expect(page.getByRole("alert")).toContainText("No such plot");
   await page.goto(`/plots/${plots.find((p) => !p.properties.ever_flagged)?.properties.id}/dossier`);
-  await expect(page.getByRole("alert")).toContainText("Only plots that were flagged and assessed have a dossier.");
+  await expect(page.getByRole("alert")).toContainText("There is no dossier for this plot yet");
   await page.route("**/api/cohorts", (r) => r.abort());
   await page.goto("/");
   await expect(page.getByRole("alert")).toContainText("The service did not answer.");

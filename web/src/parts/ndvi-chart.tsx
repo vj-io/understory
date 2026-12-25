@@ -44,16 +44,16 @@ export function NdviChart({ series, facts, policy, season, setSeason }: {
         <svg width={w} height={H} className="block touch-pan-y" role="img" aria-label={`Line chart of mean dry-season NDVI, ${seasons[0]} to ${seasons.at(-1)}. The table below has the values.`}
           onPointerMove={(e) => setNear(nearest(e.nativeEvent.offsetX))} onPointerLeave={() => setNear(null)} onClick={(e) => { const s = seasons[nearest(e.nativeEvent.offsetX)]; if (s) setSeason(s); }}>
           {[0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => <g key={t}><line x1={LEFT} x2={w - RIGHT} y1={y(t)} y2={y(t)} stroke="var(--color-line)" /><text x={LEFT - 8} y={y(t) + 5} textAnchor="end" fontSize="13" fill="var(--color-soft)" className="tabular-nums">{t.toFixed(1)}</text></g>)}
+          {shown >= 0 && <line x1={x(shown)} x2={x(shown)} y1={TOP} y2={H - BOTTOM} stroke="var(--color-rule)" />}
           {baseline !== null && floor !== null && (
             <g><rect x={LEFT} width={w - LEFT - RIGHT} y={y(baseline)} height={y(floor) - y(baseline)} fill="var(--color-leaf)" opacity=".13" />
               <line x1={LEFT} x2={w - RIGHT} y1={y(floor)} y2={y(floor)} stroke="var(--color-soft)" strokeWidth="1.5" strokeDasharray="6 4" />
-              <text x={w - RIGHT} y={y(floor) + 17} textAnchor="end" fontSize="13.5" fill="var(--color-soft)">Loss line, {floor.toFixed(2)}</text></g>
+              <text x={w - RIGHT} y={y(floor) + 17} textAnchor="end" fontSize="13.5" fill="var(--color-soft)" stroke="var(--color-paper)" strokeWidth="5" paintOrder="stroke">Loss line, {floor.toFixed(2)}</text></g>
           )}
           {cut !== null && policy && (
             <g><line x1={cut} x2={cut} y1={TOP - 6} y2={H - BOTTOM} stroke="var(--color-ink)" strokeWidth="2.5" />
               <text x={cutLeft ? cut - 7 : cut + 7} y={TOP - 10} textAnchor={cutLeft ? "end" : "start"} fontSize="13.5" fontWeight="600" fill="var(--color-ink)">Cutoff, {day(policy.cutoff_date)}</text></g>
           )}
-          {shown >= 0 && <line x1={x(shown)} x2={x(shown)} y1={TOP} y2={H - BOTTOM} stroke="var(--color-rule)" />}
           <path d={path} fill="none" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
           {seasons.map((s, i) => {
             const n = value(s), lost = first !== null && s >= first;

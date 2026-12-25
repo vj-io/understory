@@ -30,12 +30,12 @@ export function Guide({ plot, stands, tab, setTab }: { plot: PlotDetail; stands:
   ];
   const at = steps.findIndex((s) => s.tab === tab);
   return (
-    <aside aria-label="Guided path" className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-leaf-wash px-4 pt-3 pb-2.5 sm:px-6">
+    <aside aria-label="Guided path" className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-leaf-wash px-4 py-3 sm:px-6">
       <ol className="flex flex-wrap gap-2">
         {steps.map((s, i) => (
-          <li key={s.tab}><button type="button" aria-current={i === at ? "step" : undefined} onClick={() => setTab(s.tab)} className={`rounded-md border-[1.5px] px-3 pt-1 pb-0.5 ${i === at ? "border-ink bg-ink text-sheet" : "border-ink/50 hover:border-ink"}`}>{i + 1}. {s.name}</button></li>
+          <li key={s.tab}><button type="button" aria-current={i === at ? "step" : undefined} onClick={() => setTab(s.tab)} className={`rounded-md border-[1.5px] px-3 py-1 ${i === at ? "border-ink bg-ink text-sheet" : "border-ink/50 hover:border-ink"}`}>{i + 1}. {s.name}</button></li>
         ))}
-        {stands && <li><Link to={`/plots/${stands.properties.id}`} className="block rounded-md border-[1.5px] border-ink/50 px-3 pt-1 pb-0.5 hover:border-ink">4. A plot where the flag stands</Link></li>}
+        {stands && <li><Link to={`/plots/${stands.properties.id}`} className="block rounded-md border-[1.5px] border-ink/50 px-3 py-1 hover:border-ink">4. A plot where the flag stands</Link></li>}
       </ol>
       <p className="min-w-0 flex-1 basis-72">{steps[at]?.text ?? "The messages and the log are the rest of this plot's record."}</p>
       <button type="button" className="link text-[.95rem]" onClick={() => { endGuide(); setOff(true); }}>Hide the guide</button>

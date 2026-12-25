@@ -1,10 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource/hind-mysuru/400.css";
-@import "@fontsource/hind-mysuru/500.css";
-@import "@fontsource/hind-mysuru/600.css";
-@import "@fontsource/fira-mono/400.css";
-@import "@fontsource/noto-sans-malayalam/400.css";
-@import "@fontsource/noto-sans-tamil/400.css";
+@import "./fonts.css";
 
 @theme {
   --color-*: initial;
@@ -42,19 +37,18 @@
 }
 
 @layer components {
-  .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.5rem; padding: .4rem .95rem .2rem; border: 1.5px solid var(--color-ink); border-radius: 4px; background: var(--color-sheet); font-weight: 500; line-height: 1.2; }
-  .button svg { transform: translateY(-1px); }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.5rem; padding: .3rem .95rem; border: 1.5px solid var(--color-ink); border-radius: 4px; background: var(--color-sheet); font-weight: 500; line-height: 1.2; }
   .button:hover:not(:disabled) { background: var(--color-ink); color: var(--color-sheet); }
   .button:disabled { border-color: var(--color-rule); color: var(--color-soft); background: transparent; }
   .button-main { background: var(--color-ink); color: var(--color-sheet); }
   .button-main:hover:not(:disabled) { background: #2c3a31; }
-  .field { width: 100%; border: 1.5px solid var(--color-rule); border-radius: 4px; background: var(--color-white); padding: .5rem .7rem .4rem; }
+  .field { width: 100%; border: 1.5px solid var(--color-rule); border-radius: 4px; background: var(--color-white); padding: .45rem .7rem; }
   .field:hover { border-color: var(--color-ink); }
   .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .link:hover { text-decoration-thickness: 2px; }
   .table { width: 100%; border-collapse: collapse; }
-  .table th { padding: .4rem .75rem .3rem 0; border-bottom: 1.5px solid var(--color-ink); vertical-align: bottom; }
-  .table td { padding: .5rem .75rem .4rem 0; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+  .table th { padding: .4rem .75rem .4rem 0; border-bottom: 1.5px solid var(--color-ink); vertical-align: bottom; }
+  .table td { padding: .45rem .75rem .45rem 0; border-bottom: 1px solid var(--color-line); vertical-align: top; }
 }
 
 /* A working plot's outline moves; nothing else on the board does by itself. */

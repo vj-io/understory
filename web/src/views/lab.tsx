@@ -134,7 +134,7 @@ function Sentence() {
         <form onSubmit={(e: FormEvent) => { e.preventDefault(); void check(text); }}>
           <label className="block"><span className="font-medium">Your sentence</span><textarea ref={box} className="field mt-1 min-h-28 text-lg" maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} /></label>
           {got && <div className="mt-2"><p className="text-[.95rem] text-soft">Facts you may name:</p>
-            <ul className="mt-1 flex flex-wrap gap-2">{got.facts.map((f) => <li key={f.id}><button type="button" className="rounded-md border-[1.5px] border-rule bg-sheet px-2.5 pt-1 pb-0.5 text-left hover:border-ink" onClick={() => insert(f.id)}><span className="block">{factName(f.id)}</span><span className="mono text-soft">{f.id}</span></button></li>)}</ul></div>}
+            <ul className="mt-1 flex flex-wrap gap-2">{got.facts.map((f) => <li key={f.id}><button type="button" className="rounded-md border-[1.5px] border-rule bg-sheet px-2.5 py-1 text-left hover:border-ink" onClick={() => insert(f.id)}><span className="block">{factName(f.id)}</span><span className="mono text-soft">{f.id}</span></button></li>)}</ul></div>}
           <button className="button button-main mt-4" disabled={!text.trim()}>Submit it to the desk</button>
         </form>
         <div role="status">

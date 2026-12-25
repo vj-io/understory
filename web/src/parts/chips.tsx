@@ -13,8 +13,11 @@ function Outline({ chips }: { chips: Chips }) {
   );
 }
 
+/** Pictures follow the shape of the plot, so few are square. The outline is drawn on the picture's own grid. */
+const shape = (chips: Chips) => ({ aspectRatio: `${chips.size_px[0] ?? 1} / ${chips.size_px[1] ?? 1}` });
+
 export function ChipFrame({ url, chips, alt }: { url: string; chips: Chips; alt: string }) {
-  return <div className="relative aspect-square overflow-hidden bg-line"><Picture url={url} alt={alt} className="size-full object-cover" /><Outline chips={chips} /></div>;
+  return <div className="relative overflow-hidden bg-line" style={shape(chips)}><Picture url={url} alt={alt} className="size-full" /><Outline chips={chips} /></div>;
 }
 
 /** The change map has its own, smaller grid: it is placed by the ground it covers, not by its pixels. */
@@ -43,33 +46,34 @@ export function Canopy({ item, series, facts, policy, season, setSeason }: {
   const at = (y: number) => chips.chips.findIndex((c) => c.season === y);
   const before = cutoff ? chips.chips.findLastIndex((c) => c.season <= cutoff) : 0, after = chips.chips.length - 1;
   const now = chips.chips[at(season)], a = chips.chips[Math.max(0, before)], b = chips.chips[after];
+  const why = (y: number) => chips.seasons_unread?.includes(y) ? "Download failed" : "No clear image";
   const mapUrl = series?.blob_urls?.[0];
   const step = Math.max(0, seasons.indexOf(season));
   const describe = (y: number, date: string) => `Satellite image from ${day(date)}, dry season ${y}. The white line is the plot's boundary.`;
-  if (!chips.chips.length) return <p className="border-l-4 border-rule pl-4">No season has a clear image of this plot, so there is nothing to show here. The measurements below use whatever pixels were clear.</p>;
+  if (!chips.chips.length) return <p className="border-l-4 border-rule pl-4">{chips.seasons_unread?.length ? "The satellite images could not be downloaded" : "No season has a clear image of this plot"}, so there is nothing to show here.</p>;
 
   return (
     <figure>
-      <div className="relative aspect-square w-full overflow-hidden bg-line">
+      <div className="relative mx-auto max-h-[80vh] max-w-full overflow-hidden bg-line" style={shape(chips)}>
         {compare && a && b ? (
           <>
-            <Picture url={urls[after] ?? ""} alt={describe(b.season, b.date)} className="absolute inset-0 size-full object-cover" />
-            <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}><Picture url={urls[Math.max(0, before)] ?? ""} alt={describe(a.season, a.date)} className="size-full object-cover" /></div>
+            <Picture url={urls[after] ?? ""} alt={describe(b.season, b.date)} className="absolute inset-0 size-full" />
+            <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}><Picture url={urls[Math.max(0, before)] ?? ""} alt={describe(a.season, a.date)} className="size-full" /></div>
           </>
         ) : chips.chips.map((c, i) => (
-          <div key={c.season} className={`absolute inset-0 ${c.season === season ? "" : "invisible"}`}><Picture url={urls[i] ?? ""} alt={describe(c.season, c.date)} className="size-full object-cover" /></div>
+          <div key={c.season} className={`absolute inset-0 ${c.season === season ? "" : "invisible"}`}><Picture url={urls[i] ?? ""} alt={describe(c.season, c.date)} className="size-full" /></div>
         ))}
-        {!compare && !now && <div className="absolute inset-0 grid place-items-center p-8 text-center"><p>No clear image in the {season} dry season.</p></div>}
+        {!compare && !now && <div className="absolute inset-0 grid place-items-center p-8 text-center"><p>{why(season)} in the {season} dry season.</p></div>}
         {changes && mapUrl && s && <div className="absolute" style={place(s.bounds, chips.bounds)}><Picture url={mapUrl} alt="Measured change, one square for every ten metres of ground." className="absolute inset-0 size-full [image-rendering:pixelated]" /></div>}
         <Outline chips={chips} />
         {compare && a && b && (
           <>
             <div className="pointer-events-none absolute inset-y-0 w-[3px] -translate-x-1/2 bg-sheet" style={{ left: `${split}%` }}><span className="absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-2 border-sheet bg-ink text-sheet"><svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M4 1 1 5l3 4M12 1l3 4-3 4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></span></div>
             <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))} aria-label={`Wipe between ${a.season} and ${b.season}`} className="absolute inset-0 size-full cursor-ew-resize opacity-0 focus-visible:opacity-100 focus-visible:[appearance:none] focus-visible:bg-transparent" />
-            <span className="absolute top-3 left-3 bg-sheet px-2 pt-0.5 font-semibold">{a.season}</span><span className="absolute top-3 right-3 bg-sheet px-2 pt-0.5 font-semibold">{b.season}</span>
+            <span className="absolute top-3 left-3 bg-sheet px-2 py-0.5 font-semibold">{a.season}</span><span className="absolute top-3 right-3 bg-sheet px-2 py-0.5 font-semibold">{b.season}</span>
           </>
         )}
-        {!compare && <span className="absolute top-3 left-3 bg-sheet px-2.5 pt-1 text-xl leading-tight font-semibold">{season}</span>}
+        {!compare && <span className="absolute top-3 left-3 bg-sheet px-2.5 py-1 text-xl leading-tight font-semibold">{season}</span>}
       </div>
 
       {!compare && (
@@ -78,9 +82,10 @@ export function Canopy({ item, series, facts, policy, season, setSeason }: {
             {seasons.map((y) => {
               const i = at(y), c = y === season;
               return (
-                <button key={y} type="button" tabIndex={-1} onClick={() => setSeason(y)} className={`relative block px-px ${cutoff !== null && y === cutoff + 1 ? "border-l-[3px] border-ink" : ""}`}>
+                <button key={y} type="button" tabIndex={-1} onClick={() => setSeason(y)} className="relative block px-px">
+                  {cutoff !== null && y === cutoff + 1 && <span className="absolute -inset-y-1 -left-[2px] z-10 w-[4px] bg-ink outline-1 outline-paper" />}
                   <span className={`block aspect-square overflow-hidden ${c ? "outline-3 -outline-offset-1 outline-ink" : "opacity-75 hover:opacity-100"}`}>
-                    {i >= 0 ? <Picture url={urls[i] ?? ""} alt="" className="size-full scale-150 object-cover" /> : <span className="grid size-full place-items-center bg-line text-[.75rem] leading-tight">no clear image</span>}
+                    {i >= 0 ? <Picture url={urls[i] ?? ""} alt="" className="size-full scale-150 object-cover" /> : <span className="grid size-full place-items-center bg-line text-[.75rem] leading-tight">{why(y).toLowerCase()}</span>}
                   </span>
                   <span className={`block pt-1 text-center text-[.88rem] leading-none ${c ? "font-semibold" : ""}`}>{y}</span>
                 </button>
@@ -88,7 +93,7 @@ export function Canopy({ item, series, facts, policy, season, setSeason }: {
             })}
           </div>
           <input type="range" min={0} max={seasons.length - 1} step={1} value={step} onChange={(e) => setSeason(seasons[Number(e.target.value)] ?? season)}
-            aria-label="Dry season shown" aria-valuetext={`${season}${now ? "" : ", no clear image"}${cutoff ? (season <= cutoff ? ", before the cutoff" : ", after the cutoff") : ""}`}
+            aria-label="Dry season shown" aria-valuetext={`${season}${now ? "" : `, ${why(season).toLowerCase()}`}${cutoff ? (season <= cutoff ? ", before the cutoff" : ", after the cutoff") : ""}`}
             className="block h-6 accent-ink" style={{ width: `calc(100% - ${100 / seasons.length}% + 16px)`, marginLeft: `calc(${50 / seasons.length}% - 8px)` }} />
           {policy && cutoff && <p className="text-[.9rem] text-soft">The heavy line between {cutoff} and {cutoff + 1} is the cutoff, {day(policy.cutoff_date)}.</p>}
         </div>

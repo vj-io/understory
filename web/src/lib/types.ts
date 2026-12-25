@@ -108,6 +108,8 @@ export interface Series {
 export interface Chips {
   chips: { season: number; scene_id: string; date: string; cloud_pct: number }[];
   bounds: number[]; outline_px: number[][][]; size_px: number[];
+  /** Seasons without a picture because the download failed, which is not the same as cloud. */
+  seasons_unread?: number[];
 }
 export interface LandRecord {
   document_type: string; script: string; holder_names: string[]; village: string | null; survey_number: string | null;

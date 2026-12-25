@@ -61,7 +61,7 @@ export const PipelineBoard = memo(function PipelineBoard({ plots, board }: { plo
                 const all = `${who.name}${who.synthetic ? " (synthetic)" : ""}, ${hectares(c.declared_area_ha)}, ${label(now)}`;
                 return (
                   <li key={c.id} data-flip={c.id} className="min-w-0">
-                    <Link to={`/plots/${c.id}`} aria-label={all} title={all} className={`flex items-center gap-1.5 rounded-sm hover:bg-line/70 ${items.length > NAMED ? "p-px" : "bg-sheet px-1 pt-1 pb-0.5 outline-1 -outline-offset-1 outline-line"}`}>
+                    <Link to={`/plots/${c.id}`} aria-label={all} title={all} className={`flex items-center gap-1.5 rounded-sm hover:bg-line/70 ${items.length > NAMED ? "p-px" : "bg-sheet px-1 py-1 outline-1 -outline-offset-1 outline-line"}`}>
                       <Glyph geometry={p.geometry} status={s} flagged={now.verdict === "FLAG_UPHELD"} />
                       {items.length <= NAMED && (
                         <span className="min-w-0 leading-tight">

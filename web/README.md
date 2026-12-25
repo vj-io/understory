@@ -14,7 +14,8 @@ React, TypeScript, Vite, Tailwind and MapLibre GL. It builds to `web/dist`, whic
 ## A recording without a server
 
 With `VITE_SNAPSHOT_BASE` set, each `GET /api/<path>` becomes `<base>/<path>.json`, without its query. Images keep their
-own names, blobs are looked for as `<hash>.jpg`, `<hash>.png` and `<hash>`, and a dossier is `<base>/plots/<id>/dossier.html`.
+own names (`blobs/<hash>` has no extension, so the host must send them as images), and a dossier is
+`<base>/plots/<id>/dossier.html`. `scripts/record_replay.py` writes this layout.
 Everything that writes is hidden. `fixtures/api` has exactly this layout.
 
 ## Where things are
@@ -30,5 +31,5 @@ Everything that writes is hidden. `fixtures/api` has exactly this layout.
 
 ## Policy headers the client needs
 
-`script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' blob:; worker-src blob:;
+`script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' blob:; worker-src 'self';
 frame-src 'self'`. The browser tests run under these and fail on any violation.

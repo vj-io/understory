@@ -6,7 +6,7 @@ import { centre } from "../lib/geo";
 import { type Loaded, useGet } from "../lib/hooks";
 import { go, Link, useRoute } from "../lib/route";
 import { isRecorded, useSession } from "../lib/session";
-import { documentName, layerName, sentence, standing, statusOf, VERDICT } from "../lib/status";
+import { arrived, documentName, layerName, sentence, standing, statusOf, stepName, VERDICT } from "../lib/status";
 import type { Chips, DocumentCheck, Evidence, LandRecord, PlotCollection, PlotDetail, PlotEvent, Policy, Screening, Series } from "../lib/types";
 import { Flags, Person, Picture, StatusLabel, Trouble, Waiting } from "../parts/bits";
 import { ChainCheck } from "../parts/chain-check";
@@ -60,11 +60,11 @@ export function PlotView({ plot: loaded }: { plot: Loaded<PlotDetail> }) {
             <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-1"><StatusLabel plot={standing(c)} /><Flags codes={c.flags} />
               {!!screening && c.flags.includes("FOREST_2020_OVERLAP") && <span className="text-[.95rem] text-soft">according to {layerName(screening.forest_layer)}</span>}</div>
           </div>
-          {(c.flags.length > 0 || c.ever_flagged) && plot.decision && <Link to={`/plots/${c.id}/dossier`} className="button">Open the dossier</Link>}
+          {screening && <Link to={`/plots/${c.id}/dossier`} className="button">Open the dossier</Link>}
         </div>
         <div role="tablist" aria-label="Parts of this record" onKeyDown={arrows} className="mt-3 flex gap-x-6 overflow-x-auto">
           {TABS.map(([t, name]) => <button key={t} type="button" role="tab" id={`tab-${t}`} aria-selected={t === tab} aria-controls="panel" tabIndex={t === tab ? 0 : -1} onClick={() => setTab(t)}
-            className={`px-0.5 pt-1.5 pb-1.5 text-[1.05rem] outline-offset-[-3px] ${t === tab ? "font-semibold shadow-[inset_0_-3px_0_var(--color-ink)]" : "text-soft hover:text-ink"}`}>{name}</button>)}
+            className={`px-0.5 py-1.5 text-[1.05rem] outline-offset-[-3px] ${t === tab ? "font-semibold shadow-[inset_0_-3px_0_var(--color-ink)]" : "text-soft hover:text-ink"}`}>{name}</button>)}
         </div>
       </div>
       {guided && <Guide plot={plot} stands={guide?.stands ?? null} tab={tab} setTab={setTab} />}
@@ -95,6 +95,10 @@ function EvidenceTab({ plot, policy }: { plot: PlotDetail; policy: Policy | null
           {series ? <NdviChart series={series.payload} facts={plot.facts} policy={policy} season={season} setSeason={setSeason} /> : <p>The canopy has not been measured for this plot.</p>}
         </div>
       ) : <p className="max-w-[68ch]">{plot.card.flags.length ? "The satellite evidence for this plot has not been gathered yet." : "This plot raised no flag, so no further evidence was gathered. The screening result is below."}</p>}
+      {!!series?.payload.contradictions.length && (
+        <section className="max-w-3xl border-l-4 border-ink pl-4"><h2 className="text-xl">A reason for a person to look</h2>
+          {series.payload.contradictions.map((c) => <p key={c}>{sentence(c)}.{c === "CANOPY_OPENED_THEN_GREENED" && ` This covers ${hectares(series.payload.opened_then_greened_ha)}. Replanting after clearing looks like this, and so does heavy pruning. It is not a verdict.`}</p>)}</section>
+      )}
       {screening && <TwoAnswers s={screening.payload} />}
       <FactTable plot={plot} />
     </div>
@@ -137,12 +141,12 @@ function FactTable({ plot }: { plot: PlotDetail }) {
 const MATCH: Record<string, string> = { match: "matches", partial: "matches in part", mismatch: "does not match", unclear: "cannot be matched with confidence" };
 
 function DocumentsTab({ plot, policy }: { plot: PlotDetail; policy: Policy | null }) {
-  const docs = plot.evidence.filter((e) => "extraction" in e.payload || e.kind === "land_record" || e.kind === "unread");
+  const docs = plot.evidence.filter((e) => ["land_record", "unread_document", "photo"].includes(e.kind));
   const checks = plot.decision?.documents ?? [];
   const asked = plot.open_requests ?? [];
   return (
     <div className="space-y-10">
-      {asked.length > 0 && <section className="max-w-3xl border-l-4 border-amber pl-4"><h2 className="text-xl">Still missing</h2><ul>{asked.map((r, i) => <li key={i}>{documentName(r.kind)}: {r.why}.</li>)}</ul></section>}
+      {asked.length > 0 && <section className="max-w-3xl border-l-4 border-amber pl-4"><h2 className="text-xl">Still missing</h2><ul>{asked.map((r, i) => <li key={i}><b className="font-medium">{documentName(r.kind)}.</b> {r.why && `${sentence(r.why).replace(/\.$/, "")}.`} {r.text}</li>)}</ul></section>}
       {docs.length === 0 && <p>{asked.length ? "The grower has been asked and has not sent a document yet." : "No document was needed or sent for this plot."}</p>}
       {docs.map((e, i) => <OneDocument key={e.id} item={e} n={i + 1} check={checks.find((d) => d.evidence_id === e.id)} policy={policy} />)}
     </div>
@@ -151,9 +155,10 @@ function DocumentsTab({ plot, policy }: { plot: PlotDetail; policy: Policy | nul
 
 function OneDocument({ item, n, check, policy }: { item: Evidence; n: number; check: DocumentCheck | undefined; policy: Policy | null }) {
   const x = item.payload.extraction as LandRecord | undefined, url = item.blob_urls?.[0];
+  const photo = item.payload.assessment as Record<string, string | boolean | null> | undefined;
   const [big, setBig] = useState(false);
   const field = (name: string, key: string, v: string | null | undefined) =>
-    <tr key={key}><th scope="row" className="border-b! border-line! pt-2! font-normal text-soft">{name}</th><td className="break-words">{v ? v : x?.illegible.includes(key) ? <span className="border-b-2 border-dotted border-amber text-amber">Not legible</span> : <span className="text-soft">Not on the document</span>}</td></tr>;
+    <tr key={key}><th scope="row" className="border-b! border-line! align-top! font-normal text-soft">{name}</th><td className="break-words">{v ? v : x?.illegible.includes(key) ? <span className="border-b-2 border-dotted border-amber text-amber">Not legible</span> : <span className="text-soft">Not on the document</span>}</td></tr>;
   return (
     <section className="grid grid-cols-1 items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div>
@@ -171,7 +176,7 @@ function OneDocument({ item, n, check, policy }: { item: Evidence; n: number; ch
           </tbody></table>
           {x.crop_entries.length > 0 && <table className="table mt-4"><caption className="text-left font-medium">Crop entries</caption><thead><tr><th scope="col">Crop, as written</th><th scope="col">Read as</th><th scope="col">Crop year</th></tr></thead>
             <tbody>{x.crop_entries.map((c, i) => <tr key={i}><td>{c.crop}</td><td>{c.crop_normalised}</td><td>{c.crop_year}{policy && c.year_end > Number(policy.cutoff_date.slice(0, 4)) && <span className="text-soft">, after the cutoff</span>}</td></tr>)}</tbody></table>}
-        </> : <p>This document could not be read. A clearer photo may help.</p>}
+        </> : photo ? <PhotoRead photo={photo} /> : <p>It could not be read{item.payload.reason ? `: ${String(item.payload.reason)}` : ""}.</p>}
         {check && (
           <div className="mt-5"><h3 className="font-semibold">What code checked</h3>
             <ul className="mt-1 space-y-1">
@@ -187,6 +192,15 @@ function OneDocument({ item, n, check, policy }: { item: Evidence; n: number; ch
     </section>
   );
 }
+
+/** A field photo only supports other evidence, so what was seen in it is listed and nothing is concluded from it. */
+const PhotoRead = ({ photo }: { photo: Record<string, string | boolean | null> }) => (
+  <table className="table mt-3"><tbody>
+    {([["Coffee plants in view", photo.shows_commodity_plants], ["Shade trees in view", photo.shade_canopy_visible], ["Age of the plants", photo.apparent_maturity],
+      ["Taken inside the plot", photo.exif_inside_plot == null ? "the photo does not say" : photo.exif_inside_plot ? "yes" : "no"], ["Notes", photo.notes]] as const)
+      .map(([name, v]) => <tr key={name}><th scope="row" className="border-b! border-line! align-top! font-normal text-soft">{name}</th><td className="break-words">{String(v || "none")}</td></tr>)}
+  </tbody></table>
+);
 
 function AssessmentTab({ plot }: { plot: PlotDetail }) {
   const { health } = useSession();
@@ -297,11 +311,12 @@ function LogTab({ plot }: { plot: PlotDetail }) {
 
 function LogRow({ e }: { e: PlotEvent }) {
   const told = tell(e), p = e.payload ?? {};
-  const what = told ?? (e.type === "STATE_CHANGED" ? `moved to ${words(e.to_state ?? "").toLowerCase()}` : e.type === "AGENT_STEP" ? `step ${words(String(p.step ?? "")).toLowerCase()}, ${words(String(p.status ?? "")).toLowerCase()}`
-    : e.type === "TOOL_CALL" ? `called the tool ${String(p.tool ?? "")}` : words(e.type).toLowerCase());
+  const what = told ?? (e.type === "STATE_CHANGED" ? arrived(e.to_state ?? "") : e.type === "AGENT_STEP" ? `${stepName(String(p.step ?? "step"))}: ${String(p.status ?? p.intent ?? "")}`
+    : e.type === "TOOL_CALL" ? `tool ${String(p.tool ?? "")} ${String(p.status ?? "called")}` : words(e.type));
+  const text = what.charAt(0).toUpperCase() + what.slice(1);
   return (
     <tr><td className="tabular-nums">{e.seq}</td><td className="mono whitespace-nowrap">{clock(e.created_at)}</td>
-      <td><span>{what.charAt(0).toUpperCase() + what.slice(1)}</span>{Object.keys(p).length > 0 && <details><summary className="cursor-pointer text-[.92rem] text-soft">Details</summary><pre className="mono max-w-[60ch] overflow-x-auto whitespace-pre-wrap break-all">{JSON.stringify(p, null, 1)}</pre></details>}</td>
+      <td>{Object.keys(p).length === 0 ? <span className="pl-[1.1rem]">{text}</span> : <details><summary className="cursor-pointer marker:text-rule">{text}</summary><pre className="mono max-w-[60ch] overflow-x-auto whitespace-pre-wrap break-all">{JSON.stringify(p, null, 1)}</pre></details>}</td>
       <td>{e.actor}</td><td className="mono text-soft" title={e.hash}>{e.hash.slice(0, 12)}</td></tr>
   );
 }
