@@ -16,7 +16,7 @@ React, TypeScript, Vite, Tailwind and MapLibre GL. It builds to `web/dist`, whic
 With `VITE_SNAPSHOT_BASE` set, each `GET /api/<path>` becomes `<base>/<path>.json`, without its query. Images keep their
 own names (`blobs/<hash>` has no extension, so the host must send them as images), and a dossier is
 `<base>/plots/<id>/dossier.html`. `scripts/record_replay.py` writes this layout.
-Everything that writes is hidden. `fixtures/api` has exactly this layout.
+Everything that writes is hidden. `VITE_LIVE_DESK=<address>` adds a link to the same desk with a server. `fixtures/api` has exactly this layout.
 
 ## Where things are
 

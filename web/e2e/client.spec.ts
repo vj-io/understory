@@ -151,7 +151,7 @@ test("rules-only mode says so, and a missing summary is explained", async ({ pag
   await page.route("**/api/healthz", (r) => r.fulfill({ json: { ...json("healthz"), models_enabled: false } }));
   await page.route(`**/api/plots/${REBUTTAL}`, (r) => r.fulfill({ json: { ...json(`plots/${REBUTTAL}`), narrative: null, challenge: null } }));
   await page.goto(`/plots/${REBUTTAL}?tab=assessment`);
-  await expect(page.getByText("No language model is configured. Records are not read and no narrative is written.").first()).toBeVisible();
+  await expect(page.getByText(/^No language model is configured on this desk\. New runs use the rules alone/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "No written summary" })).toBeVisible();
 });
 

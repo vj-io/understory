@@ -35,8 +35,15 @@ def loose_figures(body: str, spans: list[dict], facts: dict[str, Fact]) -> list[
     return bad + [ch for ch in outside if ch.isdigit()]
 
 
+def passages(narrative: dict) -> list[tuple[str, list[dict]]]:
+    """Every text a reviewer reads, with its recorded spans."""
+    spans = narrative["spans"]
+    return [(narrative[f], spans[f]) for f in NARRATIVE_FIELDS] + [
+        (t, spans.get(f"limitations.{i}", [])) for i, t in enumerate(narrative["limitations"])]
+
+
 def check_narrative(narrative: dict, facts: dict[str, Fact]) -> list[str]:
-    return [x for f in NARRATIVE_FIELDS for x in loose_figures(narrative[f], narrative["spans"][f], facts)]
+    return [x for body, spans in passages(narrative) for x in loose_figures(body, spans, facts)]
 
 
 def measure(cohort_ids: list[str]) -> dict:
@@ -56,7 +63,7 @@ def measure(cohort_ids: list[str]) -> dict:
             if not check_narrative(planted, facts):
                 raise SystemExit("the check did not see a planted figure: its result would mean nothing")
             written += 1
-            figures += sum(len(narrative["spans"][f]) for f in NARRATIVE_FIELDS)
+            figures += sum(len(spans) for _, spans in passages(narrative))
             loose += [f"{p['id']}: {x}" for x in check_narrative(narrative, facts)]
         calls = c.execute(text("SELECT outcome, retries, count(*) n FROM llm_calls WHERE agent = 'adjudicator'"
                                " AND plot_id = ANY(:ids) GROUP BY outcome, retries"),
@@ -72,6 +79,7 @@ def measure(cohort_ids: list[str]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cohort", action="append", required=True)
+    ap.add_argument("--run-commit", required=True, help="the commit the service ran when it made these cohorts")
     ap.add_argument("--out", type=Path, default=Path("evaluation/results/e5_grounding.json"))
     args = ap.parse_args()
     found = measure(args.cohort)
@@ -79,7 +87,8 @@ def main() -> None:
     if not found["narratives"]:
         raise SystemExit("no narrative was written in these runs, so there is no result to store")
     args.out.write_text(json.dumps(stamp("E5-grounding") | {
-        "ground_truth": "mechanical: every digit shown must come from a stored fact"} | found, indent=2) + "\n",
+        "ground_truth": "mechanical: every digit shown must come from a stored fact",
+        "run_commit": args.run_commit} | found, indent=2) + "\n",
         encoding="utf-8")
 
 

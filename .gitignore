@@ -10,6 +10,7 @@ regions/*/rasters/.tiles/
 data/uploads/
 data/demo/
 data/e1b/
+data/e3/
 data/cache/
 *.egg-info/
 .DS_Store

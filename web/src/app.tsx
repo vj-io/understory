@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { type ApiError, SNAPSHOT } from "./lib/api";
+import { type ApiError, LIVE_DESK, SNAPSHOT } from "./lib/api";
 import { useGet } from "./lib/hooks";
 import { go, Link, useRoute } from "./lib/route";
 import { type Session, SessionContext } from "./lib/session";
@@ -90,10 +90,10 @@ function Notices({ health, onAbout }: { health: Health | null; onAbout: () => vo
     <div className="border-b border-line px-4 py-1.5 text-[.92rem] sm:px-6">
       {import.meta.env.VITE_FIXTURES && <p className="font-semibold">Development fixtures. Nothing on this page is real.</p>}
       <div className="flex flex-wrap justify-between gap-x-6">
-        <p>Demo data: grower identities and documents are synthetic. Terrain and satellite imagery are real.{SNAPSHOT && " This page is a recording: nothing on it can be changed."}</p>
+        <p>Demo data: grower identities and documents are synthetic. Terrain and satellite imagery are real.{SNAPSHOT && " This page is a recording: nothing on it can be changed."}{SNAPSHOT && LIVE_DESK && <> <a className="link" href={LIVE_DESK}>Try the live desk</a> with your own plots; it may take a minute to wake.</>}</p>
         <button type="button" className="link" onClick={onAbout}>What is this?</button>
       </div>
-      {health?.models_enabled === false && <p className="font-medium">No language model is configured. Records are not read and no narrative is written.</p>}
+      {health?.models_enabled === false && <p className="font-medium">No language model is configured on this desk. New runs use the rules alone: records are not read and no narrative is written.</p>}
       {health?.status === "degraded" && <p className="font-medium">The service is running with a fault{health.db ? "" : ": its database does not answer"}. What you see may be out of date.</p>}
     </div>
   );

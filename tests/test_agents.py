@@ -387,7 +387,8 @@ def answers(**edits):
             "Liaison agent, outbound": [OUTREACH], "Liaison agent, inbound": [{"intent": "sent_document"}],
             "Archivist agent, land records": [RECORD],
             "Adjudicator agent": [NARRATIVE | {"cited_evidence": [], "documentary_assessment":
-                                  "A land record lists coffee for [[f:doc.1.latest_crop_year_on_or_before_cutoff]]."}],
+                                  "A land record lists coffee for [[f:doc.1.latest_crop_year_on_or_before_cutoff]].",
+                                  "limitations": ["The entry for [[f:doc.1.latest_crop_year_on_or_before_cutoff]] is one record."]}],
             "Challenger agent": [{"findings": [], "stands": True}]} | edits
 
 
@@ -410,6 +411,7 @@ def test_a_plot_runs_from_upload_to_review_with_the_models_on(db, api):  # noqa:
     assert path(ev)[-2:] == ["ADJUDICATED", "IN_REVIEW"] and db.verify_chain(ev)
     assert p["narrative"]["documentary_assessment"] == "A land record lists coffee for 2019."
     assert p["narrative"]["spans"]["documentary_assessment"][0]["fact_id"].startswith("doc.1.")
+    assert p["narrative"]["spans"]["limitations.0"][0]["fact_id"].startswith("doc.1.")
     assert p["challenge"] == {"findings": [], "stands": True, "model": "claude-sonnet-5-6"}
     with db.tx() as c:
         calls = c.execute(text("SELECT agent, model, outcome FROM llm_calls WHERE plot_id = :p ORDER BY id"),

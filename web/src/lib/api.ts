@@ -2,6 +2,8 @@ import type { Json } from "./types";
 
 /** Set at build time to host a recording without a server. */
 export const SNAPSHOT: string | null = import.meta.env.VITE_SNAPSHOT_BASE || null;
+/** Set at build time in a recording: where the same desk runs with a server. */
+export const LIVE_DESK: string | null = import.meta.env.VITE_LIVE_DESK || null;
 
 /**
  * Where an API path lives. With a server that is the path itself. In a recording each JSON response is a file named

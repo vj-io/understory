@@ -56,7 +56,7 @@ export function PlotView({ plot: loaded }: { plot: Loaded<PlotDetail> }) {
           <Glyph geometry={plot.geometry} status={s} flagged={c.verdict === "FLAG_UPHELD"} size={64} />
           <div className="min-w-0 flex-1 basis-64">
             <h1 className="text-[1.75rem] text-wrap break-words"><Person name={c.producer_name} /></h1>
-            <p className="text-soft">{[c.village, plot.subdistrict, plot.district].filter(Boolean).join(", ") || "Village not given"}. {hectares(c.declared_area_ha)}{at && <span className="mono ml-2 whitespace-nowrap">{coordinate(at[1])}, {coordinate(at[0])}</span>}</p>
+            <p className="text-soft">{[c.village, plot.subdistrict, plot.district].filter(Boolean).join(", ") || "Village not given"}. {hectares(c.declared_area_ha)}{c.declared_area_ha ? " declared" : ""}{at && <span className="mono ml-2 whitespace-nowrap">{coordinate(at[1])}, {coordinate(at[0])}</span>}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-1"><StatusLabel plot={standing(c)} /><Flags codes={c.flags} />
               {!!screening && c.flags.includes("FOREST_2020_OVERLAP") && <span className="text-[.95rem] text-soft">according to {layerName(screening.forest_layer)}</span>}</div>
           </div>

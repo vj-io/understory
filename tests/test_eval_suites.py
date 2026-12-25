@@ -103,6 +103,11 @@ def test_e5_checks_the_stored_narrative_and_sees_a_planted_figure(db, api):  # n
         db.update_plot(c, pid, {"narrative": narrative})
     shipped = e5.measure([coh])["ungrounded_figures_shipped"]
     assert len(shipped) == 1 and shipped[0].endswith("2018")
+    with db.tx() as c:                                          # a figure among the limitations is a figure too
+        narrative["documentary_assessment"] = narrative["documentary_assessment"].replace("2018", "2019")
+        narrative["limitations"].append("The overlap of 99 % is on one map.")
+        db.update_plot(c, pid, {"narrative": narrative})
+    assert len(e5.measure([coh])["ungrounded_figures_shipped"]) == 2
     assert "1 without a measured fact" in run_all.e5(result | {
         "ungrounded_figures_shipped": shipped, "ground_truth": "mechanical"})[0]
 

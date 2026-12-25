@@ -31,21 +31,21 @@ function OneWay({ order, by, asked, after }: { order: Verdict[]; by: Verdict; as
   // A refused push stops at a wall a short way out; an allowed one lands on its verdict.
   const end = blocked ? x(by) + (right ? 1 : -1) * 104 : x(asked) - 14;
   return (
-    <svg viewBox={`0 0 ${stops.length * w} 128`} className="min-w-[40rem]" role="img" aria-label={`The rules say ${VERDICT[by]}. The model asked for ${VERDICT[asked]}. ${blocked ? "It was refused" : asked === by ? "Nothing to change" : "The verdict moved"}, and the verdict is ${VERDICT[after]}.`}>
+    <svg viewBox={`0 0 ${stops.length * w} 134`} className="w-full min-w-[32rem]" role="img" aria-label={`The rules say ${VERDICT[by]}. The model asked for ${VERDICT[asked]}. ${blocked ? "It was refused" : asked === by ? "Nothing to change" : "The verdict moved"}, and the verdict is ${VERDICT[after]}.`}>
       {stops.map((v, i) => (
         <g key={v}>
           <rect x={12 + i * w} y="66" width="176" height="46" rx="3" fill={v === after ? "var(--color-ink)" : "var(--color-sheet)"} stroke={v === by || v === after ? "var(--color-ink)" : "var(--color-rule)"} strokeWidth={v === by ? 2.5 : 1.5} />
-          <text x={100 + i * w} y="94" textAnchor="middle" fontSize="15" fontWeight="500" fill={v === after ? "var(--color-sheet)" : "var(--color-ink)"}>{v === "REBUTTAL_READY" ? "Rebuttal ready" : VERDICT[v]}</text>
+          <text x={100 + i * w} y="94" textAnchor="middle" fontSize="18" fontWeight="500" fill={v === after ? "var(--color-sheet)" : "var(--color-ink)"}>{v === "REBUTTAL_READY" ? "Rebuttal ready" : VERDICT[v]}</text>
           {i < order.length - 1 && <path d={`M${190 + i * w} 89h27m-7-6 7 6-7 6`} fill="none" stroke="var(--color-ink)" strokeWidth="2" />}
         </g>
       ))}
       <path d={`M${3 * w} 62v56`} stroke="var(--color-ink)" strokeWidth="4" />
-      <text x={3 * w + 12} y="126" fontSize="13" fill="var(--color-soft)">no way in or out for a model</text>
-      <text x="12" y="126" fontSize="13" fill="var(--color-soft)">a model may only push towards more doubt</text>
+      <text x={3 * w + 12} y="129" fontSize="16" fill="var(--color-soft)">closed to every model</text>
+      <text x="12" y="129" fontSize="16" fill="var(--color-soft)">a model may only push towards more doubt</text>
       {asked !== by && <g key={`${by}${asked}`} className="push">
         <path d={`M${x(by)} 60C${x(by)} 20 ${end} 16 ${end} ${blocked ? 34 : 54}`} fill="none" stroke={blocked ? "var(--color-cherry)" : "var(--color-leaf)"} strokeWidth="3" pathLength={1} />
-        {blocked ? <><path d={`M${end - 9} 34l18 18M${end + 9} 34l-18 18`} stroke="var(--color-cherry)" strokeWidth="4" /><text x={end + (right ? -16 : 16)} y="16" textAnchor={right ? "end" : "start"} fontSize="15" fontWeight="600" fill="var(--color-cherry)">Refused</text></>
-          : <><path d={`M${end - 7} 52l7 10 7-10z`} fill="var(--color-leaf)" /><text x={end + 14} y="38" fontSize="15" fontWeight="600" fill="var(--color-leaf)">Allowed: more doubt</text></>}
+        {blocked ? <><path d={`M${end - 9} 34l18 18M${end + 9} 34l-18 18`} stroke="var(--color-cherry)" strokeWidth="4" /><text x={end + (right ? -16 : 16)} y="16" textAnchor={right ? "end" : "start"} fontSize="18" fontWeight="600" fill="var(--color-cherry)">Refused</text></>
+          : <><path d={`M${end - 7} 52l7 10 7-10z`} fill="var(--color-leaf)" /><text x={end + 14} y="38" fontSize="18" fontWeight="600" fill="var(--color-leaf)">Allowed: more doubt</text></>}
       </g>}
     </svg>
   );

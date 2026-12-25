@@ -14,7 +14,6 @@ from statistics import median, quantiles
 
 from sqlalchemy import text
 
-from ..config import settings
 from ..db import store
 from ..workflow import states as st
 from .bench import stamp
@@ -56,7 +55,7 @@ def measure(cohort_id: str) -> dict:
         if not t["cache_hit"] and t["outcome"] != "error":
             fresh[t["tool"]].append(t["latency_ms"])
     return {
-        "cohort": cohort_id, "plots": len(plots), "worker_threads": settings().worker_concurrency,
+        "cohort": cohort_id, "plots": len(plots),
         "states": dict(Counter(p["state"] for p in plots)),
         "plots_that_reached_a_decision_point": len(parked_at),
         "plots_per_hour": round(len(parked_at) / hours, 1) if hours else None,
@@ -73,9 +72,13 @@ def measure(cohort_id: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cohort", required=True)
+    ap.add_argument("--run-commit", required=True, help="the commit the service ran when it made this cohort")
+    ap.add_argument("--worker-threads", required=True, type=int, help="WORKER_CONCURRENCY of that service")
     ap.add_argument("--out", default="evaluation/results/e6_system.json")
     args = ap.parse_args()
-    result = stamp("E6-system-behaviour") | {"ground_truth": "telemetry recorded by the run"} | measure(args.cohort)
+    result = stamp("E6-system-behaviour") | {
+        "ground_truth": "telemetry recorded by the run", "run_commit": args.run_commit,
+        "worker_threads": args.worker_threads} | measure(args.cohort)
     Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
 

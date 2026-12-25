@@ -301,7 +301,8 @@ def ground(narrative, facts: dict[str, claims.Fact]) -> dict:
     out = narrative.model_dump(mode="json") | {"spans": {}}
     for k in NARRATIVE_FIELDS:
         out[k], out["spans"][k] = claims.render_spans(out[k], facts)
-    out["limitations"] = [claims.render(t, facts) for t in out["limitations"]]
+    for i, t in enumerate(out["limitations"]):
+        out["limitations"][i], out["spans"][f"limitations.{i}"] = claims.render_spans(t, facts)
     return out
 
 

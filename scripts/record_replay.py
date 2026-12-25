@@ -12,11 +12,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 from pathlib import Path
 
 import httpx
 from sqlalchemy import text
 
+from understory.config import settings
 from understory.db import store
 from understory.workflow import states as st
 
@@ -101,6 +103,10 @@ def export(client: httpx.Client, cohort_id: str, out: Path) -> int:
         path = f"regions/{region_id}/overlays/{safe(overlay['id'])}.png"
         if r := get(path, optional=True):
             save(path, r.content)
+    # The tiles are asked for by number, so they come from the region pack that the API serves them from.
+    tiles = settings().regions_dir / region_id / "basemap"
+    if tiles.is_dir():
+        shutil.copytree(tiles, out / f"regions/{region_id}/basemap", dirs_exist_ok=True)
 
     events, after = [], None
     while True:                                            # the query is dropped, so all pages become one file
