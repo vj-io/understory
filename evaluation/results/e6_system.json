@@ -1,0 +1,173 @@
+{
+  "suite": "E6-system-behaviour",
+  "generated_at": "2026-12-25T13:20:12+00:00",
+  "commit": "7783eb3",
+  "uncommitted_code_changes": false,
+  "policy_version": 1,
+  "models": {
+    "fast": "claude-haiku-5-5",
+    "reasoning": "claude-sonnet-5-6"
+  },
+  "ground_truth": "telemetry recorded by the run",
+  "run_commit": "f0ce91f",
+  "worker_threads": 6,
+  "cohort": "coh_1c2eb4541582",
+  "plots": 25,
+  "states": {
+    "IN_REVIEW": 19,
+    "AWAITING_FARMER": 2,
+    "PACKAGED": 2,
+    "REJECTED": 2
+  },
+  "plots_that_reached_a_decision_point": 25,
+  "plots_per_hour": 116.9,
+  "work_per_plot": {
+    "n": 25,
+    "median_s": 157.87,
+    "p95_s": 209.46
+  },
+  "by_step": {
+    "adjudicate": {
+      "n": 34,
+      "median_s": 10.88,
+      "p95_s": 18.82
+    },
+    "evidence": {
+      "n": 34,
+      "median_s": 95.89,
+      "p95_s": 181.91
+    },
+    "geo": {
+      "n": 29,
+      "median_s": 0.02,
+      "p95_s": 3.74
+    },
+    "intake": {
+      "n": 27,
+      "median_s": 13.49,
+      "p95_s": 18.79
+    },
+    "outreach": {
+      "n": 13,
+      "median_s": 8.97,
+      "p95_s": 11.71
+    },
+    "package": {
+      "n": 2,
+      "median_s": 0.03,
+      "p95_s": 0.04
+    },
+    "reply": {
+      "n": 12,
+      "median_s": 5.34,
+      "p95_s": 7.63
+    },
+    "screen": {
+      "n": 25,
+      "median_s": 0.3,
+      "p95_s": 1.59
+    }
+  },
+  "by_tool": {
+    "landcover_context": {
+      "n": 11,
+      "median_s": 0.04,
+      "p95_s": 0.28
+    },
+    "neighbour_consistency": {
+      "n": 7,
+      "median_s": 0.06,
+      "p95_s": 0.64
+    },
+    "read_document": {
+      "n": 12,
+      "median_s": 7.11,
+      "p95_s": 8.34
+    },
+    "s2_chips": {
+      "n": 25,
+      "median_s": 47.96,
+      "p95_s": 93.9
+    },
+    "s2_timeseries": {
+      "n": 25,
+      "median_s": 57.82,
+      "p95_s": 105.92
+    },
+    "screen": {
+      "n": 25,
+      "median_s": 0.22,
+      "p95_s": 1.52
+    }
+  },
+  "tool_calls": 105,
+  "tool_calls_from_cache": 0,
+  "tool_fallbacks": 0,
+  "errors_by_cause": {},
+  "model_calls": [
+    {
+      "agent": "adjudicator",
+      "model": "claude-sonnet-5-6",
+      "outcome": "ok",
+      "n": 23,
+      "tin": 124984,
+      "tout": 27993,
+      "retries": 0
+    },
+    {
+      "agent": "archivist",
+      "model": "claude-sonnet-5-6",
+      "outcome": "ok",
+      "n": 12,
+      "tin": 58064,
+      "tout": 5794,
+      "retries": 0
+    },
+    {
+      "agent": "challenger",
+      "model": "claude-sonnet-5-6",
+      "outcome": "ok",
+      "n": 7,
+      "tin": 44453,
+      "tout": 4267,
+      "retries": 0
+    },
+    {
+      "agent": "intake",
+      "model": "claude-haiku-5-5",
+      "outcome": "ok",
+      "n": 25,
+      "tin": 84538,
+      "tout": 57271,
+      "retries": 0
+    },
+    {
+      "agent": "liaison",
+      "model": "claude-haiku-5-5",
+      "outcome": "ok",
+      "n": 25,
+      "tin": 57135,
+      "tout": 26181,
+      "retries": 0
+    },
+    {
+      "agent": "scout",
+      "model": "claude-haiku-5-5",
+      "outcome": "ok",
+      "n": 34,
+      "tin": 102635,
+      "tout": 22791,
+      "retries": 0
+    },
+    {
+      "agent": "surveyor",
+      "model": "claude-haiku-5-5",
+      "outcome": "ok",
+      "n": 2,
+      "tin": 5149,
+      "tout": 1954,
+      "retries": 0
+    }
+  ],
+  "chains_verified": 25
+}

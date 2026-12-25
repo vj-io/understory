@@ -99,6 +99,8 @@ The rules disqualify fabricated benchmarks, metrics or demo results. The judging
 | Chaos tests | (a) kill the worker mid-run and restart: every plot completes, no duplicate evidence, hash chains verify; (b) make the imagery search time out for 60 seconds: breaker opens, jobs reschedule, run completes; (c) return HTTP 429 from the model API for 30 seconds: backoff, no dead jobs; (d) submit the same cohort twice: no duplicate jobs |
 | Run | `python -m understory.eval.e6_system` and `scripts/chaos.sh` |
 
+The published run is the tree-cover cohort of the demo recording, where every plot is flagged and needs evidence. It started with an empty imagery cache, on a laptop that was doing other work at the same time.
+
 ## Results file layout
 
 ```

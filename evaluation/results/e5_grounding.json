@@ -1,0 +1,28 @@
+{
+  "suite": "E5-grounding",
+  "generated_at": "2026-12-25T13:20:09+00:00",
+  "commit": "7783eb3",
+  "uncommitted_code_changes": false,
+  "policy_version": 1,
+  "models": {
+    "fast": "claude-haiku-5-5",
+    "reasoning": "claude-sonnet-5-6"
+  },
+  "ground_truth": "mechanical: every digit shown must come from a stored fact",
+  "run_commit": "f0ce91f",
+  "cohorts": [
+    "coh_1c2eb4541582",
+    "coh_da25caecf95e"
+  ],
+  "plots": 76,
+  "narratives": 27,
+  "figures_shown": 425,
+  "ungrounded_figures_shipped": [],
+  "without_a_narrative": {
+    "not needed for this verdict": 2
+  },
+  "first_drafts": 27,
+  "first_drafts_accepted": 27,
+  "repaired": 0,
+  "given_up": 0
+}

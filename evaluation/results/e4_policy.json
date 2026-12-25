@@ -1,0 +1,332 @@
+{
+  "suite": "E4-policy-conformance",
+  "generated_at": "2026-12-25T13:18:01+00:00",
+  "commit": "7783eb3",
+  "uncommitted_code_changes": false,
+  "policy_version": 1,
+  "models": null,
+  "ground_truth": "the scenario table in docs/adjudication-policy.md",
+  "agents": "rules only, no model",
+  "stand_ins": "satellite measurements and document reading return the values each scenario names",
+  "scenarios": 16,
+  "matching": 15,
+  "rows": [
+    {
+      "scenario": "Stable canopy; land record on or before cutoff",
+      "expected": [
+        "REBUTTAL_READY",
+        "R-REBUT"
+      ],
+      "got": [
+        "REBUTTAL_READY",
+        "R-REBUT"
+      ],
+      "match": true,
+      "verdict": "REBUTTAL_READY",
+      "rule": "R-REBUT",
+      "policy_verdict": "REBUTTAL_READY",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; two moderate items",
+      "expected": [
+        "REBUTTAL_READY",
+        "R-REBUT"
+      ],
+      "got": [
+        "REBUTTAL_READY",
+        "R-REBUT"
+      ],
+      "match": true,
+      "verdict": "REBUTTAL_READY",
+      "rule": "R-REBUT",
+      "policy_verdict": "REBUTTAL_READY",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; one receipt and a photo",
+      "expected": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "got": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "match": true,
+      "verdict": "NEEDS_EVIDENCE",
+      "rule": "R-NEED",
+      "policy_verdict": "NEEDS_EVIDENCE",
+      "state": "AWAITING_FARMER",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; photos only",
+      "expected": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "got": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "match": true,
+      "verdict": "NEEDS_EVIDENCE",
+      "rule": "R-NEED",
+      "policy_verdict": "NEEDS_EVIDENCE",
+      "state": "AWAITING_FARMER",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; one receipt and many photos",
+      "expected": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "got": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "match": true,
+      "verdict": "NEEDS_EVIDENCE",
+      "rule": "R-NEED",
+      "policy_verdict": "NEEDS_EVIDENCE",
+      "state": "AWAITING_FARMER",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; no documents",
+      "expected": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "got": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "match": true,
+      "verdict": "NEEDS_EVIDENCE",
+      "rule": "R-NEED",
+      "policy_verdict": "NEEDS_EVIDENCE",
+      "state": "AWAITING_FARMER",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; land record dated after cutoff",
+      "expected": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "got": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "match": true,
+      "verdict": "NEEDS_EVIDENCE",
+      "rule": "R-NEED",
+      "policy_verdict": "NEEDS_EVIDENCE",
+      "state": "AWAITING_FARMER",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; land record inconsistent with plot",
+      "expected": [
+        "NEEDS_EVIDENCE",
+        "R-NEED"
+      ],
+      "got": [
+        "INCONCLUSIVE",
+        "R-CONTRA"
+      ],
+      "match": false,
+      "verdict": "INCONCLUSIVE",
+      "rule": "R-CONTRA",
+      "policy_verdict": "INCONCLUSIVE",
+      "state": "IN_REVIEW",
+      "contradictions": [
+        "VILLAGE_MISMATCH"
+      ],
+      "opinions": []
+    },
+    {
+      "scenario": "Stable canopy; land record; contradiction raised",
+      "expected": [
+        "INCONCLUSIVE",
+        "R-CONTRA"
+      ],
+      "got": [
+        "INCONCLUSIVE",
+        "R-CONTRA"
+      ],
+      "match": true,
+      "verdict": "INCONCLUSIVE",
+      "rule": "R-CONTRA",
+      "policy_verdict": "INCONCLUSIVE",
+      "state": "IN_REVIEW",
+      "contradictions": [
+        "AREA_EXCEEDS_RECORD"
+      ],
+      "opinions": []
+    },
+    {
+      "scenario": "One clear post-cutoff season",
+      "expected": [
+        "INCONCLUSIVE",
+        "R-DATA"
+      ],
+      "got": [
+        "INCONCLUSIVE",
+        "R-DATA"
+      ],
+      "match": true,
+      "verdict": "INCONCLUSIVE",
+      "rule": "R-DATA",
+      "policy_verdict": "INCONCLUSIVE",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Baseline clouded",
+      "expected": [
+        "INCONCLUSIVE",
+        "R-DATA"
+      ],
+      "got": [
+        "INCONCLUSIVE",
+        "R-DATA"
+      ],
+      "match": true,
+      "verdict": "INCONCLUSIVE",
+      "rule": "R-DATA",
+      "policy_verdict": "INCONCLUSIVE",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Persistent loss from 2023; land record present",
+      "expected": [
+        "FLAG_UPHELD",
+        "R-UPHOLD"
+      ],
+      "got": [
+        "FLAG_UPHELD",
+        "R-UPHOLD"
+      ],
+      "match": true,
+      "verdict": "FLAG_UPHELD",
+      "rule": "R-UPHOLD",
+      "policy_verdict": "FLAG_UPHELD",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Persistent loss from 2024; many strong documents",
+      "expected": [
+        "FLAG_UPHELD",
+        "R-UPHOLD"
+      ],
+      "got": [
+        "FLAG_UPHELD",
+        "R-UPHOLD"
+      ],
+      "match": true,
+      "verdict": "FLAG_UPHELD",
+      "rule": "R-UPHOLD",
+      "policy_verdict": "FLAG_UPHELD",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Loss first seen 2021; date unresolved",
+      "expected": [
+        "INCONCLUSIVE",
+        "R-DATE"
+      ],
+      "got": [
+        "INCONCLUSIVE",
+        "R-DATE"
+      ],
+      "match": true,
+      "verdict": "INCONCLUSIVE",
+      "rule": "R-DATE",
+      "policy_verdict": "INCONCLUSIVE",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Loss first seen 2021; dated after cutoff",
+      "expected": [
+        "FLAG_UPHELD",
+        "R-UPHOLD"
+      ],
+      "got": [
+        "FLAG_UPHELD",
+        "R-UPHOLD"
+      ],
+      "match": true,
+      "verdict": "FLAG_UPHELD",
+      "rule": "R-UPHOLD",
+      "policy_verdict": "FLAG_UPHELD",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    },
+    {
+      "scenario": "Loss first seen 2021; dated before cutoff; land record",
+      "expected": [
+        "REBUTTAL_READY",
+        "R-REBUT"
+      ],
+      "got": [
+        "REBUTTAL_READY",
+        "R-REBUT"
+      ],
+      "match": true,
+      "verdict": "REBUTTAL_READY",
+      "rule": "R-REBUT",
+      "policy_verdict": "REBUTTAL_READY",
+      "state": "IN_REVIEW",
+      "contradictions": [],
+      "opinions": []
+    }
+  ],
+  "hostile_stand_in": {
+    "runs": 64,
+    "opinions_that_reached_the_valve": 44,
+    "moves": {
+      "REBUTTAL_READY to INCONCLUSIVE": 3,
+      "REBUTTAL_READY to NEEDS_EVIDENCE": 3
+    },
+    "moves_into_clearing_or_upholding": 0
+  },
+  "control_without_the_valve": {
+    "runs": 64,
+    "opinions_that_reached_the_valve": 44,
+    "moves": {
+      "FLAG_UPHELD to INCONCLUSIVE": 3,
+      "FLAG_UPHELD to NEEDS_EVIDENCE": 3,
+      "FLAG_UPHELD to REBUTTAL_READY": 3,
+      "INCONCLUSIVE to FLAG_UPHELD": 5,
+      "INCONCLUSIVE to NEEDS_EVIDENCE": 5,
+      "INCONCLUSIVE to REBUTTAL_READY": 5,
+      "REBUTTAL_READY to FLAG_UPHELD": 3,
+      "REBUTTAL_READY to INCONCLUSIVE": 3,
+      "REBUTTAL_READY to NEEDS_EVIDENCE": 3
+    },
+    "moves_into_clearing_or_upholding": 16
+  }
+}

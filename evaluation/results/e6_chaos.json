@@ -1,0 +1,38 @@
+{
+  "suite": "E6-chaos",
+  "generated_at": "2026-12-25T13:18:06+00:00",
+  "commit": "7783eb3",
+  "uncommitted_code_changes": false,
+  "policy_version": 1,
+  "models": null,
+  "ground_truth": "counts read from the database after the run",
+  "kill": {
+    "jobs_held_when_killed": 8,
+    "settled_when_killed": 1,
+    "held_jobs_taken_up_and_finished": 8,
+    "seconds_to_finish_after_restart": 7.7,
+    "plots": 24,
+    "settled": 24,
+    "failed": 0,
+    "running": 0,
+    "dead_jobs": 0,
+    "retries": 0,
+    "duplicate_evidence": 0,
+    "duplicate_moves": 0,
+    "chains_verified": 24
+  },
+  "outage": {
+    "outage_s": 20.0,
+    "seconds_to_finish": 87.7,
+    "plots": 24,
+    "settled": 24,
+    "failed": 0,
+    "running": 0,
+    "dead_jobs": 0,
+    "retries": 32,
+    "duplicate_evidence": 0,
+    "duplicate_moves": 0,
+    "chains_verified": 24
+  },
+  "passed": true
+}

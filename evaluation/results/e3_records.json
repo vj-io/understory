@@ -1,0 +1,4399 @@
+{
+  "suite": "E3-land-records",
+  "generated_at": "2026-12-25T09:56:38+00:00",
+  "commit": "aeeb9bf",
+  "uncommitted_code_changes": false,
+  "policy_version": 1,
+  "models": {
+    "fast": "claude-haiku-5-5",
+    "reasoning": "claude-sonnet-5-6"
+  },
+  "ground_truth": "exact: the records are generated from known values",
+  "records": 108,
+  "fields": 576,
+  "outcomes": {
+    "right": 574,
+    "right, other spelling": 2
+  },
+  "by_field": {
+    "holder": {
+      "right": 108
+    },
+    "village": {
+      "right": 106,
+      "right, other spelling": 2
+    },
+    "survey_number": {
+      "right": 90
+    },
+    "extent": {
+      "right": 90
+    },
+    "crop_years": {
+      "right": 72
+    },
+    "issue_date": {
+      "right": 108
+    }
+  },
+  "by_language": {
+    "kn": {
+      "right": 108
+    },
+    "ml": {
+      "right": 106,
+      "right, other spelling": 2
+    },
+    "ta": {
+      "right": 108
+    },
+    "en": {
+      "right": 252
+    }
+  },
+  "by_level": {
+    "clean": {
+      "right": 191,
+      "right, other spelling": 1
+    },
+    "phone": {
+      "right": 192
+    },
+    "hard": {
+      "right": 191,
+      "right, other spelling": 1
+    }
+  },
+  "should_count": 65,
+  "lost": 0,
+  "wrongly_counted": 0,
+  "unusable_answers": 0,
+  "rows": [
+    {
+      "record": "rec0000_register_kn_clean",
+      "language": "kn",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಮುತ್ತಣ್ಣ"
+        ],
+        "village": "ಮಡಿಕೇರಿ",
+        "survey_number": "216/8",
+        "extent_text": "7-05",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "ಅಡಿಕೆ",
+            "crop_normalised": "arecanut",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-02-08",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0001_register_ml_clean",
+      "language": "ml",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "ബോപ്പണ്ണ"
+        ],
+        "village": "പിരിയാപട്ടണ",
+        "survey_number": "125/5",
+        "extent_text": "7.89 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "നെല്ല്",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-08-18",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0002_register_ta_clean",
+      "language": "ta",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "உத்தய்யா"
+        ],
+        "village": "பாகமண்டலா",
+        "survey_number": "153/3",
+        "extent_text": "0.52 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-08-10",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0003_register_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "N. K. Ponnamma"
+        ],
+        "village": "Kodlipet",
+        "survey_number": "129/4",
+        "extent_text": "5.64 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "Paddy",
+            "crop_normalised": "paddy",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-03-23",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0004_certificate_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "S. B. Seethamma"
+        ],
+        "village": "Srimangala",
+        "survey_number": "86/3",
+        "extent_text": "3.67 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2019-12-04",
+        "registration_number": "SYN-3134",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0005_receipt_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "N. N. Cariappa"
+        ],
+        "village": "Bhagamandala",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2021-04-27",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0006_register_kn_phone",
+      "language": "kn",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಪೂವಯ್ಯ"
+        ],
+        "village": "ಕೊಡ್ಲಿಪೇಟೆ",
+        "survey_number": "111/8",
+        "extent_text": "1-15",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-06-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0007_register_ml_phone",
+      "language": "ml",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "കാര്യപ്പ"
+        ],
+        "village": "പിരിയാപട്ടണ",
+        "survey_number": "4/9",
+        "extent_text": "6.37 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-01-05",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0008_register_ta_phone",
+      "language": "ta",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "சீதம்மா"
+        ],
+        "village": "பொன்னம்பேட்டை",
+        "survey_number": "164/9",
+        "extent_text": "3.66 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "நெல்",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-11-17",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0009_register_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "B. A. Ponnamma"
+        ],
+        "village": "Bhagamandala",
+        "survey_number": "203/7",
+        "extent_text": "8.02 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "Pepper",
+            "crop_normalised": "pepper",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-12-04",
+        "registration_number": null,
+        "illegible": [
+          "registration_number"
+        ],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0010_certificate_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "P. S. Seethamma"
+        ],
+        "village": "Gonikoppal",
+        "survey_number": "153/4",
+        "extent_text": "6.95 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2022-01-14",
+        "registration_number": "SYN-4806",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0011_receipt_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "C. M. Aiyappa"
+        ],
+        "village": "Gonikoppal",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2020-11-18",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0012_register_kn_hard",
+      "language": "kn",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ದೇವಯ್ಯ"
+        ],
+        "village": "ನಾಪೋಕ್ಲು",
+        "survey_number": "278/6",
+        "extent_text": "7-20 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "ಕರಿಮೆಣಸು",
+            "crop_normalised": "pepper",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-09-14",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0013_register_ml_hard",
+      "language": "ml",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right, other spelling",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "കാവേരമ്മ"
+        ],
+        "village": "വിരാജ്‌പേട്ട",
+        "survey_number": "211/8",
+        "extent_text": "9.94 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-01-13",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0014_register_ta_hard",
+      "language": "ta",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "சுப்பய்யா"
+        ],
+        "village": "மூர்நாடு",
+        "survey_number": "260/1",
+        "extent_text": "3.12 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "நெல்",
+            "crop_normalised": "paddy",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-02-17",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0015_register_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "S. P. Seethamma"
+        ],
+        "village": "Bhagamandala",
+        "survey_number": "74/9",
+        "extent_text": "1.02 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-02-08",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0016_certificate_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "C. S. Belliappa"
+        ],
+        "village": "Napoklu",
+        "survey_number": "277/6",
+        "extent_text": "4.80 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2020-01-10",
+        "registration_number": "SYN-6227",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0017_receipt_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "B. K. Subbaiah"
+        ],
+        "village": "Shanivarasanthe",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2020-04-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0018_register_kn_clean",
+      "language": "kn",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಪೊನ್ನಮ್ಮ"
+        ],
+        "village": "ಕೊಡ್ಲಿಪೇಟೆ",
+        "survey_number": "13/3",
+        "extent_text": "2-09",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "ಕರಿಮೆಣಸು",
+            "crop_normalised": "pepper",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-11-17",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0019_register_ml_clean",
+      "language": "ml",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "പൂവയ്യ"
+        ],
+        "village": "സോമവാർപേട്ട",
+        "survey_number": "235/7",
+        "extent_text": "5.75 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "കുരുമുളക്",
+            "crop_normalised": "pepper",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-01-05",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0020_register_ta_clean",
+      "language": "ta",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Tamil",
+        "holder_names": [
+          "அப்பய்யா"
+        ],
+        "village": "மடிக்கேரி",
+        "survey_number": "128/5",
+        "extent_text": "1.92 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-01-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0021_register_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "M. S. Chengappa"
+        ],
+        "village": "Kodlipet",
+        "survey_number": "271/1",
+        "extent_text": "1.22 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "Pepper",
+            "crop_normalised": "pepper",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-05-08",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0022_certificate_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "A. A. Somaiah"
+        ],
+        "village": "Virajpet",
+        "survey_number": "142/6",
+        "extent_text": "7.57 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2023-03-25",
+        "registration_number": "SYN-2295",
+        "illegible": [
+          "crop_year"
+        ],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0023_receipt_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "P. P. Chengappa"
+        ],
+        "village": "Periyapatna",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2022-03-27",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0024_register_kn_phone",
+      "language": "kn",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಅಯ್ಯಪ್ಪ"
+        ],
+        "village": "ರಾಮನಾಥಪುರ",
+        "survey_number": "109/3",
+        "extent_text": "6-38 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-09-17",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0025_register_ml_phone",
+      "language": "ml",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "കാര്യപ്പ"
+        ],
+        "village": "പൊന്നംപേട്ട",
+        "survey_number": "97/4",
+        "extent_text": "1.82 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          },
+          {
+            "crop": "നെല്ല്",
+            "crop_normalised": "paddy",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          }
+        ],
+        "issue_date": "2022-11-01",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0026_register_ta_phone",
+      "language": "ta",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Tamil",
+        "holder_names": [
+          "சோமய்யா"
+        ],
+        "village": "கோணிகொப்பல்",
+        "survey_number": "228/3",
+        "extent_text": "0.44 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-11-15",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0027_register_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "C. P. Somaiah"
+        ],
+        "village": "Murnad",
+        "survey_number": "230/6",
+        "extent_text": "9.38 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "Paddy",
+            "crop_normalised": "paddy",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-02-13",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0028_certificate_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "C. C. Seethamma"
+        ],
+        "village": "Kushalnagar",
+        "survey_number": "58/5",
+        "extent_text": "3.45 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2019-06-10",
+        "registration_number": "SYN-3029",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0029_receipt_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "N. B. Somaiah"
+        ],
+        "village": "Kushalnagar",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2023-01-27",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0030_register_kn_hard",
+      "language": "kn",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ದೇವಯ್ಯ"
+        ],
+        "village": "ಸುಂಟಿಕೊಪ್ಪ",
+        "survey_number": "209/2",
+        "extent_text": "7-25",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "ಅಡಿಕೆ",
+            "crop_normalised": "arecanut",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-11-10",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0031_register_ml_hard",
+      "language": "ml",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "സീതമ്മ"
+        ],
+        "village": "കുശാൽനഗർ",
+        "survey_number": "11/9",
+        "extent_text": "3.92 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "കുരുമുളക്",
+            "crop_normalised": "pepper",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-09-14",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0032_register_ta_hard",
+      "language": "ta",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Tamil",
+        "holder_names": [
+          "காவேரம்மா"
+        ],
+        "village": "மடிக்கேரி",
+        "survey_number": "8/6",
+        "extent_text": "0.54 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-04-01",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0033_register_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "N. A. Aiyappa"
+        ],
+        "village": "Kushalnagar",
+        "survey_number": "268/7",
+        "extent_text": "3.16 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-10-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0034_certificate_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "C. A. Chengappa"
+        ],
+        "village": "Ramanathapura",
+        "survey_number": "55/6",
+        "extent_text": "8.03 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2020-08-26",
+        "registration_number": "SYN-3465",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0035_receipt_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "C. C. Aiyappa"
+        ],
+        "village": "Murnad",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2022-11-04",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0036_register_kn_clean",
+      "language": "kn",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಮುತ್ತಣ್ಣ"
+        ],
+        "village": "ಕೊಡ್ಲಿಪೇಟೆ",
+        "survey_number": "132/5",
+        "extent_text": "4-30 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          }
+        ],
+        "issue_date": "2023-03-02",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0037_register_ml_clean",
+      "language": "ml",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "ദേവയ്യ"
+        ],
+        "village": "പൊന്നംപേട്ട",
+        "survey_number": "78/2",
+        "extent_text": "3.27 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-06-06",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0038_register_ta_clean",
+      "language": "ta",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "செங்கப்பா"
+        ],
+        "village": "நாபோக்லு",
+        "survey_number": "114/3",
+        "extent_text": "1.38 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-11-11",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0039_register_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "K. M. Aiyappa"
+        ],
+        "village": "Murnad",
+        "survey_number": "283/9",
+        "extent_text": "7.39 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-02-26",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0040_certificate_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "B. C. Appaiah"
+        ],
+        "village": "Murnad",
+        "survey_number": "147/9",
+        "extent_text": "4.81 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2019-01-02",
+        "registration_number": "SYN-8015",
+        "illegible": [
+          "crop_year"
+        ],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0041_receipt_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "M. K. Bopanna"
+        ],
+        "village": "Napoklu",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2019-03-11",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0042_register_kn_phone",
+      "language": "kn",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಮುತ್ತಮ್ಮ"
+        ],
+        "village": "ನಾಪೋಕ್ಲು",
+        "survey_number": "243/4",
+        "extent_text": "5-31 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-09-14",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0043_register_ml_phone",
+      "language": "ml",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "തിമ്മയ്യ"
+        ],
+        "village": "സോമവാർപേട്ട",
+        "survey_number": "118/9",
+        "extent_text": "9.80 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "കുരുമുളക്",
+            "crop_normalised": "pepper",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-09-13",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0044_register_ta_phone",
+      "language": "ta",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Tamil",
+        "holder_names": [
+          "அய்யப்பா"
+        ],
+        "village": "சோமவார்பேட்டை",
+        "survey_number": "208/5",
+        "extent_text": "1.50 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "நெல்",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-03-17",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0045_register_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "N. P. Poovaiah"
+        ],
+        "village": "Madikeri",
+        "survey_number": "237/9",
+        "extent_text": "2.03 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-10-06",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0046_certificate_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "B. B. Devaiah"
+        ],
+        "village": "Periyapatna",
+        "survey_number": "179/5",
+        "extent_text": "9.99 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2019-02-27",
+        "registration_number": "SYN-2902",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0047_receipt_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "M. M. Aiyappa"
+        ],
+        "village": "Shanivarasanthe",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2017-04-09",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0048_register_kn_hard",
+      "language": "kn",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಸುಬ್ಬಯ್ಯ"
+        ],
+        "village": "ಗೋಣಿಕೊಪ್ಪಲು",
+        "survey_number": "279/3",
+        "extent_text": "9-08 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          }
+        ],
+        "issue_date": "2023-09-02",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0049_register_ml_hard",
+      "language": "ml",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "മുത്തമ്മ"
+        ],
+        "village": "മടിക്കേരി",
+        "survey_number": "75/1",
+        "extent_text": "8.04 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-06-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0050_register_ta_hard",
+      "language": "ta",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "பெள்ளியப்பா"
+        ],
+        "village": "சனிவாரசந்தை",
+        "survey_number": "71/7",
+        "extent_text": "1.64 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "நெல்",
+            "crop_normalised": "paddy",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-05-14",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0051_register_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "C. A. Belliappa"
+        ],
+        "village": "Siddapura",
+        "survey_number": "65/4",
+        "extent_text": "8.58 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "Paddy",
+            "crop_normalised": "paddy",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-11-19",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0052_certificate_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "K. A. Muthanna"
+        ],
+        "village": "Madikeri",
+        "survey_number": "47/4",
+        "extent_text": "4.75 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2018-09-10",
+        "registration_number": "SYN-7714",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0053_receipt_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "S. S. Uthaiah"
+        ],
+        "village": "Murnad",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2023-07-19",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0054_register_kn_clean",
+      "language": "kn",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಗಣಪತಿ"
+        ],
+        "village": "ಸಂಪಾಜೆ",
+        "survey_number": "143/6",
+        "extent_text": "9-34 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-06-26",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0055_register_ml_clean",
+      "language": "ml",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "മുത്തണ്ണ"
+        ],
+        "village": "സോമവാർപേട്ട",
+        "survey_number": "151/8",
+        "extent_text": "7.26 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-03-08",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0056_register_ta_clean",
+      "language": "ta",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Tamil",
+        "holder_names": [
+          "உத்தய்யா"
+        ],
+        "village": "குஷால்நகர்",
+        "survey_number": "214/1",
+        "extent_text": "2.49 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "மிளகு",
+            "crop_normalised": "pepper",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-04-06",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0057_register_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "M. S. Appaiah"
+        ],
+        "village": "Kodlipet",
+        "survey_number": "231/1",
+        "extent_text": "4.02 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-12-14",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0058_certificate_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "K. M. Bopanna"
+        ],
+        "village": "Virajpet",
+        "survey_number": "132/6",
+        "extent_text": "5.58 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2022-10-01",
+        "registration_number": "SYN-5104",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0059_receipt_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "A. C. Muthanna"
+        ],
+        "village": "Sampaje",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2023-09-05",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0060_register_kn_phone",
+      "language": "kn",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಬೋಪಣ್ಣ"
+        ],
+        "village": "ಪೊನ್ನಂಪೇಟೆ",
+        "survey_number": "9/6",
+        "extent_text": "7-24 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-04-04",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0061_register_ml_phone",
+      "language": "ml",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "കാര്യപ്പ"
+        ],
+        "village": "ഭാഗമണ്ഡല",
+        "survey_number": "35/1",
+        "extent_text": "7.89 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          },
+          {
+            "crop": "നെല്ല്",
+            "crop_normalised": "paddy",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          }
+        ],
+        "issue_date": "2022-07-15",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0062_register_ta_phone",
+      "language": "ta",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "பூவய்யா"
+        ],
+        "village": "விராஜ்பேட்டை",
+        "survey_number": "199/2",
+        "extent_text": "0.53 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          }
+        ],
+        "issue_date": "2022-01-05",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0063_register_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "N. K. Poovaiah"
+        ],
+        "village": "Kushalnagar",
+        "survey_number": "110/6",
+        "extent_text": "9.44 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          },
+          {
+            "crop": "Pepper",
+            "crop_normalised": "pepper",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          }
+        ],
+        "issue_date": "2023-05-03",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0064_certificate_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "B. B. Bopanna"
+        ],
+        "village": "Siddapura",
+        "survey_number": "224/7",
+        "extent_text": "1.74 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2023-03-23",
+        "registration_number": "SYN-4651",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0065_receipt_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "P. P. Muthanna"
+        ],
+        "village": "Suntikoppa",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2023-07-23",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0066_register_kn_hard",
+      "language": "kn",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಪೊನ್ನಪ್ಪ"
+        ],
+        "village": "ಶ್ರೀಮಂಗಲ",
+        "survey_number": "269/5",
+        "extent_text": "6-38",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "ಕರಿಮೆಣಸು",
+            "crop_normalised": "pepper",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-12-10",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0067_register_ml_hard",
+      "language": "ml",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "കാര്യപ്പ"
+        ],
+        "village": "വിരാജ്പേട്ട",
+        "survey_number": "238/9",
+        "extent_text": "3.69 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "കുരുമുളക്",
+            "crop_normalised": "pepper",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-04-09",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0068_register_ta_hard",
+      "language": "ta",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Tamil",
+        "holder_names": [
+          "நஞ்சப்பா"
+        ],
+        "village": "சனிவாரசந்தை",
+        "survey_number": "241/3",
+        "extent_text": "3.32 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "நெல்",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-05-23",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0069_register_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "B. S. Subbaiah"
+        ],
+        "village": "Ramanathapura",
+        "survey_number": "186/1",
+        "extent_text": "7.64 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          }
+        ],
+        "issue_date": "2022-09-14",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0070_certificate_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "M. N. Muthamma"
+        ],
+        "village": "Kushalnagar",
+        "survey_number": "32/2",
+        "extent_text": "7.83 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2018-11-13",
+        "registration_number": "SYN-8389",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0071_receipt_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "P. S. Seethamma"
+        ],
+        "village": "Gonikoppal",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2019-02-18",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0072_register_kn_clean",
+      "language": "kn",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಪೊನ್ನಮ್ಮ"
+        ],
+        "village": "ಶ್ರೀಮಂಗಲ",
+        "survey_number": "90/4",
+        "extent_text": "4-04",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-10-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0073_register_ml_clean",
+      "language": "ml",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "കാവേരമ്മ"
+        ],
+        "village": "മൂർനാട്",
+        "survey_number": "120/6",
+        "extent_text": "3.94 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "കുരുമുളക്",
+            "crop_normalised": "pepper",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-02-20",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0074_register_ta_clean",
+      "language": "ta",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "உத்தய்யா"
+        ],
+        "village": "ஸ்ரீமங்கலா",
+        "survey_number": "147/5",
+        "extent_text": "0.36 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "நெல்",
+            "crop_normalised": "paddy",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-09-18",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0075_register_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "N. B. Bopanna"
+        ],
+        "village": "Napoklu",
+        "survey_number": "114/9",
+        "extent_text": "3.56 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          },
+          {
+            "crop": "Pepper",
+            "crop_normalised": "pepper",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          }
+        ],
+        "issue_date": "2022-11-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0076_certificate_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "P. C. Thimmaiah"
+        ],
+        "village": "Siddapura",
+        "survey_number": "282/7",
+        "extent_text": "3.00 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2023-02-03",
+        "registration_number": "SYN-5507",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0077_receipt_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "C. N. Ganapathy"
+        ],
+        "village": "Bhagamandala",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2023-12-28",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0078_register_kn_phone",
+      "language": "kn",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ತಿಮ್ಮಯ್ಯ"
+        ],
+        "village": "ಪೊನ್ನಂಪೇಟೆ",
+        "survey_number": "161/6",
+        "extent_text": "7-35 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "ಕರಿಮೆಣಸು",
+            "crop_normalised": "pepper",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-05-18",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0079_register_ml_phone",
+      "language": "ml",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "മുത്തണ്ണ"
+        ],
+        "village": "ഗോണിക്കൊപ്പൽ",
+        "survey_number": "55/7",
+        "extent_text": "4.21 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          }
+        ],
+        "issue_date": "2023-10-23",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0080_register_ta_phone",
+      "language": "ta",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "சோமய்யா"
+        ],
+        "village": "மடிக்கேரி",
+        "survey_number": "212/9",
+        "extent_text": "0.76 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-06-24",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0081_register_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "P. B. Ponnamma"
+        ],
+        "village": "Srimangala",
+        "survey_number": "214/5",
+        "extent_text": "9.20 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "Pepper",
+            "crop_normalised": "pepper",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-11-09",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0082_certificate_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "P. K. Uthaiah"
+        ],
+        "village": "Kodlipet",
+        "survey_number": "53/3",
+        "extent_text": "2.67 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2021-11-18",
+        "registration_number": "SYN-9214",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0083_receipt_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "P. S. Appaiah"
+        ],
+        "village": "Murnad",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2019-03-01",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0084_register_kn_hard",
+      "language": "kn",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ನಂಜಪ್ಪ"
+        ],
+        "village": "ಶನಿವಾರಸಂತೆ",
+        "survey_number": "265/8",
+        "extent_text": "5-00 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "ಅಡಿಕೆ",
+            "crop_normalised": "arecanut",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-01-02",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0085_register_ml_hard",
+      "language": "ml",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "ബെള്ളിയപ്പ"
+        ],
+        "village": "വിരാജ്പേട്ട",
+        "survey_number": "211/9",
+        "extent_text": "8.77 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-08-05",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0086_register_ta_hard",
+      "language": "ta",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "பூவய்யா"
+        ],
+        "village": "குஷால்நகர்",
+        "survey_number": "296/9",
+        "extent_text": "1.55 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          },
+          {
+            "crop": "பாக்கு",
+            "crop_normalised": "arecanut",
+            "crop_year": "2016-17",
+            "year_end": 2017
+          }
+        ],
+        "issue_date": "2017-09-27",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0087_register_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "C. K. Aiyappa"
+        ],
+        "village": "Bhagamandala",
+        "survey_number": "98/6",
+        "extent_text": "2.03 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-02-11",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0088_certificate_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "S. P. Somaiah"
+        ],
+        "village": "Sampaje",
+        "survey_number": "230/7",
+        "extent_text": "2.87 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2019-04-16",
+        "registration_number": "SYN-1880",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0089_receipt_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "K. B. Devaiah"
+        ],
+        "village": "Kushalnagar",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2019-11-10",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0090_register_kn_clean",
+      "language": "kn",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಅಪ್ಪಯ್ಯ"
+        ],
+        "village": "ಶ್ರೀಮಂಗಲ",
+        "survey_number": "214/5",
+        "extent_text": "3-03 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          },
+          {
+            "crop": "ಅಡಿಕೆ",
+            "crop_normalised": "arecanut",
+            "crop_year": "2020-21",
+            "year_end": 2021
+          }
+        ],
+        "issue_date": "2021-07-23",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0091_register_ml_clean",
+      "language": "ml",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right, other spelling",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "കാര്യപ്പ"
+        ],
+        "village": "കൊഡ്‌ലിപേട്ട",
+        "survey_number": "22/1",
+        "extent_text": "9.60 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "കുരുമുളക്",
+            "crop_normalised": "pepper",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-07-26",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0092_register_ta_clean",
+      "language": "ta",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "சீதம்மா"
+        ],
+        "village": "சம்பாஜே",
+        "survey_number": "160/8",
+        "extent_text": "1.78 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "நெல்",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-02-27",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0093_register_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "S. N. Aiyappa"
+        ],
+        "village": "Kushalnagar",
+        "survey_number": "77/6",
+        "extent_text": "8.78 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "Pepper",
+            "crop_normalised": "pepper",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-10-22",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0094_certificate_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "K. K. Somaiah"
+        ],
+        "village": "Murnad",
+        "survey_number": "179/9",
+        "extent_text": "2.19 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2020-04-08",
+        "registration_number": "SYN-4050",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0095_receipt_en_clean",
+      "language": "en",
+      "level": "clean",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "N. P. Subbaiah"
+        ],
+        "village": "Kodlipet",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2022-02-02",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0096_register_kn_phone",
+      "language": "kn",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ದೇವಯ್ಯ"
+        ],
+        "village": "ಕೊಡ್ಲಿಪೇಟೆ",
+        "survey_number": "107/9",
+        "extent_text": "5-07",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          },
+          {
+            "crop": "ಅಡಿಕೆ",
+            "crop_normalised": "arecanut",
+            "crop_year": "2018-19",
+            "year_end": 2019
+          }
+        ],
+        "issue_date": "2019-04-15",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0097_register_ml_phone",
+      "language": "ml",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "ബെള്ളിയപ്പ"
+        ],
+        "village": "പിരിയാപട്ടണ",
+        "survey_number": "122/2",
+        "extent_text": "8.00 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          },
+          {
+            "crop": "നെല്ല്",
+            "crop_normalised": "paddy",
+            "crop_year": "2019-20",
+            "year_end": 2020
+          }
+        ],
+        "issue_date": "2020-04-15",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0098_register_ta_phone",
+      "language": "ta",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "adangal",
+        "script": "Tamil",
+        "holder_names": [
+          "முத்தண்ணா"
+        ],
+        "village": "கொட்லிப்பேட்டை",
+        "survey_number": "98/6",
+        "extent_text": "0.44 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          },
+          {
+            "crop": "மிளகு",
+            "crop_normalised": "pepper",
+            "crop_year": "2021-22",
+            "year_end": 2022
+          }
+        ],
+        "issue_date": "2022-06-12",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0099_register_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "B. A. Belliappa"
+        ],
+        "village": "Suntikoppa",
+        "survey_number": "104/6",
+        "extent_text": "9.73 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          },
+          {
+            "crop": "Paddy",
+            "crop_normalised": "paddy",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          }
+        ],
+        "issue_date": "2023-03-10",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0100_certificate_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "C. M. Cariappa"
+        ],
+        "village": "Gonikoppal",
+        "survey_number": "246/2",
+        "extent_text": "4.24 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2023-03-22",
+        "registration_number": "SYN-8731",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0101_receipt_en_phone",
+      "language": "en",
+      "level": "phone",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "S. M. Somaiah"
+        ],
+        "village": "Ponnampet",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2020-02-24",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0102_register_kn_hard",
+      "language": "kn",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Kannada",
+        "holder_names": [
+          "ಅಯ್ಯಪ್ಪ"
+        ],
+        "village": "ಪಿರಿಯಾಪಟ್ಟಣ",
+        "survey_number": "78/5",
+        "extent_text": "8-24 (ಎಕರೆ-ಗುಂಟೆ)",
+        "extent_system": "acre_gunta",
+        "crop_entries": [
+          {
+            "crop": "ಕಾಫಿ",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "ಭತ್ತ",
+            "crop_normalised": "paddy",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-03-06",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0103_register_ml_hard",
+      "language": "ml",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Malayalam",
+        "holder_names": [
+          "ദേവയ്യ"
+        ],
+        "village": "മടിക്കേരി",
+        "survey_number": "47/1",
+        "extent_text": "7.15 (ഏക്കർ.സെന്റ്)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "കാപ്പി",
+            "crop_normalised": "coffee",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          },
+          {
+            "crop": "അടയ്ക്ക",
+            "crop_normalised": "arecanut",
+            "crop_year": "2017-18",
+            "year_end": 2018
+          }
+        ],
+        "issue_date": "2018-07-07",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0104_register_ta_hard",
+      "language": "ta",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Tamil",
+        "holder_names": [
+          "பொன்னப்பா"
+        ],
+        "village": "ஸ்ரீமங்கலா",
+        "survey_number": "156/5",
+        "extent_text": "2.44 (ஹெக்டேர்)",
+        "extent_system": "hectare",
+        "crop_entries": [
+          {
+            "crop": "காபி",
+            "crop_normalised": "coffee",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          },
+          {
+            "crop": "மிளகு",
+            "crop_normalised": "pepper",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          }
+        ],
+        "issue_date": "2023-02-27",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0105_register_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "crop_years": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "rtc_pahani",
+        "script": "Latin",
+        "holder_names": [
+          "N. B. Belliappa"
+        ],
+        "village": "Murnad",
+        "survey_number": "278/7",
+        "extent_text": "5.73 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [
+          {
+            "crop": "Coffee",
+            "crop_normalised": "coffee",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          },
+          {
+            "crop": "Arecanut",
+            "crop_normalised": "arecanut",
+            "crop_year": "2022-23",
+            "year_end": 2023
+          }
+        ],
+        "issue_date": "2023-11-26",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0106_certificate_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "survey_number": "right",
+        "extent": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": true,
+      "counted": true,
+      "read": {
+        "document_type": "registration_certificate",
+        "script": "Latin",
+        "holder_names": [
+          "P. S. Appaiah"
+        ],
+        "village": "Virajpet",
+        "survey_number": "153/2",
+        "extent_text": "6.32 (acre.cent)",
+        "extent_system": "acre_cent",
+        "crop_entries": [],
+        "issue_date": "2019-07-01",
+        "registration_number": "SYN-5922",
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    },
+    {
+      "record": "rec0107_receipt_en_hard",
+      "language": "en",
+      "level": "hard",
+      "fields": {
+        "holder": "right",
+        "village": "right",
+        "issue_date": "right"
+      },
+      "unusable": false,
+      "should_count": false,
+      "counted": false,
+      "read": {
+        "document_type": "sales_record",
+        "script": "Latin",
+        "holder_names": [
+          "C. B. Seethamma"
+        ],
+        "village": "Ramanathapura",
+        "survey_number": null,
+        "extent_text": null,
+        "extent_system": "unknown",
+        "crop_entries": [],
+        "issue_date": "2023-09-11",
+        "registration_number": null,
+        "illegible": [],
+        "is_marked_synthetic": true
+      }
+    }
+  ]
+}
