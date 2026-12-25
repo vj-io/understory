@@ -394,16 +394,28 @@ def benchmark(n: int = 150, seed: int = SEED, region: str = "kodagu") -> list[di
     """Rows written the ways field data is written, each from a known parcel (eval/mutations.synthetic_plot)."""
     rng = random.Random(seed)
     bbox = tuple(region_pack(region)["bbox"])
+    # Each factor is its own shuffled, balanced list: index arithmetic tied them together (every merged row had
+    # Tamil headers). A separate generator, so the parcels do not depend on how the factors are drawn.
+    draw = random.Random(f"{seed}/factors")
+
+    def balanced(values) -> list:
+        chosen = [values[i % len(values)] for i in range(n)]
+        draw.shuffle(chosen)
+        return chosen
+
+    formats, languages, units = balanced(BENCH_FORMATS), balanced(BENCH_HEADERS), balanced(list(UNIT_WORD))
+    decimal_rows = [i for i, f in enumerate(formats) if f.startswith("decimal")]        # no hemisphere letters
+    swapped_rows = set(draw.sample(decimal_rows, n // 8))
+    low_rows = set(draw.sample(decimal_rows, n // 12))
+    ambiguous_rows = set(draw.sample([i for i in range(n) if i not in low_rows], n // 15))   # one reason per row
+    merged_rows = set(draw.sample([i for i in range(n) if i not in ambiguous_rows], n // 10))   # needs a known unit
     out = []
     for i in range(n):
         sample = mutations.synthetic_plot(rng, f"E1B-{i:03d}", bbox)
         ring = sample.geometry["coordinates"][0]
-        fmt, language = BENCH_FORMATS[i % 4], BENCH_HEADERS[i % 5]
-        unit = list(UNIT_WORD)[(i // 4) % 4]
-        swapped = fmt.startswith("decimal") and i % 8 == 1       # written longitude first
-        low = fmt == "decimal" and i % 12 == 4
-        ambiguous = i % 15 == 7
-        merged = not ambiguous and i % 10 == 3                   # area and coordinates share one cell
+        fmt, language, unit = formats[i], languages[i], units[i]
+        swapped, low = i in swapped_rows, i in low_rows
+        ambiguous, merged = i in ambiguous_rows, i in merged_rows
         area, area_ha = area_text(area_of(ring), unit)
         words = UNIT_WORD[unit]
         unit_word = words.get(language, words["en"])

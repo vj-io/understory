@@ -174,6 +174,23 @@ def test_text_replies_read_as_intended(built):
 
 # ---------------------------------------------------------------- E1b ----
 
+@pytest.mark.parametrize("subset", ["merged_cells", "axes", "low_precision", "area_unit"])
+def test_benchmark_factors_are_not_tied_to_one_header_language_or_format(subset):
+    """A per-language or per-format breakdown must not be measuring another factor."""
+    truths = [r["truth"] for r in cohort.benchmark()]
+    pick = {"merged_cells": lambda t: t["merged_cells"], "axes": lambda t: t["axes"] == "lon_lat",
+            "low_precision": lambda t: t["expected"] == "PRECISION_BELOW_6DP",
+            "area_unit": lambda t: t["expected"] == "area_not_converted"}[subset]
+    chosen = [t for t in truths if pick(t)]
+    languages = {t["header_language"] for t in chosen}
+    formats = {t["coordinate_format"] for t in chosen}
+    if subset in ("merged_cells", "axes"):                    # large enough to cover every language
+        assert languages == set(cohort.BENCH_HEADERS)
+    assert len(languages) >= 3 and len(formats) >= 2
+    if subset in ("axes", "low_precision"):
+        assert formats <= set(cohort.BENCH_FORMATS[:2])       # hemisphere letters and DMS rule these out
+
+
 def test_benchmark_has_150_rows_in_a_fixed_mix_that_parse_back_to_their_parcels():
     rows = cohort.benchmark()
     assert rows == cohort.benchmark() and len(rows) == 150
