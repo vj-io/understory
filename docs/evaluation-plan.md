@@ -94,10 +94,10 @@ The rules disqualify fabricated benchmarks, metrics or demo results. The judging
 |---|---|
 | Question | Is it durable, bounded and affordable? |
 | Ground truth | Recorded telemetry |
-| Data | The demo cohort run on the deployed service |
+| Data | The recorded demo cohort; for the chaos tests, 24 made-up neighbouring plots |
 | Metrics | Wall time per plot by stage (median, 95th percentile); plots per hour at the configured concurrency; tokens per plot by agent; cost per plot if model prices are configured; cache hit rate on a second run; retries and fallbacks by cause |
-| Chaos tests | (a) kill the worker mid-run and restart: every plot completes, no duplicate evidence, hash chains verify; (b) make the imagery search time out for 60 seconds: breaker opens, jobs reschedule, run completes; (c) return HTTP 429 from the model API for 30 seconds: backoff, no dead jobs; (d) submit the same cohort twice: no duplicate jobs |
-| Run | `python -m understory.eval.e6_system` and `scripts/chaos.sh` |
+| Chaos tests | (a) kill both workers while most plots are unfinished, then restart: every job they held is taken up again, every plot completes, no duplicate evidence, hash chains verify; (b) take the canopy series down for 20 seconds: jobs wait, the run completes. A model API that answers 429, and many workers on one queue, are covered by unit tests |
+| Run | `python -m understory.eval.e6_system` and `python -m understory.eval.e6_chaos` |
 
 The published run is the tree-cover cohort of the demo recording, where every plot is flagged and needs evidence. It started with an empty imagery cache, on a laptop that was doing other work at the same time.
 
@@ -119,7 +119,3 @@ evaluation/
 | "On N sites labelled by two of us from imagery, the detector agreed with the labels on x of y loss sites and z of w stable sites (95% intervals …)." | "Detects deforestation with x% accuracy." |
 | "On synthetic records, the Archivist returned a wrong value for f% of fields and declined to read g%." | "Reads Kannada land records." |
 | "No model call can produce a clearing or an upholding verdict; the test enumerates every case." | "The AI never makes mistakes." |
-
-## Order of work
-
-E1 exists. Build E4 and E5 alongside the agents (day 3), because they are also the integration tests. Build E1b and E3 with the demo-cohort and document generators (day 4). Label E2 on day 5 morning; run E6 on the deployed service on day 5 afternoon. If time runs short, drop E1b before anything else, then reduce E3's size; do not drop E2, E4 or E6.

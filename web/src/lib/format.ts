@@ -15,13 +15,15 @@ export const hectares = (n: number | null | undefined) => (n == null ? "area not
 
 export const coordinate = (n: number) => n.toFixed(6);
 
+const pair = (n: number, per: number, big: string, small: string) => `${Math.floor(n / per)} ${big} ${n % per} ${small}`;
+
 export function duration(ms: number): string {
   if (ms < 1000) return `${Math.round(ms)} ms`;
   const s = ms / 1000;
-  if (s < 60) return `${s < 10 ? s.toFixed(1) : Math.round(s)} s`;
-  if (s < 3600) return `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
-  if (s < 86_400) return `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
-  return `${Math.floor(s / 86_400)} d ${Math.round((s % 86_400) / 3600)} h`;
+  if (s < 59.5) return `${s < 10 ? s.toFixed(1) : Math.round(s)} s`;
+  if (s < 3599.5) return pair(Math.round(s), 60, "min", "s");
+  if (s < 86_370) return pair(Math.round(s / 60), 60, "h", "min");
+  return pair(Math.round(s / 3600), 24, "d", "h");
 }
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

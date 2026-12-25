@@ -4,9 +4,17 @@
 
 Other tools raise the deforestation flag on a shade-grown farm. Understory answers it, and upholds it when the evidence says so.
 
-**Live demo** LIVE_URL · **Video** VIDEO_URL · Built for the Zyrelyx Global AI Hackathon, December 2026
+**[Watch a recorded run](https://vj-io.github.io/understory/)** (always on) · **[Use the live desk](https://understory-desk.onrender.com)** (may take a minute to wake) · Built for the Zyrelyx Global AI Hackathon, December 2026
 
 ![The same farms on two maps: which map a buyer picks decides who gets flagged](docs/images/cohort.jpg)
+
+## See it in two minutes
+
+1. [Open the recording](https://vj-io.github.io/understory/) and press **Start here: a flagged plot**. It walks through one farm from flag to signed dossier.
+2. [Open a plot where the flag stands](https://vj-io.github.io/understory/#/plots/plt_b0f42686eafe?tab=evidence). More than half of its canopy went in 2024 and has not come back, so no document can clear it.
+3. [Try to break it](https://understory-desk.onrender.com/lab) on the live desk: play a model that wants a farm cleared, or slip in a number of your own.
+
+The hosted desk has no model key, so new runs on it use the rules alone and say so. The recording shows all seven agents at work.
 
 ## The problem
 

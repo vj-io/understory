@@ -38,3 +38,12 @@ test("an outline keeps its proportions and survives a broken corner", () => {
   expect(outlinePath({ type: "Point", coordinates: [75, 12] }, 24)).toBeNull();
   expect(outlinePath(null, 24)).toBeNull();
 });
+
+test("a duration never shows sixty of anything", () => {
+  expect(duration(959_700)).toBe("16 min 0 s");
+  expect(duration(59_600)).toBe("1 min 0 s");
+  expect(duration(3_599_700)).toBe("1 h 0 min");
+  expect(duration(86_399_000)).toBe("1 d 0 h");
+  expect(duration(9_400)).toBe("9.4 s");
+  expect(duration(181_000)).toBe("3 min 1 s");
+});
