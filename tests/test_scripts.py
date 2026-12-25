@@ -195,3 +195,190 @@ def test_benchmark_has_150_rows_in_a_fixed_mix_that_parse_back_to_their_parcels(
             assert max(p.decimals for p in points) == 4
         else:
             assert same_corners(ring, t["geometry"]["coordinates"][0]), row["id"]
+
+
+# ---------------------------------------------------------------- growers, recording, labelling ----
+
+import threading  # noqa: E402
+import urllib.error  # noqa: E402
+import urllib.request  # noqa: E402
+
+import httpx  # noqa: E402
+import label_sites  # noqa: E402
+import play_growers  # noqa: E402
+import record_replay  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from test_supervisor import RECORD, ROW, Bench, drain, get, submit  # noqa: E402
+
+from understory.db import store  # noqa: E402
+from understory.workflow import inbox  # noqa: E402
+
+
+def api_over(db, bench, coh):
+    """The three routes play_growers uses, served from the real database and inbox with openapi.yaml's status
+    codes. The service's own HTTP layer is built elsewhere."""
+    def handle(request: httpx.Request) -> httpx.Response:
+        parts = request.url.path.split("/")
+        with db.tx() as c:
+            if parts[2] == "cohorts":
+                return httpx.Response(200, json={"type": "FeatureCollection", "features": [
+                    {"properties": {"id": p["id"], "state": p["state"]}} for p in db.cohort_plots(c, coh)]})
+            plot = db.plot(c, parts[3])
+            if request.method == "GET":
+                events = [{k: e[k] for k in ("seq", "type", "to_state", "payload")}
+                          for e in db.plot_events(c, parts[3])]
+                return httpx.Response(200, json={"producer_ref": plot["producer_ref"], "events": events})
+        assert request.headers["content-type"].startswith("multipart/form-data")
+        body = request.read().decode(errors="replace")
+        text_part = body.split('name="body"\r\n\r\n')[1].split("\r\n--")[0]
+        try:
+            files = [(b"record", "image/png")] if 'name="attachments"' in body else []
+            inbox.grower_reply(parts[3], text_part, files)
+        except inbox.Refused as exc:
+            return httpx.Response(409, json={"code": exc.code, "title": exc.detail})
+        drain(db, bench)
+        return httpx.Response(202)
+
+    return httpx.Client(base_url="http://test", transport=httpx.MockTransport(handle))
+
+
+def test_growers_answer_each_request_once_in_order_and_can_be_resumed(db, tmp_path):
+    bench = Bench()
+    bench.document = RECORD
+    low = " | ".join(["12.4210, 75.7310", "12.4210, 75.7328", "12.4228, 75.7328", "12.4228, 75.7310"])
+    coh, [pid] = submit(db, ROW | {"Boundary": low})          # low precision: first asks for coordinates
+    drain(db, bench)
+    (tmp_path / "rec.png").write_bytes(b"record")
+    corners = "\n".join(ROW["Boundary"].split(" | "))
+    replies = {"M-104": [{"body": "M-104. Why do you need this?"}, {"body": f"M-104. Corners:\n{corners}"},
+                         {"body": "M-104. My record.", "attachments": ["rec.png"]}]}
+    client = api_over(db, bench, coh)
+    sent = play_growers.play(client, coh, replies, tmp_path, poll_s=0, timeout_s=20, log=lambda *_: None)
+    plot, events = get(db, pid)
+    inbound = [e["payload"]["body"] for e in events if e["type"] == "MESSAGE" and e["payload"]["direction"] == "in"]
+    assert sent == 3 and inbound == [r["body"] for r in replies["M-104"]]
+    assert plot["state"] == "IN_REVIEW" and plot["verdict"] == "REBUTTAL_READY"
+    assert play_growers.play(client, coh, replies, tmp_path, poll_s=0, log=lambda *_: None) == 0
+
+
+def test_a_grower_does_not_speak_before_being_asked():
+    state = {"seq": 1, "type": "STATE_CHANGED", "to_state": "AWAITING_FARMER", "payload": {}}
+    ask = {"seq": 2, "type": "MESSAGE", "payload": {"direction": "out"}}
+    sent = {"seq": 3, "type": "MESSAGE", "payload": {"direction": "in"}}
+    read = {"seq": 4, "type": "AGENT_STEP", "payload": {"step": "reply", "status": "finished"}}
+    assert play_growers.due([state]) is None
+    assert play_growers.due([state, ask]) == 0
+    assert play_growers.due([state, ask, sent]) is None       # unread
+    assert play_growers.due([state, ask, sent, read]) == 1
+    assert play_growers.due([state, ask, sent, read, state | {"seq": 5}]) is None      # asked again, not yet written
+
+
+def test_recording_is_refused_until_the_run_is_over_and_the_chain_holds(db):
+    bench = Bench()
+    coh, [pid] = submit(db)
+    with pytest.raises(record_replay.Refused, match="still in RECEIVED"):
+        record_replay.record(coh)
+    drain(db, bench)                                          # waits for the grower, with a 72 h timeout queued
+    with db.tx() as c:
+        db.enqueue(c, pid, "reply")
+    with pytest.raises(record_replay.Refused, match="live reply job"):
+        record_replay.record(coh)
+    with db.tx() as c:
+        c.execute(text("DELETE FROM jobs WHERE step = 'reply'"))
+    when = record_replay.record(coh)
+    with db.tx() as c:
+        assert db.cohort(c, coh)["recorded_at"] == when
+    assert record_replay.record(coh) == when                  # a second run keeps the first date
+
+
+def test_recording_is_refused_for_a_broken_chain_an_empty_or_an_unknown_cohort(db):
+    bench = Bench()
+    bench.flags = []
+    coh, [pid] = submit(db)
+    drain(db, bench)
+    with db.tx() as c:                                        # events cannot be rewritten: append a forged one
+        c.execute(text("""INSERT INTO events (plot_id, seq, type, actor, prev_hash, hash)
+                          SELECT :p, max(seq) + 1, 'ERROR', 'x', :z, :z FROM events WHERE plot_id = :p"""),
+                  {"p": pid, "z": store.GENESIS})
+        empty = db.create_cohort(c, "Empty", "kodagu", "coffee", 1)
+    with pytest.raises(record_replay.Refused, match="chain does not verify"):
+        record_replay.record(coh)
+    with pytest.raises(record_replay.Refused, match="no plots"):
+        record_replay.record(empty)
+    with pytest.raises(record_replay.Refused, match="no such cohort"):
+        record_replay.record("coh_missing")
+
+
+def test_export_writes_every_response_under_the_path_the_static_client_reads(tmp_path):
+    blob = "a" * 64
+    answers = {
+        "cohorts/coh_1": {"id": "coh_1", "region": "kodagu", "recorded_at": "2026-12-30T00:00:00Z"},
+        "cohorts/coh_1/plots": {"features": [{"properties": {"id": "plt_1"}}]},
+        "regions/kodagu": {"overlays": [{"id": "forest"}]},
+        "plots/plt_1": {"evidence": [{"blob_urls": [f"/api/blobs/{blob}"]}], "decision": None},
+        "plots/plt_1/chain": {"links": []}, "healthz": {}, "policy": {}, "metrics": {},
+    }
+    pages = {None: {"events": [{"seq": 1}], "next": "c1"}, "c1": {"events": [{"seq": 2}], "next": None}}
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        path = request.url.path.removeprefix("/api/")
+        if path.endswith("events"):
+            return httpx.Response(200, json=pages[request.url.params.get("after")])
+        if path == f"blobs/{blob}" or path.endswith("forest.png"):
+            return httpx.Response(200, content=b"png", headers={"content-type": "image/png"})
+        if path in answers:
+            return httpx.Response(200, json=answers[path])
+        return httpx.Response(409, json={"code": "NOTHING_PACKAGED", "title": "nothing to export"})
+
+    client = httpx.Client(base_url="http://test", transport=httpx.MockTransport(handle))
+    record_replay.export(client, "coh_1", tmp_path)
+    got = {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file()}
+    assert got == {f"{k}.json" for k in answers} | {
+        "cohorts.json", "cohorts/coh_1/events.json", f"blobs/{blob}.png", "regions/kodagu/overlays/forest.png"}
+    assert json.loads((tmp_path / "cohorts/coh_1/events.json").read_text())["events"] == [{"seq": 1}, {"seq": 2}]
+
+
+def test_kappa_against_a_hand_worked_table():
+    # 20 both "stable", 5 (stable, transient), 10 (transient, stable), 15 both transient: po .7, pe .5, kappa .4
+    pairs = [("stable", "stable")] * 20 + [("stable", "transient")] * 5 + [("transient", "stable")] * 10 \
+        + [("transient", "transient")] * 15
+    a, b = ({str(i): p[k] for i, p in enumerate(pairs)} for k in (0, 1))
+    got = label_sites.cohen_kappa(a, b | {"extra": "stable"})
+    assert (got["n"], got["agreement"], len(got["disagreements"])) == (50, 0.7, 15)
+    assert got["kappa"] == pytest.approx(0.4)
+    assert label_sites.cohen_kappa({"x": "stable"}, {"x": "stable"})["kappa"] is None
+    assert label_sites.cohen_kappa({}, {"x": "stable"})["n"] == 0
+
+
+def test_labelling_page_is_blind_saves_each_press_and_resumes(tmp_path):
+    for name in ("loss24_secret_site", "stable_secret_site"):
+        (tmp_path / "sites" / name).mkdir(parents=True)
+        (tmp_path / "sites" / name / "2019.png").write_bytes(b"chip")
+    sites = label_sites.Sites(tmp_path / "sites", tmp_path / "labels", "asha")
+    httpd = label_sites.server(sites, port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+    def call(path, data=None, headers=None):
+        req = urllib.request.Request(base + path, data=data, headers=headers or {})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.read()
+
+    try:
+        first = json.loads(call("/next"))
+        assert "secret" not in json.dumps(first) + call("/").decode() and first["total"] == 2
+        assert call(first["chips"][0]["url"]) == b"chip"
+        press = json.dumps({"id": first["id"], "label": "stable"}).encode()
+        for headers in ({"Content-Type": "text/plain"}, {"Content-Type": "application/json", "Host": "evil.test"}):
+            with pytest.raises(urllib.error.HTTPError, match="403"):
+                call("/label", press, headers)
+        call("/label", press, {"Content-Type": "application/json"})
+        with pytest.raises(urllib.error.HTTPError, match="404"):
+            call("/chip/nope/2019")
+        again = label_sites.Sites(tmp_path / "sites", tmp_path / "labels", "asha")
+        assert again.next()["done"] == 1 and again.next()["id"] != first["id"]
+        call("/undo", b"{}", {"Content-Type": "application/json"})
+        assert json.loads(call("/next"))["id"] == first["id"]
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
