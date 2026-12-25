@@ -146,8 +146,8 @@ def e7(r: dict) -> tuple[str, str]:
     unread = sum(g["sites"] - g["read"] for g in (loss, farm))
     return line, "\n".join([
         f"Ground truth: {r['ground_truth']}. The region holds {r['sample']['loss_patches_to_draw_from']} loss patches "
-        f"of 1 to 8 ha dated 2021 to 2024; {loss['sites']} were drawn with seed {r['sample']['seed']} before anything was "
-        "measured.",
+        f"of 1 to 8 ha dated 2021 to 2024; {loss['sites']} were drawn with seed {r['sample']['seed']} before "
+        "anything was measured.",
         "", *rows, "", f"Where the flag stands, the first season of loss is the one in or after the mapped year at "
         f"{r['dated']['same_or_next_season']} of {r['dated']['sites']} sites. Sites that could not be read: {unread}."])
 
