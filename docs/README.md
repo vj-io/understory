@@ -7,6 +7,7 @@
 | `agents.md` | Each agent and tool: purpose, inputs, outputs, guardrails |
 | `eo-pipeline.md` | Satellite screening and evidence methods, and their limits |
 | `adjudication-policy.md` | The verdict rules in words |
+| `deployment.md` | Where it runs, with which settings, and how the recording was made |
 | `evaluation-plan.md` | The evaluation suites and how results are reported |
 | `problem.md`, `sources.md` | Background and sources |
 | `openapi.yaml` | API contract |

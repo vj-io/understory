@@ -107,7 +107,7 @@ evaluation/RESULTS.md         generated, never edited by hand
 
 ![Deployment](diagrams/07-deployment.svg)
 
-Replay needs only the web process and the database, so the public page stays up even if the model API or the imagery source is unavailable.
+The public page is a recorded run served as plain files, so it stays up whatever happens to the server, the model API or the imagery source. The live desk is one container and a database. Settings, limits and how the recording was made: [deployment.md](deployment.md).
 
 ## 8. Data model
 

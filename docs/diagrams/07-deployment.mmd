@@ -1,16 +1,17 @@
 flowchart LR
-  USER["Judge's browser"] -- HTTPS --> HOST
-  subgraph HOST["Container host (one image)"]
-    WEBP["web process<br/>API + static client"]
-    WORKP["worker process<br/>N concurrent plots"]
-    VOL["Region pack rasters<br/>in image or volume"]
+  USER["Browser"] -- "HTTPS: the recording" --> PAGES["GitHub Pages<br/>static client + recorded run"]
+  USER -- "HTTPS: try your own plots" --> WEBP
+  subgraph HOST["Render, one container, 512 MB"]
+    WEBP["web process<br/>API + client"]
+    WORKP["embedded worker<br/>one plot at a time"]
+    VOL["Region pack<br/>in the image"]
   end
-  PG[("Managed Postgres")]
-  LLM["Model API"]
+  PAGES -. "link to the live desk" .-> WEBP
+  PG[("Neon Postgres")]
+  LLM["Model API<br/>(off until a key is set)"]
   STAC["Earth Search +<br/>Sentinel-2 COGs"]
   WEBP <--> PG
   WORKP <--> PG
-  WORKP --> LLM
+  WORKP -.-> LLM
   WORKP --> STAC
   VOL --- WORKP
-  WEBP -. "replay needs only Postgres" .-> PG

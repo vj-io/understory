@@ -8,8 +8,8 @@ test("the replay moves every plot from intake to where the events leave it", asy
   await page.goto("/");
   await expect(page.getByText(/Replay of a real run recorded \d+ \w+ \d{4}, waiting time shortened\./)).toBeVisible();
   const at = page.getByRole("slider", { name: "Position in the run" });
+  await page.getByRole("button", { name: "Pause" }).click();                                          // first, or plots move on before we look
   await at.focus(); await page.keyboard.press("Home");
-  await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("region", { name: `Intake, ${plots.length}` })).toBeVisible();
   await toEnd(page);
   const counts = page.getByRole("list", { name: "Counts at this point in the run" });

@@ -110,6 +110,7 @@ export function serve(port, { tick = 350 } = {}) {
       return send(200, { ...copy, cohort_id: LIVE, card: { ...copy.card, state: decided.get(id) ?? copy.card.state } });
     }
     const json = read(`${p}.json`);
+    if (!json && parts[0] === "cohorts") return problem(404, "COHORT_NOT_FOUND", "No such cohort");
     return json ? send(200, json) : problem(404, "NOT_FOUND", "There is nothing at this address");
   });
   server.on("close", () => clearInterval(timer));
