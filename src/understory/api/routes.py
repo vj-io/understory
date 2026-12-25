@@ -449,8 +449,10 @@ def _reaches_export_without_review(start: str) -> bool:
         state = todo.pop()
         if state == st.PACKAGED:
             return True
-        todo += list(st.TRANSITIONS[state] - closed - seen)
-        seen |= st.TRANSITIONS[state]
+        if state in seen or state in closed:
+            continue
+        seen.add(state)
+        todo += st.TRANSITIONS[state]
     return False
 
 
