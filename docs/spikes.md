@@ -27,6 +27,10 @@ cluster and in Kushalnagar town.
   acquisition, the newest processing baseline.
 - **Baseline 04.00 offset.** Evergreen reference site, mean NDVI 2019 to 2026: 0.795, 0.835, 0.827,
   0.827, 0.792, 0.835, 0.861, 0.828. No step at 2022, so the offset is handled.
+  Checked again on 25 December 2026 on two demo orchards, because every orchard dips by about 0.08 in 2022. The
+  catalogue mixes both kinds of scene within one month: `S2A_43PFQ_20220220` holds raw values (red 1392, offset not
+  applied), `S2A_43PFQ_20220312` holds corrected ones (red 440). After `_offset()` all three scenes of the season agree
+  (red 329 to 440, near-infrared 2362 to 2413), so the dip is in the land or the air, not in the correction.
 - **2019 reads lower** at every site by about 0.04 to 0.10. All 2019 scenes carry processing baseline
   02.11 and no reprocessed copy exists. The effect lowers the pre-cutoff baseline slightly, which makes
   the detector a little less sensitive to loss. It is a known bias, not corrected.
