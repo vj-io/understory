@@ -57,6 +57,7 @@ The Challenger runs with a different system prompt and without the Adjudicator's
 | Tokens per plot | 120,000 | Plot goes to review marked "token budget exhausted" |
 | Schema repair attempts per agent call | 1 | Step fails; job retries with backoff |
 | Job attempts | 4 | Job dead-lettered; plot FAILED; visible in the interface with the last error |
+| Waits for an outside source that is down | 30, from 15 s up to 10 min apart (about 3 hours) | As above. A wait does not count as an attempt. After three waits an evidence round goes on without pictures |
 | Grower reply wait | 72 hours | Plot goes to review as unanswered |
 
 Every loop in the system has one of these exits. Nothing waits forever and nothing spends without limit.

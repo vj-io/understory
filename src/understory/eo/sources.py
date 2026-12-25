@@ -27,6 +27,7 @@ Design notes that matter for correctness:
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import time
 import warnings
@@ -36,7 +37,7 @@ from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from itertools import islice
 from uuid import uuid4
 
@@ -44,6 +45,7 @@ import numpy as np
 import rasterio
 import shapely
 from pyproj import Transformer
+from pystac import Item
 from pystac_client import Client
 from pystac_client.exceptions import APIError
 from rasterio.enums import Resampling
@@ -57,6 +59,7 @@ from shapely.geometry import mapping, shape
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter
 
 from ..config import settings
+from ..db import store
 from ..workflow.context import ToolUnavailable
 
 log = logging.getLogger(__name__)
@@ -124,10 +127,19 @@ def _offset(item) -> float:
 @retry(stop=stop_after_attempt(4), wait=wait_exponential_jitter(initial=1, max=20), reraise=True)
 def _ask_catalogue(region: dict, geom: dict, start: str, end: str, max_cloud: float) -> list:
     s2 = region["sentinel2"]
-    client = Client.open(s2["stac_url"], timeout=30)
-    search = client.search(collections=[s2["collection"]], intersects=geom, datetime=f"{start}/{end}",
-                           query={"eo:cloud_cover": {"lt": max_cloud}}, max_items=400, limit=100)
-    return list(search.items())
+
+    def ask() -> np.ndarray:
+        client = Client.open(s2["stac_url"], timeout=30)
+        search = client.search(collections=[s2["collection"]], intersects=geom, datetime=f"{start}/{end}",
+                               query={"eo:cloud_cover": {"lt": max_cloud}}, max_items=400, limit=100)
+        found = [i.to_dict(include_self_link=False, transform_hrefs=False) for i in search.items()]
+        return np.frombuffer(json.dumps(found).encode(), np.uint8)
+    # A period that ended two months ago gets no new scenes: its answer is kept beside the images. An empty list is not
+    # kept: it may be a fault of the catalogue, and would read as a season without imagery for ever.
+    over = date.fromisoformat(end) < date.today() - timedelta(days=60)
+    key = ("search", s2["stac_url"], s2["collection"], store.canonical(geom), start, end, max_cloud)
+    answer = _cached(key, ask, least=len("[]") + 1) if over else ask()
+    return [Item.from_dict(d) for d in json.loads(answer.tobytes())]
 
 
 def _search(region: dict, geom: dict, start: str, end: str, max_cloud: float) -> list:
@@ -160,9 +172,10 @@ def _tile_of(item) -> str:
     return p.get("s2:mgrs_tile") or f"{p.get('mgrs:utm_zone')}{p.get('mgrs:latitude_band')}{p.get('mgrs:grid_square')}"
 
 
-def _cached(key: tuple, read: Callable[[], np.ndarray]) -> np.ndarray:
+def _cached(key: tuple, read: Callable[[], np.ndarray], least: int = 0) -> np.ndarray:
     """The array `read` returns, kept in `imagery_cache_dir` when that is set. Scenes never change, so nothing expires.
-    Written under a temporary name and renamed: another thread or process sees a whole file or none."""
+    Written under a temporary name and renamed: another thread or process sees a whole file or none. An answer smaller
+    than `least` is returned and not kept."""
     folder = settings().imagery_cache_dir
     if not folder:
         return read()
@@ -173,6 +186,8 @@ def _cached(key: tuple, read: Callable[[], np.ndarray]) -> np.ndarray:
     except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, zlib.error):
         pass                                      # absent or damaged: read it from the source
     data = read()
+    if data.size < least:
+        return data
     tmp = path.with_suffix(f".{uuid4().hex}.tmp")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
