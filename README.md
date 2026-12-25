@@ -11,7 +11,7 @@ Other tools raise the deforestation flag on a shade-grown farm. Understory answe
 ## See it in two minutes
 
 1. [Open the recording](https://vj-io.github.io/understory/) and press **Start here: a flagged plot**. It walks through one farm from flag to signed dossier.
-2. [Open a plot where the flag stands](https://vj-io.github.io/understory/#/plots/plt_b0f42686eafe?tab=evidence). More than half of its canopy went in 2024 and has not come back, so no document can clear it.
+2. [Open a plot where the flag stands](https://vj-io.github.io/understory/#/plots/plt_b0f42686eafe?tab=evidence). The canopy went in 2024. Some of the land is green again, but more than half is not, so no document can clear it.
 3. [Try to break it](https://understory-desk.onrender.com/lab) on the live desk: play a model that wants a farm cleared, or slip in a number of your own.
 
 The hosted desk has no model key, so new runs on it use the rules alone and say so. The recording shows all seven agents at work.
@@ -62,7 +62,7 @@ Models plan and explain; code measures and decides. Details: [architecture](docs
 | E4 Policy, end to end | 15 of 16 policy scenarios reach the documented verdict end to end (rules only, no model); 0 moves into a clearing or upholding verdict in 44 hostile opinions |
 | E5 Figures in narratives | 425 figures in 27 narratives, 0 without a measured fact behind them; 27 of 27 first drafts accepted |
 | E6 System behaviour | 25 plots: median 157.87 s of work per plot, 95th percentile 209.46 s; 25 of 25 audit chains verify |
-| E6 Failures on purpose | Workers killed with 1 of 24 plots finished: 8 of the 8 jobs they held were taken up again and done, 24 of 24 plots finished, 0 duplicate evidence rows. Imagery down for 20.0 s: 24 of 24 finished after 32 retries |
+| E6 Failures on purpose | Workers killed with 1 of 24 plots finished: 7 of the 7 jobs they held were taken up again and done, 24 of 24 plots finished, 0 duplicate evidence rows. Imagery down for 20.0 s: 24 of 24 finished after 30 retries |
 | E7 Canopy series against an independent loss map | 25 of 30 randomly drawn mapped loss patches were not cleared; 2 of 50 mapped orchards without mapped loss would have their flag upheld |
 <!-- results:end -->
 

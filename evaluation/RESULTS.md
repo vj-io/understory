@@ -12,7 +12,7 @@ What each suite can and cannot show: `docs/evaluation-plan.md`. In the results p
 | E4 Policy, end to end | 15 of 16 policy scenarios reach the documented verdict end to end (rules only, no model); 0 moves into a clearing or upholding verdict in 44 hostile opinions |
 | E5 Figures in narratives | 425 figures in 27 narratives, 0 without a measured fact behind them; 27 of 27 first drafts accepted |
 | E6 System behaviour | 25 plots: median 157.87 s of work per plot, 95th percentile 209.46 s; 25 of 25 audit chains verify |
-| E6 Failures on purpose | Workers killed with 1 of 24 plots finished: 8 of the 8 jobs they held were taken up again and done, 24 of 24 plots finished, 0 duplicate evidence rows. Imagery down for 20.0 s: 24 of 24 finished after 32 retries |
+| E6 Failures on purpose | Workers killed with 1 of 24 plots finished: 7 of the 7 jobs they held were taken up again and done, 24 of 24 plots finished, 0 duplicate evidence rows. Imagery down for 20.0 s: 24 of 24 finished after 30 retries |
 | E7 Canopy series against an independent loss map | 25 of 30 randomly drawn mapped loss patches were not cleared; 2 of 50 mapped orchards without mapped loss would have their flag upheld |
 
 ## E1 Geometry defects
@@ -169,18 +169,18 @@ Ground truth: telemetry recorded by the run. 6 worker threads, 116.9 plots an ho
 
 ## E6 Failures on purpose
 
-**Workers killed with 1 of 24 plots finished: 8 of the 8 jobs they held were taken up again and done, 24 of 24 plots finished, 0 duplicate evidence rows. Imagery down for 20.0 s: 24 of 24 finished after 32 retries.**
+**Workers killed with 1 of 24 plots finished: 7 of the 7 jobs they held were taken up again and done, 24 of 24 plots finished, 0 duplicate evidence rows. Imagery down for 20.0 s: 24 of 24 finished after 30 retries.**
 
-Run 2026-12-25T13:18:06+00:00 at commit `7783eb3`, policy version 1, models: none.
+Run 2026-12-25T13:45:21+00:00 at commit `c4ba680`, policy version 1, models: none.
 
-Ground truth: counts read from the database after the run. Measuring tools are slow stand-ins; workers, queue and database are real. After the restart the first run finished in 7.7 s.
+Ground truth: counts read from the database after the run. Measuring tools are slow stand-ins; workers, queue and database are real. After the restart the first run finished in 19.5 s.
 
 | | Workers killed | Imagery outage |
 |---|---|---|
 | Plots | 24 | 24 |
 | Reached a decision point | 24 | 24 |
 | Jobs given up | 0 | 0 |
-| Failed attempts on record | 0 | 32 |
+| Failed attempts on record | 0 | 30 |
 | Duplicate evidence rows | 0 | 0 |
 | State changes made twice | 0 | 0 |
 | Audit chains that verify | 24 | 24 |
