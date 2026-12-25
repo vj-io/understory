@@ -49,7 +49,7 @@ def well_formed(body: dict) -> bool:
         read(REQUEST.validate_python(body))
     except ValidationError:
         return False
-    return set(body) <= set(MessageCreateParamsNonStreaming.__annotations__)
+    return set(body) <= set(MessageCreateParamsNonStreaming.__annotations__) | {"provider"}
 
 
 class Api:
@@ -144,6 +144,16 @@ def test_request_uses_the_configured_key_and_gateway_and_caches_the_system_promp
     assert body["system"] == [{"type": "text", "text": "Be brief.", "cache_control": {"type": "ephemeral"}}]
     assert [t["name"] for t in body["tools"]] == ["submit"] and body["tools"][0]["strict"] is True
     assert body["messages"] == [{"role": "user", "content": [{"type": "text", "text": "PRIVATE-ROW"}]}]
+
+
+def test_openrouter_keeps_strict_tools_and_sends_growers_data_to_anthropic_only(api, monkeypatch):
+    api.script = [message(GOOD), message(GOOD)]
+    ask()
+    assert "provider" not in api.bodies[0] and "x-anthropic-beta" not in api.requests[0].headers
+    monkeypatch.setattr(settings(), "anthropic_base_url", "https://openrouter.ai/api")
+    ask()
+    assert api.requests[1].headers["x-anthropic-beta"] == "structured-outputs-2025-11-13"
+    assert api.bodies[1]["provider"] == {"only": ["anthropic"], "data_collection": "deny"}
 
 
 def closed(schema) -> bool:

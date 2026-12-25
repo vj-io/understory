@@ -35,6 +35,9 @@ log = logging.getLogger("understory.llm")
 logging.getLogger("anthropic").setLevel(logging.INFO)      # at DEBUG the SDK logs whole request bodies
 
 API_URL = "https://api.anthropic.com"
+# OpenRouter drops `strict` from tools without this header, and may pick any host unless told otherwise.
+OPENROUTER = {"extra_headers": {"x-anthropic-beta": "structured-outputs-2025-11-13"},
+              "extra_body": {"provider": {"only": ["anthropic"], "data_collection": "deny"}}}
 MAX_TOKENS = 8000               # thinking counts towards it and cannot be switched off on Sonnet 5.6
 EFFORT = "medium"               # the API's default for both models, written down so that a new default changes nothing
 BREAKER_FAILURES, BREAKER_OPEN_S = 5, 60
@@ -118,6 +121,7 @@ def _tool(schema: type[BaseModel]) -> dict:
 
 
 def _send(model: str, system: str, content: list[dict], schema: type[BaseModel]) -> Message:
+    gateway = OPENROUTER if (settings().anthropic_base_url or "").startswith("https://openrouter.ai/") else {}
     try:
         reply = _client().messages.create(
             model=model, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
@@ -125,7 +129,7 @@ def _send(model: str, system: str, content: list[dict], schema: type[BaseModel])
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}], tools=[_tool(schema)],
             # Sonnet 5.6 answers 400 to a forced tool. The prompt asks for the call and `_read` insists on it.
             tool_choice={"type": "auto", "disable_parallel_tool_use": True},
-            messages=[{"role": "user", "content": content}])
+            messages=[{"role": "user", "content": content}], **gateway)
     except anthropic.APIStatusError as exc:
         # `from None` everywhere: the Supervisor logs the chain, and the SDK's errors carry the response body.
         kind = ModelRequestError if exc.status_code in (400, 413, 422) else ModelUnavailable

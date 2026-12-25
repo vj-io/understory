@@ -7,10 +7,12 @@ import pytest
 ADMIN = os.environ.get("TEST_DATABASE_ADMIN_URL", "postgresql://understory:understory@localhost:5432/understory")
 NAME = f"understory_test_{os.getpid()}"
 os.environ["DATABASE_URL"] = ADMIN.rsplit("/", 1)[0].replace("postgresql://", "postgresql+psycopg://") + "/" + NAME
-os.environ["ANTHROPIC_API_KEY"] = ""          # tests never reach a model, whatever .env holds
+for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"):      # tests never reach a model, whatever the shell
+    os.environ.pop(name, None)
 
-from understory.config import settings  # noqa: E402
+from understory.config import Settings, settings  # noqa: E402
 
+Settings.model_config["env_file"] = None      # or .env holds. An empty variable would not do: it is ignored.
 settings()                                    # cached now, so that no test can fix another database for the rest
 
 
