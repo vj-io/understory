@@ -89,8 +89,9 @@ def export(client: httpx.Client, cohort_id: str, out: Path) -> int:
     summary = get(base).json()
     if not summary.get("recorded_at"):
         raise Refused("the API does not report this cohort as recorded: check it uses the same database")
-    dump("cohorts", [summary])                             # only the recording: other cohorts may be visitors'
     dump(base, summary)
+    # Only what was exported here, now or by an earlier call: the other cohorts may be visitors'.
+    dump("cohorts", [c for c in get("cohorts").json() if (out / "cohorts" / f"{safe(c['id'])}.json").exists()])
     for name in ("healthz", "policy", "metrics"):
         dump(name, get(name).json())
     region_id = safe(summary["region"])

@@ -382,7 +382,10 @@ def test_export_writes_every_response_under_the_path_the_static_client_reads(tmp
         "regions/kodagu": {"overlays": [{"id": "forest"}]},
         "plots/plt_1": {"evidence": [{"blob_urls": [f"/api/blobs/{blob}"]}], "decision": None},
         "plots/plt_1/chain": {"links": []}, "healthz": {}, "policy": {}, "metrics": {},
+        "cohorts": [{"id": "coh_0"}, {"id": "coh_visitor"}, {"id": "coh_1"}],
     }
+    (tmp_path / "cohorts").mkdir()
+    (tmp_path / "cohorts/coh_0.json").write_text("{}")                          # exported by an earlier call
     pages = {None: {"events": [{"seq": 1}], "next": "c1"}, "c1": {"events": [{"seq": 2}], "next": None}}
 
     def handle(request: httpx.Request) -> httpx.Response:
@@ -399,8 +402,10 @@ def test_export_writes_every_response_under_the_path_the_static_client_reads(tmp
     record_replay.export(client, "coh_1", tmp_path)
     got = {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file()}
     assert got == {f"{k}.json" for k in answers} | {
-        "cohorts.json", "cohorts/coh_1/events.json", f"blobs/{blob}", "regions/kodagu/overlays/forest.png"}
+        "cohorts/coh_0.json", "cohorts/coh_1/events.json", f"blobs/{blob}", "regions/kodagu/overlays/forest.png"}
     assert json.loads((tmp_path / "cohorts/coh_1/events.json").read_text())["events"] == [{"seq": 1}, {"seq": 2}]
+    listed = json.loads((tmp_path / "cohorts.json").read_text())
+    assert [c["id"] for c in listed] == ["coh_0", "coh_1"]                      # in the API's order, without visitors'
 
 
 def test_kappa_against_a_hand_worked_table():

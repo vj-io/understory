@@ -24,8 +24,8 @@ def client_address(request: Request) -> str:
 
     A direct peer on a private or loopback address is our own proxy, and the address it appended is the last
     entry of X-Forwarded-For; everything left of it is whatever the sender typed. A public peer is the visitor,
-    and its header is ignored. Behind two proxies visitors share the outer proxy's address, which limits more,
-    never less.
+    and its header is ignored. Behind two proxies that entry is the outer proxy, so visitors would share one
+    allowance: such a host sets CLIENT_IP_HEADER to the header its outer proxy always overwrites.
     """
     peer = request.client.host if request.client else ""
     forwarded = [p.strip() for h in request.headers.getlist("x-forwarded-for") for p in h.split(",") if p.strip()]
@@ -33,9 +33,10 @@ def client_address(request: Request) -> str:
         trusted = not ipaddress.ip_address(peer).is_global
     except ValueError:
         trusted = False
-    if trusted and forwarded:
+    named = request.headers.get(settings().client_ip_header) if settings().client_ip_header else None
+    for candidate in (named, *forwarded[-1:]) if trusted else ():
         try:
-            return str(ipaddress.ip_address(forwarded[-1]))
+            return str(ipaddress.ip_address(candidate or ""))
         except ValueError:
             pass
     return peer

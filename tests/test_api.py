@@ -418,6 +418,21 @@ def test_the_visitor_cannot_choose_their_address(db):
     assert address("10.0.0.2") == "10.0.0.2"
 
 
+def test_behind_two_proxies_the_host_names_the_header_that_holds_the_visitor(db, monkeypatch):
+    from starlette.requests import Request
+
+    def address(peer, **headers):
+        raw = [(k.replace("_", "-").encode(), v.encode()) for k, v in headers.items()]
+        return guards.client_address(Request({"type": "http", "client": (peer, 1), "headers": raw}))
+    sent = {"cf_connecting_ip": "1.2.3.4", "x_forwarded_for": "1.2.3.4, 10.0.0.9"}
+    assert address("10.0.0.2", **sent) == "10.0.0.9"                           # not set: a visitor could have typed it
+    monkeypatch.setattr(settings(), "client_ip_header", "CF-Connecting-IP")
+    assert address("10.0.0.2", **sent) == "1.2.3.4"
+    assert address("8.8.8.8", **sent) == "8.8.8.8"                             # did not come through the proxy
+    assert address("10.0.0.2", cf_connecting_ip="garbage", x_forwarded_for="9.9.9.9") == "9.9.9.9"
+    assert address("10.0.0.2", x_forwarded_for="9.9.9.9") == "9.9.9.9"
+
+
 def test_visitor_is_stored_only_as_a_hash(client, db):
     upload(client)
     with db.tx() as c:
