@@ -73,7 +73,7 @@ GDAL_ENV = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "CPL_VSIL_CURL_ALLOWED_
             "GDAL_HTTP_CONNECTTIMEOUT": "10", "GDAL_HTTP_LOW_SPEED_LIMIT": "1000", "GDAL_HTTP_LOW_SPEED_TIME": "10",
             "GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_MAX_RETRY": "1", "GDAL_HTTP_RETRY_DELAY": "1",
             # Neighbouring plots share 1024 px source blocks: keep them in memory between reads.
-            "CPL_VSIL_CURL_CACHE_SIZE": str(256 * 1024 * 1024)}
+            "CPL_VSIL_CURL_CACHE_SIZE": str(settings().imagery_memory_mb * 1024 * 1024)}
 # One pool for the whole process, so the limit on imagery requests holds across worker threads.
 _POOL = ThreadPoolExecutor(max_workers=settings().stac_max_concurrency, thread_name_prefix="stac")
 

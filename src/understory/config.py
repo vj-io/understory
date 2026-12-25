@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     plot_token_budget: int = 120_000
     job_visibility_timeout_s: int = 600
     stac_max_concurrency: int = 16
+    imagery_memory_mb: int = 256
     imagery_cache_dir: Path | None = None
 
     demo_mode: bool = True
