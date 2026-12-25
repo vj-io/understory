@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: understory
+          POSTGRES_PASSWORD: understory
+          POSTGRES_DB: understory
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U understory"
+          --health-interval 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests scripts
+      - run: pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check whether a web package exists
+        id: pkg
+        run: echo "present=$([ -f web/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.pkg.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - if: steps.pkg.outputs.present == 'true'
+        working-directory: web
+        run: npm ci
+      - if: steps.pkg.outputs.present == 'true'
+        working-directory: web
+        run: npm run lint --if-present
+      - if: steps.pkg.outputs.present == 'true'
+        working-directory: web
+        run: npm test --if-present
+      - if: steps.pkg.outputs.present == 'true'
+        working-directory: web
+        run: npm run build
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/scan_secrets.py --self-test
+      - run: python scripts/scan_secrets.py
