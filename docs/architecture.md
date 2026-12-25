@@ -45,7 +45,7 @@ These are properties of the code path, not instructions in a prompt. Each has a 
 
 | # | Decision | Chosen | Why | Rejected |
 |---|---|---|---|---|
-| 1 | Orchestration | An explicit state machine and a Postgres job queue (`FOR UPDATE SKIP LOCKED`) | A plot's life is a small fixed graph; the table is the documentation; one fewer system to deploy; durable by construction | An agent-graph framework: adds a dependency and hides the transitions we most want judges to read. A workflow server: right for production scale, too heavy for six days |
+| 1 | Orchestration | An explicit state machine and a Postgres job queue (`FOR UPDATE SKIP LOCKED`) | A plot's life is a small fixed graph; the table is the documentation; one fewer system to deploy; durable by construction | An agent-graph framework: adds a dependency and hides the transitions we most want judges to read. A workflow server: right for production scale, too heavy for this project |
 | 2 | Agent style | Single-purpose agents with one forced tool call each (`submit`) validated by Pydantic | Predictable cost and latency; a validation error is a clear retry signal; no open-ended loops inside an agent | Free-running tool loops per agent: harder to bound and to replay |
 | 3 | Who runs tools | The Supervisor executes tool requests from the Scout's plan | Budgets, caching, rate limits and fallbacks live in one place; a plan is replayable | Agents calling tools directly |
 | 4 | Verdicts | Rule table in a versioned YAML file | Reviewable by a domain expert; testable; changes are diffs | Model-decided verdicts, with or without a checker |
@@ -68,51 +68,46 @@ These are properties of the code path, not instructions in a prompt. Each has a 
 | Geometry | shapely 2, pyproj |
 | Raster | rasterio, numpy, pystac-client |
 | Models | Provider SDK with forced tool use for structured output; ids in `MODEL_REASONING` and `MODEL_FAST` |
-| Client | React, Vite, Tailwind, MapLibre GL, a small chart library |
+| Client | React, Vite, Tailwind, MapLibre GL; charts are plain SVG |
 | Tests | pytest; ruff |
 | Packaging | Docker; `docker compose` for local |
 
 ## 6. Repository layout
 
 ```
-understory/
-  CLAUDE.md                     working agreement for the coding agent
-  README.md                     the page a judge reads
-  policy/adjudication.v1.yaml   the verdict rules
-  regions/kodagu/region.yaml    region pack definition (+ rasters/, built by script)
-  src/understory/
-    domain/models.py            records and every agent's output schema        [provided]
-    geo/                        coords, units, validate, repair                [provided, tested]
-    eudr/geojson.py             Information System export                      [provided, tested]
-    eo/change.py                per-pixel change classification                [provided, tested]
-    eo/sources.py               Sentinel-2 stack reader                        [provided, untested: spike S2]
-    eo/lens.py, chips.py        screening; image chips                         [to build]
-    policy/engine.py            verdict rules and the one-way valve            [provided, tested]
-    workflow/states.py          transition table                               [provided, tested]
-    workflow/supervisor.py, jobs.py                                            [to build]
-    agents/prompts/*.md         system prompts                                 [provided]
-    agents/*.py                 agent runners                                  [to build]
-    dossier/claims.py           numbers by reference                           [provided, tested]
-    dossier/clerk.py            dossier and export assembly                    [to build]
-    llm/client.py               provider client, retries, telemetry            [to build]
-    api/main.py                 health endpoint + static client                [provided, tested]
-    api/ (routes, SSE)                                                         [to build]
-    db/schema.sql               tables                                         [provided]
-    eval/mutations.py, e1_geo.py                                               [provided, runs]
-    eval/e2..e6, run_all.py                                                    [to build]
-    worker.py                   placeholder loop so the stack starts           [provided; Supervisor to build]
-  web/                          placeholder page so the image builds           [provided; client to build]
-  scripts/                      region pack, demo cohort, synthetic records, replay
-  tests/                        69 tests for the provided core
-  docs/openapi.yaml             API contract                                   [provided, validated]
-  evaluation/RESULTS.md         generated, never hand-edited
+policy/adjudication.v1.yaml   the verdict rules
+regions/kodagu/               region pack: region.yaml, clipped map rasters, basemap tiles
+src/understory/
+  domain/models.py            records and every agent's output schema
+  geo/                        coordinates, units, validation, repair
+  eudr/geojson.py             Information System export
+  eo/lens.py                  screening against the map rasters
+  eo/sources.py, change.py    Sentinel-2 stack reader; change classification per pixel
+  eo/evidence.py              the above as tools that return evidence items
+  tools.py                    tool registry
+  policy/engine.py            verdict rules and the one-way valve
+  workflow/states.py          transition table
+  workflow/supervisor.py      claims jobs, runs steps, commits outcomes, retries
+  workflow/steps.py           one function per step; checks.py cross-checks documents
+  agents/model.py, prompts/   agents that call a model, with their checks
+  agents/rules.py             the same agents as plain code, used without a key or after a failure
+  llm/client.py               one structured call: schema, repair, retries, breaker, telemetry
+  dossier/                    claims.py (numbers by reference), build.py, html.py
+  api/                        routes, guards, security headers, event stream
+  db/schema.sql, store.py     tables and queries
+  eval/                       evaluation suites and run_all.py
+  worker.py                   worker process
+web/                          React client; also plays a static snapshot
+scripts/                      region pack, demo cohort, synthetic records, grower replies, replay
+tests/                        Python tests; web/tests and web/e2e hold the client's
+evaluation/RESULTS.md         generated, never edited by hand
 ```
 
 ## 7. Deployment
 
 ![Deployment](diagrams/07-deployment.svg)
 
-Replay needs only the web process and the database, so the public page stays up even if the model API or the imagery source is unavailable. Details in `05-delivery/deployment.md`.
+Replay needs only the web process and the database, so the public page stays up even if the model API or the imagery source is unavailable.
 
 ## 8. Data model
 

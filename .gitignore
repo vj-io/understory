@@ -6,10 +6,10 @@ __pycache__/
 .ruff_cache/
 node_modules/
 web/dist/
-regions/*/rasters/*.tif
 regions/*/rasters/.tiles/
 data/uploads/
 data/demo/
+data/e1b/
 data/cache/
 *.egg-info/
 .DS_Store

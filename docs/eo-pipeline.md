@@ -98,15 +98,14 @@ Printed in every dossier and required in every Adjudicator narrative.
 
 ## 8. Data sources and fallbacks
 
-| Need | Primary | Fallback | Verified in this session? |
-|---|---|---|---|
-| Sentinel-2 search | Earth Search STAC, `sentinel-2-l2a` | Copernicus Data Space STAC | Documentation read; endpoint not called |
-| Sentinel-2 pixels | Public COGs on AWS | — | Documentation read; not called |
-| Forest 2020 | JRC GFC2020 V3 tiles (Global Forest Watch) | ESA WorldCover 2020 | Tiles read and checked against known sites, see `spikes.md` |
-| Tree-cover loss | UMD GFC v1.13 tiles | Global Forest Watch tiles or API | Catalogue page read; tile path follows the pattern of earlier versions and must be confirmed |
-| Basemap | An open satellite basemap with attribution | Plain vector basemap | Not checked |
+| Need | Primary | Fallback |
+|---|---|---|
+| Sentinel-2 search | Earth Search STAC, `sentinel-2-l2a` | None: the job waits and tries again |
+| Sentinel-2 pixels | Public COGs on AWS | None: the job waits and tries again |
+| Forest 2020 | JRC GFC2020 V3, clipped into the region pack | ESA WorldCover 2020, clipped into the region pack |
+| Tree-cover loss | UMD GFC v1.13, clipped into the region pack | None |
 
-The workspace this package was written in cannot reach those hosts, so none has been exercised. **Spikes S1 and S2 do that before any dependent code is written**, and `05-delivery/day1-spikes.md` gives the fallback for each failure.
+The screening maps are files in the repository, so a run depends on the network for Sentinel-2 only. What was checked against the live hosts, and what was found, is in `spikes.md`.
 
 ## 9. Extending the method
 
